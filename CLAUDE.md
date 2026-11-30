@@ -136,6 +136,7 @@ python -c "import sympy; print(sympy.__version__)"
 | `assets/quiz.js` | แบบฝึกที่ให้ feedback ทันที · แค่วาง markup ไม่ต้องเขียน JS เพิ่ม |
 | `assets/_template.html` | โครงบทเรียน — ก๊อปไปเป็น `lessons/NNNN-*.html` แล้วเติมเนื้อ |
 | `scripts/build_standalone.py` | แปลงบทเป็น**ไฟล์เดียวจบ** — ฝัง CSS+JS และแปลง LaTeX เป็น **MathML** ⇒ เปิดที่ไหนก็ได้โดยไม่ต้องมี CDN |
+| `scripts/worksheet_pdf.py` | ใบงาน **PDF** จากบท (อ่าน `build/`) — โจทย์ทุกขั้น + ช่องทดใต้แต่ละขั้น ไม่มีเฉลย · แบทดบนกระดาษแล้วไปตอบใน html (ขอเมื่อ 2026-11-30) · `python3 scripts/worksheet_pdf.py lessons/X.html` → `build/worksheet-X.pdf` |
 
 **ส่งบทเรียนให้แบต้องส่งฉบับ `build/` เสมอ** — ไฟล์ใน `lessons/` ลิงก์
 `../assets/lesson.css` แบบ relative ⇒ ดาวน์โหลดไฟล์เดียวไปเปิดจะไม่มีสไตล์
