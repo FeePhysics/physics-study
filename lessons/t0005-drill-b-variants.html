@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ชุดฝึกพลิกแพลง · T0–T4</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+
+<h1>ชุดฝึกพลิกแพลง · T0–T4</h1>
+<p class="meta">ต่อจาก <a href="t0005-drill-b-solutions.html">เฉลยละเอียดชุดฝึก</a> · ~30 นาที · โจทย์แนวเดียวกับชุดของอาจารย์ ตัวเลขใหม่ทั้งหมด ·
+ไล่จากง่ายไปยาก ⭐ ถึง ⭐⭐⭐⭐</p>
+
+<p>ทุกข้อใช้แค่สามเครื่องมือจากเฉลย หัวข้อบอกไว้แล้วว่าข้อไหนใช้อะไร เพื่อให้ฝึกที่ตัวท่า ไม่ต้องเดาว่าจะใช้อะไร
+ข้อแรก ๆ ให้นับทีละขั้น ข้อหลัง ๆ เริ่มพลิกโจทย์</p>
+
+<div class="key">
+  <p><strong>ตารางนับ</strong> — สมมติว่าเกิดหลายครั้ง นับแต่ละกรณี ตัดสิ่งที่ไม่ตรงกับที่เห็นทิ้ง ดูสัดส่วนในที่เหลือ</p>
+  <p><strong>คะแนนเสียง</strong> — การวัดที่คลาด $\sigma$ ได้เสียง (precision) $1/\sigma^2$ · ค่าที่ดีที่สุด = ค่าเฉลี่ยถ่วงด้วยเสียง</p>
+  <p style="margin-bottom:0"><strong>ความคลาดของผลรวม</strong> — บวกเสียงทุกตัวได้ $P$ แล้วความคลาดคือ $1/\sqrt{P}$ · ช่วง 2σ คือสองเท่าของความคลาด</p>
+</div>
+
+<h2>ลองเอง</h2>
+<div id="score"></div>
+
+<p class="meta">ตอบเป็นเศษส่วน (พิมพ์แบบ <code>9/58</code>) หรือทศนิยมก็ได้ · ข้อที่คำตอบมีราก พิมพ์ <code>2/√5</code> หรือ <code>2/sqrt(5)</code> ได้ ·
+ใบงาน PDF พร้อมช่องทดส่งแยกให้</p>
+
+<!-- ═══ ⭐ ═══ -->
+<div class="quiz" data-steps>
+  <h3>ข้อ 1 ⭐ · ตรวจโรคอีกโรคหนึ่ง (ตารางนับ)</h3>
+  <p>โรคนี้มีคนเป็น 2% ชุดตรวจจับคนป่วยได้ 90% แต่ขึ้นผลบวกผิดกับคนที่ไม่ป่วย 10% ให้นับจากคน <strong>10,000 คน</strong></p>
+  <ol class="steps">
+    <li data-answer="200">
+      <p><strong>ขั้น 1</strong> — ในหมื่นคนนี้ ป่วยกี่คน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">2% ของ 10,000 = 200 คน</p>
+    </li>
+    <li data-answer="180">
+      <p><strong>ขั้น 2</strong> — คนที่ป่วย<em>และ</em>ได้ผลบวก มีกี่คน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">90% ของ 200 = 180 คน</p>
+    </li>
+    <li data-answer="980">
+      <p><strong>ขั้น 3</strong> — คนที่<em>ไม่</em>ป่วยแต่ได้ผลบวก มีกี่คน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ไม่ป่วย 9,800 คน · 10% ของ 9,800 = 980 คน · ถ้าได้ 1,000 คือคิด 10% ของทั้งหมื่นคน ซึ่งรวมคนป่วยเข้าไปด้วย</p>
+    </li>
+    <li data-answer="9/58" data-alt="0.155|0.16|180/1160|18/116">
+      <p><strong>ขั้น 4</strong> — คนหนึ่งได้ผลบวก โอกาสที่ป่วยจริง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ตัดคนผลลบทิ้ง เหลือคนผลบวก $180 + 980 = 1160$ คน ป่วยจริง 180 คน ได้ $\tfrac{180}{1160} = \tfrac{9}{58} \approx 0.155$ ·
+      ถ้าได้ $\tfrac{180}{200} = 0.9$ คือหารด้วยคนป่วยทั้งหมด ซึ่งตอบคำถามกลับข้าง (ป่วยแล้วผลบวกเท่าไร)</p>
+    </li>
+  </ol>
+  <p class="fb">ท่าเดียวกับข้อ 1 ของชุดเดิม: นับสองแถว ตัดคอลัมน์ผลลบ แล้วดูสัดส่วน</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 2 ⭐ · ตรวจซ้ำอีกรอบ (ตารางนับ · พลิก: posterior กลายเป็น prior)</h3>
+  <p>ต่อจากข้อ 1 คนที่ได้ผลบวกทั้ง 1,160 คนถูกเรียกมาตรวจซ้ำด้วยชุดตรวจเดิม (จับคนป่วยได้ 90% · ผลบวกผิด 10%)
+  ผลรอบสองไม่ขึ้นกับผลรอบแรก</p>
+  <ol class="steps">
+    <li data-answer="162">
+      <p><strong>ขั้น 1</strong> — ในกลุ่มนี้ คนที่ป่วยและได้ผลบวกอีกรอบ มีกี่คน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ในกลุ่มนี้มีคนป่วย 180 คน (จากข้อ 1) · 90% ของ 180 = 162 คน</p>
+    </li>
+    <li data-answer="98">
+      <p><strong>ขั้น 2</strong> — คนที่ไม่ป่วยแต่ได้ผลบวกอีกรอบ มีกี่คน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ในกลุ่มนี้มีคนไม่ป่วย 980 คน · 10% ของ 980 = 98 คน</p>
+    </li>
+    <li data-answer="81/130" data-alt="0.623|0.62|162/260">
+      <p><strong>ขั้น 3</strong> — คนที่ได้ผลบวก<em>สองรอบติด</em> โอกาสที่ป่วยจริง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{162}{162 + 98} = \tfrac{162}{260} = \tfrac{81}{130} \approx 0.623$ · กระโดดจาก 16% เป็น 62% ·
+      สิ่งที่เปลี่ยนคือ prior: รอบสองเริ่มจากกลุ่มที่มีคนป่วย 180 ใน 1,160 แทนที่จะเป็น 2%
+      นี่คือ "posterior ของรอบก่อนกลายเป็น prior ของรอบถัดไป" แบบลูกบอลลูกที่สองใน T0</p>
+    </li>
+  </ol>
+  <p class="fb">ตรวจซ้ำได้ผลดีเพราะรอบสองเริ่มจากกลุ่มที่คัดมาแล้ว ไม่ใช่เพราะชุดตรวจแม่นขึ้น</p>
+</div>
+
+<!-- ═══ ⭐⭐ ═══ -->
+<div class="quiz" data-steps>
+  <h3>ข้อ 3 ⭐⭐ · แท็กซี่ชนแล้วหนี (ตารางนับ · พลิก: ข้อมูลมาเป็นคำบอกเล่า)</h3>
+  <p>เมืองหนึ่งมีแท็กซี่สีเขียว 85% และสีน้ำเงิน 15% คืนหนึ่งมีแท็กซี่ชนแล้วหนี พยานบอกว่าเป็นสีน้ำเงิน
+  จากการทดสอบในสภาพแสงเดียวกัน พยานคนนี้บอกสีถูก 80% และบอกผิด 20% ให้นับจากเหตุการณ์แบบนี้ <strong>1,000 ครั้ง</strong></p>
+  <ol class="steps">
+    <li data-answer="29/100" data-alt="0.29|.29|290/1000">
+      <p><strong>ขั้น 1</strong> — โอกาสที่พยานจะบอกว่า "น้ำเงิน" (ไม่ว่ารถจริงจะสีอะไร)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">รถน้ำเงิน 150 ครั้ง พยานบอกถูกว่าน้ำเงิน 120 ครั้ง · รถเขียว 850 ครั้ง พยานบอกผิดเป็นน้ำเงิน 170 ครั้ง ·
+      รวม 290 จาก 1,000 ได้ $\tfrac{29}{100} = 0.29$</p>
+    </li>
+    <li data-answer="12/29" data-alt="0.414|0.41|120/290">
+      <p><strong>ขั้น 2</strong> — พยานบอกว่า "น้ำเงิน" โอกาสที่รถเป็นสีน้ำเงินจริง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ตัดครั้งที่พยานบอกว่าเขียวทิ้ง เหลือ 290 ครั้ง เป็นน้ำเงินจริง 120 ครั้ง ได้ $\tfrac{120}{290} = \tfrac{12}{29} \approx 0.414$ ·
+      ยังไม่ถึงครึ่ง แม้พยานจะแม่น 80% เพราะรถเขียวมีมากกว่าเกือบหกเท่า ·
+      ถ้าตอบ 0.8 คือสับสนความแม่นของพยานกับคำตอบ แบบชุดตรวจ "แม่น 95%"</p>
+    </li>
+    <li data-answer="48/65" data-alt="0.738|0.74|96/130">
+      <p><strong>ขั้น 3</strong> — มีพยานคนที่สอง แม่นเท่ากัน (80%) ดูเหตุการณ์แยกกัน และบอกว่า "น้ำเงิน" เหมือนกัน ตอนนี้โอกาสที่รถเป็นสีน้ำเงินจริง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">เริ่มจาก 290 ครั้งที่พยานคนแรกบอกน้ำเงิน (น้ำเงินจริง 120 · เขียว 170) · พยานคนที่สองบอกน้ำเงิน:
+      จากรถน้ำเงิน $80\%$ ของ 120 = 96 ครั้ง · จากรถเขียว $20\%$ ของ 170 = 34 ครั้ง ·
+      ได้ $\tfrac{96}{130} = \tfrac{48}{65} \approx 0.738$ · ท่าเดียวกับข้อ 2 ที่ posterior กลายเป็น prior</p>
+    </li>
+  </ol>
+  <p class="fb">โครงเดียวกับนักการเมืองสองคน แต่ตรงข้ามกัน: พยานที่น่าเชื่อเห็นด้วยกัน ความเชื่อจึงเพิ่ม ส่วน B ในชุดเดิมโกหกบ่อย ความเชื่อจึงลด</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 4 ⭐⭐ · ประตูสี่บาน (ตารางนับ · พลิก: บานมากขึ้น)</h3>
+  <p>เกมเดิมแต่มีประตูสี่บาน A, B, C, D แบเลือก A จากนั้นพิธีกรซึ่งรู้ว่ารางวัลอยู่ไหน เปิดประตูที่ว่าง<strong>หนึ่งบาน</strong>จากสามบานที่แบไม่ได้เลือก
+  ถ้ามีบานว่างให้เลือกหลายบาน พิธีกรจะสุ่มเปิดบานใดบานหนึ่งเท่า ๆ กัน รอบนี้พิธีกรเปิด D
+  ให้นับจากการเล่น <strong>1,200 รอบ</strong> (รางวัลอยู่หลังแต่ละบาน 300 รอบ)</p>
+  <table>
+  <thead><tr><th>รางวัลอยู่หลัง</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+  <tbody>
+  <tr><th>เล่นกี่รอบ</th><td>300</td><td>300</td><td>300</td><td>300</td></tr>
+  <tr><th>บานว่างที่พิธีกรเลือกเปิดได้</th><td>B, C, D</td><td>C, D</td><td>B, D</td><td>B, C</td></tr>
+  </tbody>
+  </table>
+  <ol class="steps">
+    <li data-answer="400">
+      <p><strong>ขั้น 1</strong> — ใน 1,200 รอบ พิธีกรเปิด D กี่รอบ</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนรอบ)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">รางวัลหลัง A: เลือกได้สามบาน เปิด D $\tfrac13$ ของ 300 = 100 รอบ · หลัง B: เลือกได้สองบาน (C, D) เปิด D 150 รอบ ·
+      หลัง C: 150 รอบ · หลัง D: 0 รอบ · รวม 400</p>
+    </li>
+    <li data-answer="1/4" data-alt="0.25|.25|100/400">
+      <p><strong>ขั้น 2</strong> — หลังเห็นพิธีกรเปิด D โอกาสที่รางวัลอยู่หลัง A (บานที่แบเลือก)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{100}{400} = \tfrac14 = 0.25$ · เท่ากับตอนเริ่ม เหมือนชุดเดิมที่ A ยังเป็น $\tfrac13$</p>
+    </li>
+    <li data-answer="3/8" data-alt="0.375|150/400">
+      <p><strong>ขั้น 3</strong> — หลังเห็นพิธีกรเปิด D โอกาสที่รางวัลอยู่หลัง B</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{150}{400} = \tfrac38 = 0.375$ · C ก็ได้ $\tfrac38$ เท่ากัน · เปลี่ยนไป B หรือ C ดีกว่ายืนที่ A
+      แต่ไม่ได้ดีขึ้นมากเท่าตอนสามบาน เพราะความน่าจะเป็นที่ A ไม่ได้ ($\tfrac34$) ถูกแบ่งให้สองบาน</p>
+    </li>
+  </ol>
+  <p class="fb">กุญแจยังเหมือนเดิม: ในรอบที่รางวัลอยู่หลัง B พิธีกรมีทางเลือกน้อยกว่า จึงเปิด D บ่อยกว่า</p>
+</div>
+
+<!-- ═══ ⭐⭐⭐ ═══ -->
+<div class="quiz" data-steps>
+  <h3>ข้อ 5 ⭐⭐⭐ · วัดความยาวโต๊ะ (คะแนนเสียง + ความคลาดของผลรวม)</h3>
+  <p>วัดความยาวโต๊ะ 4 ครั้งด้วยตลับเมตรเดิม ได้ 101, 99, 102, 98 ซม. ตลับเมตรนี้คลาดครั้งละ ±2 ซม.</p>
+  <ol class="steps">
+    <li data-answer="1/4" data-alt="0.25|.25">
+      <p><strong>ขั้น 1</strong> — คะแนนเสียง (precision) ของการวัด<em>หนึ่งครั้ง</em></p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1/\sigma^2 = 1/2^2 = \tfrac14$ · ถ้าได้ 4 คือ $\sigma^2$ ซึ่งต้องกลับข้าง · ถ้าได้ $\tfrac12$ คือ $1/\sigma$ ลืมยกกำลังสอง</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 2</strong> — คะแนนเสียงรวมของทั้งสี่ครั้ง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$4 \times \tfrac14 = 1$ · ถ้าได้ 16 คือบวก $\sigma^2$ สี่ครั้ง</p>
+    </li>
+    <li data-answer="100">
+      <p><strong>ขั้น 3</strong> — ความยาวที่ดีที่สุด (ซม.)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ทุกครั้งเสียงเท่ากัน ค่าเฉลี่ยถ่วงจึงเป็นค่าเฉลี่ยธรรมดา $\tfrac{400}{4} = 100$ ซม.</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 4</strong> — ค่า 100 นั้นคลาด ± กี่ ซม. (ความคลาดของค่าที่ได้ ไม่ใช่ของการวัดครั้งเดียว)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1/\sqrt{1} = 1$ ซม. · วัดสี่ครั้งทำให้แม่นขึ้นสองเท่าจาก ±2 · ถ้าได้ 2 คือความคลาดของการวัดครั้งเดียว</p>
+    </li>
+    <li data-answer="98">
+      <p><strong>ขั้น 5</strong> — ช่วง 2σ ของความยาวเริ่มที่กี่ ซม. (ขอบฝั่งค่าน้อย)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$100 - 2 \times 1 = 98$ ซม. · ถ้าได้ 96 คือใช้ความคลาดของการวัดครั้งเดียว (±2) แทน ±1</p>
+    </li>
+  </ol>
+  <p class="fb">สามจังหวะเดิมทุกครั้ง: เสียงต่อครั้ง → เสียงรวม → คลาด = 1/√เสียงรวม</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 6 ⭐⭐⭐ · สองเครื่องชั่ง (คะแนนเสียง · พลิก: แม่นไม่เท่ากัน)</h3>
+  <p>ชั่งของชิ้นเดียวกันด้วยเครื่องสองเครื่อง เครื่อง A อ่านได้ $50 \pm 1$ กรัม เครื่อง B อ่านได้ $56 \pm 2$ กรัม</p>
+  <ol class="steps">
+    <li data-answer="4">
+      <p><strong>ขั้น 1</strong> — เครื่อง A มีคะแนนเสียงเป็นกี่เท่าของเครื่อง B</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">A ได้ $1/1^2 = 1$ · B ได้ $1/2^2 = \tfrac14$ · A มีเสียงเป็น 4 เท่าของ B ·
+      ถ้าตอบ 2 คือเทียบ $\sigma$ ตรง ๆ ลืมว่าเสียงขึ้นกับ $\sigma^2$ · ถ้าตอบ $\tfrac14$ คือหารกลับข้าง</p>
+    </li>
+    <li data-answer="5/4" data-alt="1.25">
+      <p><strong>ขั้น 2</strong> — คะแนนเสียงรวม</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1 + \tfrac14 = \tfrac54 = 1.25$</p>
+    </li>
+    <li data-answer="256/5" data-alt="51.2">
+      <p><strong>ขั้น 3</strong> — น้ำหนักที่ดีที่สุด (กรัม)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\dfrac{50 \times 1 + 56 \times \tfrac14}{\tfrac54} = \dfrac{64}{1.25} = \tfrac{256}{5} = 51.2$ กรัม ·
+      อยู่ใกล้ A มากกว่าเพราะ A มีเสียงมากกว่าสี่เท่า · ค่าเฉลี่ยธรรมดาจะได้ 53 ซึ่งให้ B มีเสียงมากเกินไป</p>
+    </li>
+    <li data-answer="0.894" data-alt="0.89|0.9|2/√5|2/sqrt5|1/√1.25|1/sqrt1.25|√0.8|sqrt0.8|√4/5|sqrt4/5">
+      <p><strong>ขั้น 4</strong> — ค่านั้นคลาด ± กี่กรัม</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม หรือเขียน √ ได้)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1/\sqrt{5/4} = 2/\sqrt5 \approx 0.894$ กรัม · แม่นกว่าเครื่อง A เครื่องเดียว (±1) นิดหน่อย
+      เพราะ B ช่วยเพิ่มเสียงอีกหนึ่งในสี่ · ถ้าได้ 0.8 คือยังไม่ได้ถอดราก</p>
+    </li>
+  </ol>
+  <p class="fb">เครื่องหยาบไม่ได้ไร้ค่า มันยังเพิ่มเสียงรวมได้ แค่มีเสียงน้อย</p>
+</div>
+
+<!-- ═══ ⭐⭐⭐⭐ ═══ -->
+<div class="quiz" data-steps>
+  <h3>ข้อ 7 ⭐⭐⭐⭐ · ความเชื่อเดิมกับข้อมูลใหม่ (คะแนนเสียง · พลิก: prior มีเสียงด้วย)</h3>
+  <p>จากงานเก่า เชื่อว่าค่า $\theta$ อยู่ราว $20 \pm 1$ (prior) ตอนนี้มีเครื่องใหม่ที่วัดได้ครั้งละ ±3
+  prior นับเป็นผู้ออกเสียงคนหนึ่งได้ เหมือนข้อ 4 ของชุดเดิม</p>
+  <ol class="steps">
+    <li data-answer="1">
+      <p><strong>ขั้น 1</strong> — คะแนนเสียงของ prior</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1/1^2 = 1$</p>
+    </li>
+    <li data-answer="9">
+      <p><strong>ขั้น 2</strong> — ต้องวัดด้วยเครื่องใหม่กี่ครั้ง เสียงรวมของข้อมูลจึงเท่ากับเสียงของ prior</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนครั้ง)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">วัดครั้งหนึ่งได้เสียง $1/3^2 = \tfrac19$ · ต้องการรวมให้ได้ 1 จึงต้องวัด 9 ครั้ง ·
+      ถ้าได้ 3 คือคิดจาก $\sigma$ ไม่ใช่ $\sigma^2$</p>
+    </li>
+    <li data-answer="22">
+      <p><strong>ขั้น 3</strong> — วัด 9 ครั้งได้ค่าเฉลี่ย 24 จุดกลางของ posterior</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">prior บอก 20 เสียง 1 · ข้อมูลบอก 24 เสียง 1 · เสียงเท่ากันจึงได้ค่ากลางพอดี $\tfrac{20 + 24}{2} = 22$</p>
+    </li>
+    <li data-answer="1/2" data-alt="0.5|.5">
+      <p><strong>ขั้น 4</strong> — ความแปรปรวนของ posterior</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">เสียงรวม $1 + 1 = 2$ · ความแปรปรวนคือส่วนกลับ $\tfrac12 = 0.5$ (ความคลาด $1/\sqrt2 \approx 0.71$) ·
+      ถ้าได้ 2 คือตอบเสียงรวม ยังไม่ได้กลับเศษ</p>
+    </li>
+    <li data-answer="116/5" data-alt="23.2">
+      <p><strong>ขั้น 5</strong> — ถ้าวัด 36 ครั้งแทน (ค่าเฉลี่ยยังเป็น 24) จุดกลางของ posterior</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">เสียงของข้อมูล $36 \times \tfrac19 = 4$ · $\dfrac{20 \times 1 + 24 \times 4}{1 + 4} = \dfrac{116}{5} = 23.2$ ·
+      ข้อมูลมีเสียงมากกว่า prior สี่เท่า จุดกลางจึงขยับเข้าหา 24 · วัดไปเรื่อย ๆ จะเข้าใกล้ 24 เรื่อย ๆ</p>
+    </li>
+  </ol>
+  <p class="fb">prior ก็คือการวัดอีกครั้งหนึ่งที่ทำไว้ก่อน มีเสียงตามความแม่นของมัน</p>
+</div>
+
+<p class="src">ตัวเลขทุกตัวตรวจด้วย <code>sympy</code> ทั้งแบบนับและแบบสูตร — <code>scripts/verify/t0005_variants.py</code> · ตัวเลขทุกข้อเป็นของเราเอง</p>
+
+<div class="ask">
+  ข้อไหนไม่ชัด <strong>ถามได้เลย</strong> · เสร็จแล้วกด <strong>📋 คัดลอกผล</strong> แล้ววางกลับมา
+  <div class="nav">
+    <a href="t0005-drill-b-solutions.html">← เฉลยละเอียดชุดเดิม</a>
+    <a href="../reference/thesis-roadmap.html">🗺️ แผนที่ paper</a>
+  </div>
+</div>
+
+</body>
+</html>
