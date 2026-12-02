@@ -300,9 +300,9 @@ table.mono td { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size
 .bgr-out { font-size: .95rem; }
 .bgr-answer { font-weight: 600; color: var(--accent); }
 @media print { .bayes-game { display: none; } }
-.bayes-bell, .bayes-duel, .bayes-stretch, .bayes-mountain, .bayes-fit, .bayes-samples { background: var(--panel); border: 1px solid var(--rule);
+.bayes-bell, .bayes-duel, .bayes-stretch, .bayes-mountain, .bayes-fit, .bayes-samples, .bayes-walk, .bayes-chain { background: var(--panel); border: 1px solid var(--rule);
   border-radius: 8px; padding: 1rem; display: flex; flex-direction: column; gap: .6rem; }
-.bayes-bell p, .bayes-duel p, .bayes-stretch p, .bayes-mountain p, .bayes-fit p, .bayes-samples p { margin: 0; }
+.bayes-bell p, .bayes-duel p, .bayes-stretch p, .bayes-mountain p, .bayes-fit p, .bayes-samples p, .bayes-walk p, .bayes-chain p { margin: 0; }
 .bayes-duel button, .bayes-stretch button { font: inherit; padding: .35rem .8rem; border-radius: 6px;
   border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
 .bb-canvas { display: block; max-width: 100%; }
@@ -319,3 +319,10 @@ blockquote { margin: 1rem 0; padding: .4rem 0 .4rem 1rem; border-left: 3px solid
 /* ปุ่มสุ่มจุด (T5) */
 .bs-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
 .bs-btns button { font: inherit; font-size: .9rem; padding: .3rem .7rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: inherit; cursor: pointer; }
+
+/* ศาลาบนเกาะ · chain ต่อเนื่อง (T6) */
+.bw-game { display: flex; flex-direction: column; gap: .4rem; }
+.bw-game > button { align-self: flex-start; font: inherit; font-size: .9rem; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: inherit; cursor: pointer; }
+.bw-log { font-size: .85rem; color: var(--ink-soft); }
+.bw-lab { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .95rem; }
+.bw-lab input { flex: 1 1 160px; }

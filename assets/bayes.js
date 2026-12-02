@@ -657,7 +657,193 @@
     render();
   }
 
+  /* ---------- ศาลาบนเกาะ · Metropolis ทีละก้าว (T6) ----------
+     <div class="bayes-walk" data-h="1,2,4,2,1" data-start="3"></div>
+     h = ความสูง (posterior ไม่ normalise) ของศาลาหลัง 1..n · start = หลังที่เริ่ม
+     ทุกก้าว: โยนเหรียญ ซ้าย/ขวา (q สมมาตร) · นอกเกาะสูง 0 ⇒ ไม่รับ · รับด้วยโอกาส min(pc/p0, 1) = [B] (96) */
+  const frac = (a, b) => {               // เศษส่วนอย่างต่ำ (จำนวนเต็มบวก)
+    const g = (x, y) => y ? g(y, x % y) : x, d = g(a, b);
+    return b / d === 1 ? String(a / d) : (a / d) + "/" + (b / d);
+  };
+  function walk(root) {
+    const h = (root.dataset.h || "1,2,4,2,1").split(",").map(Number), n = h.length;
+    const start = Math.round(num(root, "start", Math.ceil(n / 2)));
+    const H = i => (i >= 1 && i <= n ? h[i - 1] : 0), sumH = h.reduce((a, b) => a + b, 0);
+    let pos, cnt, steps, acc, cand = null, guessR = 0, guessN = 0;
+    const reset = () => { pos = start; cnt = new Array(n).fill(0); cnt[pos - 1] = 1; steps = 0; acc = 0; cand = null; };
+    // หนึ่งก้าวเต็ม · คืนข้อความบันทึก
+    const step = c => {
+      const p0 = H(pos), pc = H(c), a = Math.min(pc / p0, 1), u = Math.random(), ok = u < a;
+      steps++; if (ok) { pos = c; acc++; } cnt[pos - 1]++;
+      return { p0, pc, a, u, ok };
+    };
+    const coin = () => pos + (Math.random() < .5 ? -1 : 1);
+    const cv = canvasFor(root, 210);
+    const game = el("div", "bw-game"), say = el("p", "bgr-out"), opts = el("div", "bs-btns"), log = el("p", "bw-log");
+    const btns = el("div", "bs-btns"), tab = el("table", "bf-table"), note = el("p", "bgr-out");
+    const propose = el("button", null, "🪙 โยนเหรียญเสนอก้าว (แล้วทาย α)"); propose.type = "button";
+    game.append(propose, say, opts, log);
+    [100, 1000, 10000].forEach(M => {
+      const b = el("button", null, "เดินเอง " + M.toLocaleString() + " ก้าว"); b.type = "button";
+      b.onclick = () => { cand = null; opts.textContent = ""; for (let i = 0; i < M; i++) step(coin()); say.textContent = ""; render(); };
+      btns.append(b);
+    });
+    const rb = el("button", null, "↻ เริ่มใหม่"); rb.type = "button";
+    rb.onclick = () => { reset(); guessR = guessN = 0; say.textContent = ""; log.textContent = ""; opts.textContent = ""; render(); };
+    btns.append(rb);
+    root.append(cv.cv, game, btns, tab, note);
+    propose.onclick = () => {
+      cand = coin(); const p0 = H(pos), pc = H(cand);
+      say.textContent = "ยืนที่หลัง " + pos + " (สูง " + p0 + ") · เหรียญเสนอไป" + (cand < pos ? "ซ้าย" : "ขวา") + " หลัง " +
+        (pc ? cand + " (สูง " + pc + ")" : cand + " ซึ่งอยู่นอกเกาะ (สูง 0)") + " · โอกาสรับ α เท่าไร";
+      const right = pc >= p0 ? "1" : frac(pc, p0);
+      const pool = [right, "1", "0", pc ? frac(pc, p0) : "0", pc ? frac(p0, pc) : "1/2", "1/2"];
+      const seen = [...new Set(pool)].slice(0, 4).sort();
+      opts.textContent = "";
+      seen.forEach(v => {
+        const b = el("button", null, "α = " + v); b.type = "button";
+        b.onclick = () => {
+          guessN++; const hit = v === right; if (hit) guessR++;
+          const r = step(cand); cand = null; opts.textContent = "";
+          say.textContent = (hit ? "✅ ถูก" : "❌ ยัง — α = min(" + r.pc + "/" + r.p0 + ", 1) = " + right) +
+            " · สุ่ม u = " + r.u.toFixed(2) + (r.ok ? " < α ⇒ รับ ย้ายไปหลัง " + pos : " ≥ α ⇒ ไม่รับ อยู่หลัง " + pos + " ต่อ (นับซ้ำ)");
+          log.textContent = "ทายถูก " + guessR + "/" + guessN;
+          render();
+        };
+        opts.append(b);
+      });
+      render();
+    };
+    function render() {
+      const ink = getComputedStyle(document.body).color || "#555";
+      const W = cv.size(), Ht = 210, c = cv.ctx; c.clearRect(0, 0, W, Ht);
+      const L = 40, B = 34, top = 22, total = cnt.reduce((a, b) => a + b, 0);
+      const ymax = Math.max(...h) / sumH * 1.15;
+      const X = i => L + (i - .5) / n * (W - L - 8), bw = (W - L - 8) / n, Y = v => Ht - B - v / ymax * (Ht - B - top);
+      c.strokeStyle = ink; c.fillStyle = ink; c.globalAlpha = .6; c.lineWidth = 1; c.font = "12px sans-serif";
+      c.beginPath(); c.moveTo(L, top - 8); c.lineTo(L, Ht - B); c.lineTo(W - 4, Ht - B); c.stroke();
+      c.textAlign = "right";
+      for (let t = 0; t <= ymax + 1e-9; t += .1) c.fillText(t.toFixed(1), L - 4, Y(t) + 4);
+      c.textAlign = "left"; c.fillText("สัดส่วน", L + 6, 12);
+      c.textAlign = "center";
+      for (let i = 1; i <= n; i++) { c.fillText("หลัง " + i, X(i), Ht - B + 14); c.fillText("สูง " + h[i - 1], X(i), Ht - B + 28); }
+      c.globalAlpha = 1;
+      for (let i = 1; i <= n; i++) {
+        const v = h[i - 1] / sumH, f = Math.min(total ? cnt[i - 1] / total : 0, ymax);   // ตอนเริ่ม (1 จุด = 1.00) ตัดที่ขอบบน
+        c.fillStyle = COL.prior; c.globalAlpha = .25; c.fillRect(X(i) - bw * .4, Y(v), bw * .8, Y(0) - Y(v));
+        c.globalAlpha = .85; c.fillStyle = COL.post; c.fillRect(X(i) - bw * .15, Y(f), bw * .3, Y(0) - Y(f));
+      }
+      c.globalAlpha = 1;
+      const tri = (i, col, dash) => {
+        const x = X(i), y = top - 2; c.beginPath(); c.moveTo(x, y + 12); c.lineTo(x - 7, y); c.lineTo(x + 7, y); c.closePath();
+        c.fillStyle = col; c.strokeStyle = col; c.setLineDash(dash ? [3, 3] : []); dash ? c.stroke() : c.fill(); c.setLineDash([]);
+      };
+      tri(pos, COL.like, false);
+      if (cand !== null && cand >= 1 && cand <= n) tri(cand, COL.like, true);
+      tab.textContent = "";
+      const hr = el("tr"); ["หลัง", "ความสูง", "สัดส่วนความสูง (ฟ้า)", "สัดส่วนเวลาที่อยู่ (เขียว)"].forEach(t => hr.append(el("th", null, t))); tab.append(hr);
+      for (let i = 1; i <= n; i++) {
+        const tr = el("tr");
+        [String(i), String(h[i - 1]), frac(h[i - 1], sumH), total ? (cnt[i - 1] / total).toFixed(2) : "–"].forEach(t => tr.append(el("td", null, t)));
+        tab.append(tr);
+      }
+      note.textContent = "สามเหลี่ยมแดง = คนเดิน (เส้นประ = ที่เสนอ) · chain ยาว " + total.toLocaleString() + " จุด (รวมจุดเริ่ม) · เสนอ " +
+        steps.toLocaleString() + " ครั้ง รับ " + acc.toLocaleString() + " ครั้ง" + (steps ? " · อัตรารับ " + (acc / steps).toFixed(2) : "");
+    }
+    reset();
+    window.addEventListener("resize", render);
+    render();
+  }
+
+  /* ---------- chain ต่อเนื่อง · ปรับความกว้างก้าว (T6) ----------
+     <div class="bayes-chain" data-mu="70" data-s="3" data-x0="55"></div>
+     เป้า = ระฆังไม่ normalise กลาง mu กว้าง s · ข้อเสนอ = ระฆังกว้าง w รอบจุดปัจจุบัน (แถบเลื่อน)
+     ภาพบน = trace (ก้าวที่ vs θ) · ภาพล่าง = histogram ของ chain เทียบเป้า */
+  function chain(root) {
+    const mu = num(root, "mu", 70), s = num(root, "s", 3), x0 = num(root, "x0", 55);
+    const lo = mu - 6 * s, hi = mu + 6 * s;
+    const randn = () => { let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    let pts, acc, w = 7;
+    const reset = () => { pts = [x0]; acc = 0; };
+    const lab = el("label", "bw-lab"), sl = el("input"), wv = el("span");
+    sl.type = "range"; sl.min = "0.2"; sl.max = "60"; sl.step = "0.1"; sl.value = String(w);
+    lab.append("ความกว้างของก้าว w = ", wv, sl);
+    const btns = el("div", "bs-btns");
+    [200, 2000].forEach(M => {
+      const b = el("button", null, "เดิน " + M.toLocaleString() + " ก้าว"); b.type = "button";
+      b.onclick = () => {
+        let th = pts[pts.length - 1];
+        for (let i = 0; i < M; i++) {
+          const c = th + w * randn();
+          // α = exp(−[(c−μ)² − (θ−μ)²]/(2s²)) · เทียบ log เพื่อกันตัวเลขล้น
+          if (Math.log(Math.random()) < ((th - mu) ** 2 - (c - mu) ** 2) / (2 * s * s)) { th = c; acc++; }
+          pts.push(th);
+        }
+        render();
+      };
+      btns.append(b);
+    });
+    const rb = el("button", null, "↻ เริ่มใหม่"); rb.type = "button"; rb.onclick = () => { reset(); render(); }; btns.append(rb);
+    const top = canvasFor(root, 190), bot = canvasFor(root, 150), note = el("p", "bgr-out");
+    root.append(lab, btns, top.cv, bot.cv, note);
+    sl.oninput = () => { w = parseFloat(sl.value); reset(); render(); };
+    // เลขบนแกนแบบกลม (1, 2, 5 × 10^k) ประมาณ k ช่อง
+    const nice = (a, b, k) => {
+      const raw = (b - a) / k, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+      const st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e, out = [];
+      for (let t = Math.ceil(a / st - 1e-9) * st; t <= b + 1e-9; t += st) out.push(Math.round(t * 1000) / 1000);
+      return out;
+    };
+    function frame(ctx, W, H, Lm, Bm, xa, xb, ya, yb, xt, yt, xl, yl, ink) {
+      const X = v => Lm + (v - xa) / (xb - xa) * (W - Lm - 8), Y = v => H - Bm - (v - ya) / (yb - ya) * (H - Bm - 8);
+      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.font = "12px sans-serif";
+      ctx.beginPath(); ctx.moveTo(Lm, 4); ctx.lineTo(Lm, H - Bm); ctx.lineTo(W - 4, H - Bm); ctx.stroke();
+      ctx.textAlign = "center"; xt.forEach(t => ctx.fillText(String(t), X(t), H - Bm + 14));
+      ctx.textAlign = "right"; yt.forEach(t => ctx.fillText(String(t), Lm - 4, Y(t) + 4));
+      ctx.fillText(xl, W - 6, H - Bm - 6);
+      ctx.textAlign = "left"; ctx.fillText(yl, Lm + 6, 14);
+      ctx.globalAlpha = 1;
+      return { X, Y };
+    }
+    function render() {
+      wv.textContent = w.toFixed(1) + " ";
+      const ink = getComputedStyle(document.body).color || "#555", M = pts.length;
+      // ── trace
+      let W = top.size(), H = 190, c = top.ctx; c.clearRect(0, 0, W, H);
+      const nmax = Math.max(200, M) * 1.05;   // เผื่อขอบขวาให้เลขตัวท้ายไม่ถูกตัด
+      let { X, Y } = frame(c, W, H, 40, 20, 0, nmax, lo, hi, nice(0, nmax, 4), nice(lo, hi, 4), "ก้าวที่", "θ", ink);
+      c.strokeStyle = COL.post; c.globalAlpha = .25; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(X(0), Y(mu)); c.lineTo(X(nmax), Y(mu)); c.stroke(); c.setLineDash([]);
+      c.globalAlpha = 1; c.strokeStyle = COL.prior; c.lineWidth = 1.2; c.beginPath();
+      const stride = Math.max(1, Math.floor(M / 2000));
+      for (let i = 0; i < M; i += stride) { const y = Y(Math.min(hi, Math.max(lo, pts[i]))); i ? c.lineTo(X(i), y) : c.moveTo(X(i), y); }
+      c.stroke();
+      // ── histogram
+      W = bot.size(); H = 150; c = bot.ctx; c.clearRect(0, 0, W, H);
+      const nb = 36, bw = (hi - lo) / nb, cnt = new Array(nb).fill(0);
+      pts.forEach(t => { const k = Math.floor((t - lo) / bw); if (k >= 0 && k < nb) cnt[k]++; });
+      const dens = cnt.map(k => k / (M * bw)), peak = 1 / (s * Math.sqrt(2 * Math.PI));
+      const ymax = Math.max(peak * 1.15, ...dens);
+      ({ X, Y } = frame(c, W, H, 40, 20, lo, hi, 0, ymax, nice(lo, hi, 4), nice(0, ymax, 3), "θ", "สัดส่วนจุดต่อหนึ่งหน่วย θ", ink));
+      c.fillStyle = COL.prior; c.globalAlpha = .55;
+      dens.forEach((d, k) => { const xa = X(lo + k * bw), xb = X(lo + (k + 1) * bw); c.fillRect(xa + .5, Y(d), xb - xa - 1, Y(0) - Y(d)); });
+      c.globalAlpha = 1; c.strokeStyle = COL.post; c.lineWidth = 2.5; c.beginPath();
+      for (let i = 0; i <= 200; i++) { const t = lo + (hi - lo) * i / 200, y = peak * Math.exp(-((t - mu) ** 2) / (2 * s * s)); i ? c.lineTo(X(t), Y(y)) : c.moveTo(X(t), Y(y)); }
+      c.stroke();
+      const f2 = v => (Math.round(v * 100) / 100).toString();
+      if (M > 1) {
+        const mean = pts.reduce((a, b) => a + b, 0) / M, sd = Math.sqrt(pts.reduce((a, b) => a + (b - mean) ** 2, 0) / M);
+        note.textContent = "เสนอ " + (M - 1).toLocaleString() + " ครั้ง · รับ " + acc.toLocaleString() + " · อัตรารับ " + f2(acc / (M - 1)) +
+          " · ค่าเฉลี่ยของ chain " + f2(mean) + " (เป้า " + mu + ") · σ ของ chain " + f2(sd) + " (เป้า " + s + ")";
+      } else note.textContent = "เริ่มที่ θ = " + x0 + " · กดปุ่มเพื่อเดิน";
+    }
+    reset();
+    window.addEventListener("resize", render);
+    render();
+  }
+
   function init() {
+    document.querySelectorAll(".bayes-walk").forEach(walk);
+    document.querySelectorAll(".bayes-chain").forEach(chain);
     document.querySelectorAll(".bayes-game").forEach(game);
     document.querySelectorAll(".bayes-grid").forEach(grid);
     document.querySelectorAll(".bayes-bell").forEach(bell);

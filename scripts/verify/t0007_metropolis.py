@@ -1,0 +1,123 @@
+"""T6 · คนเดินสุ่มบนภูเขา · Metropolis (lessons/t0007-metropolis.html) · ตรวจทุกตัวเลขด้วย sympy + จำลองด้วย numpy
+
+รัน: python3 scripts/verify/t0007_metropolis.py
+"""
+import numpy as np
+import sympy as sp
+from sympy import Rational as R
+
+ok = 0
+def eq(name, got, want):
+    global ok
+    assert sp.simplify(sp.nsimplify(got) - sp.nsimplify(want)) == 0, f"{name}: {got} ≠ {want}"
+    ok += 1
+    print("✓", name, "=", want, "≈", round(float(want), 4))
+
+alpha = lambda pc, p0: sp.Min(R(pc) / R(p0), 1)      # [B] (96)
+
+# ── ของเล่นศาลาห้าหลัง: ความสูง 1, 2, 4, 2, 1 · เดินซ้าย/ขวาด้วยเหรียญ (q สมมาตร) ──
+h = [1, 2, 4, 2, 1]
+# จำลองยาว ๆ: สัดส่วนเวลาที่อยู่แต่ละหลังต้องเป็น h / Σh = 1/10, 2/10, 4/10, 2/10, 1/10
+rng = np.random.default_rng(7)
+x, cnt, N = 2, np.zeros(5), 400_000
+for _ in range(N):
+    c = x + (1 if rng.random() < 0.5 else -1)
+    pc = h[c] if 0 <= c < 5 else 0                     # นอกเกาะ = ความสูง 0 ⇒ ไม่รับ
+    if rng.random() < pc / h[x]:
+        x = c
+    cnt[x] += 1
+frac = cnt / N
+print("   จำลองศาลา:", np.round(frac, 3), "· คาด", [hi / 10 for hi in h])
+assert np.allclose(frac, np.array(h) / 10, atol=0.01)
+ok += 1; print("✓ ของเล่นศาลา: เวลาที่อยู่แต่ละหลัง ∝ ความสูง")
+
+# ── ของเล่นต่อเนื่อง: เป้า N(70, 3) · ก้าวกว้างต่าง ๆ ⇒ อัตรารับ ──
+def run(w, n=200_000, mu=70, s=3, seed=3):
+    r = np.random.default_rng(seed); th, acc, out = 60.0, 0, np.empty(n)
+    lp = lambda t: -(t - mu) ** 2 / (2 * s * s)
+    for i in range(n):
+        c = th + w * r.normal()
+        if np.log(r.random()) < lp(c) - lp(th):
+            th, acc = c, acc + 1
+        out[i] = th
+    return acc / n, out[n // 10:]
+for w in (0.3, 7.0, 60.0):
+    a, ch = run(w)
+    print(f"   ก้าวกว้าง {w}: รับ {a:.2f} · ค่าเฉลี่ย {ch.mean():.2f} · σ {ch.std():.2f}")
+a, ch = run(7.0)
+assert abs(ch.mean() - 70) < 0.2 and abs(ch.std() - 3) < 0.2
+ok += 1; print("✓ ของเล่นต่อเนื่อง: chain ได้ค่าเฉลี่ย 70 σ 3")
+
+# ── ⓪ warmup: ตัวหารหายจากอัตราส่วน ──
+Z = sp.symbols("Z", positive=True)
+eq("⓪ (6/Z)/(2/Z)", (6 / Z) / (2 / Z), 3)
+
+# ── ข้อ 1 ⭐ กฎหนึ่งก้าว · ยืนที่ความสูง 6 ──
+eq("1.1 เสนอ 9", alpha(9, 6), 1)
+eq("1.2 เสนอ 2", alpha(2, 6), R(1, 3))
+eq("1.3 เสนอ 4", alpha(4, 6), R(2, 3))
+eq("1.4 เสนอ 6 (สูงเท่ากัน)", alpha(6, 6), 1)
+
+# ── ข้อ 2 ⭐ เดินตามมือ (ตำแหน่ง 1–5 ความสูง 1, 2, 4, 2, 1 · เริ่มที่ 3) ──
+H = {1: 1, 2: 2, 3: 4, 4: 2, 5: 1}
+moves = [(4, R(3, 10)), (5, R(7, 10)), (3, R(9, 10)), (2, R(6, 10)), (2, R(1, 10)), (1, R(4, 10))]
+pos, chain, acc = 3, [3], 0
+for cand, u in moves:
+    a = alpha(H[cand], H[pos])
+    if u < a:
+        pos, acc = cand, acc + 1
+    chain.append(pos)
+print("   chain:", chain)
+eq("2.1 หลังก้าวที่ 2", chain[2], 4)
+eq("2.2 หลังก้าวที่ 6", chain[6], 1)
+eq("2.3 อัตรารับ", R(acc, len(moves)), R(2, 3))
+eq("2.4 ศาลาหลัง 3 ถูกนับกี่ครั้งใน chain 7 จุด", chain.count(3), 3)
+eq("2.5 ค่าเฉลี่ยของ chain", R(sum(chain), len(chain)), R(20, 7))
+
+# ── ข้อ 3 ⭐⭐ ใช้ χ² แทนความสูง: p ∝ exp(−χ²/2) ⇒ α = exp(−(χ²c − χ²0)/2) ──
+chi = lambda c, z: sp.Min(sp.exp(-R(c - z, 2)), 1)
+eq("3.1 χ² 10 → 8", chi(8, 10), 1)
+eq("3.2 χ² 10 → 12", chi(12, 10), sp.exp(-1))
+eq("3.3 χ² 10 → 14", chi(14, 10), sp.exp(-2))
+print("   ทศนิยม e^-1 =", sp.N(sp.exp(-1), 6), "· e^-2 =", sp.N(sp.exp(-2), 6))
+
+# ── ข้อ 4 ⭐⭐ ไม่ก้าว = นับซ้ำ = น้ำหนัก ──
+raw = [70, 70, 70, 72, 72, 74, 72, 72, 70, 70]
+rows = []
+for v in raw:
+    if rows and rows[-1][0] == v:
+        rows[-1][1] += 1
+    else:
+        rows.append([v, 1])
+print("   แถวแบบ Cobaya:", rows)
+eq("4.1 จำนวนแถว", len(rows), 5)
+eq("4.2 น้ำหนักแถวแรก", rows[0][1], 3)
+eq("4.3 อัตรารับ (ย้ายจริง / ข้อเสนอ)", R(len(rows) - 1, len(raw) - 1), R(4, 9))
+eq("4.4 ค่าเฉลี่ยถ่วงน้ำหนัก", R(sum(v * w for v, w in rows), sum(w for _, w in rows)), R(356, 5))
+eq("4.4 ตรวจ = ค่าเฉลี่ยของ chain ดิบ", R(sum(raw), len(raw)), R(356, 5))
+eq("4.x กับดัก: เฉลี่ยแถวไม่ถ่วง", R(sum(v for v, _ in rows), len(rows)), R(358, 5))
+
+# ── ข้อ 5 ⭐⭐⭐ ทำไมกองตามความสูง: detailed balance [B] (90) ด้วยการนับคน ──
+# ศาลา A สูง 3 · B สูง 1 · ทุกก้าว: โยนเหรียญ หัว = เสนอไปอีกหลัง · ก้อย = เสนออยู่ที่เดิม
+hA, hB = 3, 1
+aAB, aBA = alpha(hB, hA), alpha(hA, hB)
+eq("5.1 α จาก A ไป B", aAB, R(1, 3))
+def step(nA, nB):
+    ab = nA * R(1, 2) * aAB; ba = nB * R(1, 2) * aBA
+    return ab, ba, nA - ab + ba, nB - ba + ab
+ab, ba, nA, nB = step(300, 100)
+eq("5.2 300 คนที่ A ย้ายไป B", ab, 50)
+eq("5.3 100 คนที่ B ย้ายไป A", ba, 50)
+eq("5.3 ตรวจ: [B] (90) p_A T(A→B) = p_B T(B→A)", R(hA) * R(1, 2) * aAB - R(hB) * R(1, 2) * aBA, 0)
+ab, ba, nA, nB = step(120, 280)
+eq("5.4 เริ่ม 120/280 ย้าย A→B", ab, 20)
+eq("5.5 เริ่ม 120/280 ย้าย B→A", ba, 140)
+eq("5.6 หลังหนึ่งก้าว คนที่ A", nA, 240)
+# เดินต่อไปเรื่อย ๆ ลู่เข้า 300 : 100
+a_, b_ = R(120), R(280)
+for _ in range(60):
+    _, _, a_, b_ = step(a_, b_)
+assert abs(float(a_) - 300) < 1e-6
+ok += 1; print("✓ 5.x เดินต่อ 60 ก้าว: คนที่ A ลู่เข้า 300 (= 3 : 1 ตามความสูง)")
+
+print(f"\nผ่าน {ok} ข้อ")

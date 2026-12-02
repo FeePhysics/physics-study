@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis บทที่ 6 · คนเดินสุ่มบนภูเขา (Metropolis)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="../assets/quiz.js"></script>
+<script defer src="../assets/bayes.js"></script>
+</head>
+<body>
+
+<h1>Thesis บทที่ 6 · คนเดินสุ่มบนภูเขา (Metropolis)</h1>
+<p class="meta">เส้นทาง thesis · ต่อจาก <a href="t0006-monte-carlo.html">T5 นับจุดแทนอินทิเกรต</a> · ~35 นาที ·
+[B] Trotta, <em>Bayesian Methods in Cosmology</em> §3.6.2 หน้า 36–37 สมการ (95)–(96) และหน้า 35 สมการ (90) ·
+Trotta (2008) §3.2 หน้า 79 · Cobaya หน้า 5 ·
+แผนที่ทั้งเส้นทางอยู่ใน <a href="../reference/thesis-roadmap.html">ชีทแผนที่ paper</a></p>
+
+<h2>⓪ ปัญหาที่ T5 ทิ้งไว้</h2>
+
+<p>ใน T5 คอมพิวเตอร์สุ่มจุดจากสูตรที่รู้อยู่แล้ว แต่ในงานจริงเราไม่มีสูตรนั้น
+สิ่งที่มีคือทฤษฎี Bayes จาก T1</p>
+
+<div class="eq" data-eqno="1">$$ p(\theta\,|\,d) = \frac{p(d\,|\,\theta)\,p(\theta)}{p(d)} $$</div>
+
+<p>ตัวบน (likelihood คูณ prior) คำนวณได้ทีละจุด ถ้าบอกค่า $\theta$ มาหนึ่งค่า โปรแกรมจักรวาลวิทยาก็คำนวณให้ได้ว่าตรงนั้นภูเขาสูงเท่าไร
+แต่ตัวล่าง $p(d)$ คือผลรวมของตัวบนทุกค่าของ $\theta$ ซึ่งก็คือการเดินทั่วตารางหลายสิบมิติที่ T5 บอกว่าทำไม่ได้
+สรุปคือ<strong>เรารู้ความสูงทีละจุด แต่ไม่รู้ตัวหาร</strong> ต่อจากนี้จะเรียกตัวบนว่า "ความสูง" และเขียนตัวหารสั้น ๆ ว่า $Z = p(d)$</p>
+
+<div class="quiz" data-warmup data-answer="1">
+  <h3>ทายก่อน (ไม่นับคะแนน) · จุด A มีความสูง (ตัวบน) $6$ จุด B มีความสูง $2$ และไม่รู้ว่า $Z$ เป็นเท่าไร · posterior ที่ A เป็นกี่เท่าของที่ B</h3>
+  <div class="choices">
+    <button>ต้องรู้ Z ก่อน</button>
+    <button>เป็น 3 เท่าพอดี</button>
+    <button>เป็น 3Z เท่า</button>
+    <button>เป็น 1/3 เท่า</button>
+  </div>
+  <p class="fb">$\dfrac{6/Z}{2/Z} = 3$ · $Z$ อยู่ทั้งบนและล่าง จึงตัดกันหายไป ·
+  นี่คือกุญแจของทั้งบท: <strong>ถ้าใช้แค่อัตราส่วนของความสูงสองจุด ไม่ต้องรู้ตัวหารเลย</strong></p>
+</div>
+
+<h2>① เรื่องเล่า · คนเดินในหมอก</h2>
+
+<p>ลองนึกถึงเกาะที่มีศาลาห้าหลังเรียงกันจากตะวันตกไปตะวันออก แต่ละหลังตั้งอยู่บนเนินสูงไม่เท่ากัน คือ 1, 2, 4, 2, 1 ตามลำดับ
+มีคนหนึ่งเดินเที่ยวเกาะในหมอกหนา เขามองไม่เห็นทั้งเกาะ รู้แค่ว่าศาลาที่ยืนอยู่สูงเท่าไร และเมื่อมองไปศาลาข้าง ๆ หลังหนึ่งก็รู้ว่าหลังนั้นสูงเท่าไร
+เราอยากให้เขาเดินไปเรื่อย ๆ แล้ว<strong>เวลาที่อยู่แต่ละหลังเป็นสัดส่วนกับความสูง</strong> คือหลังกลางควรได้เวลา 4 ส่วนจาก 10 ส่วน</p>
+
+<p>กฎที่ทำได้แบบนั้นมีแค่นี้ ทุกเช้าเขาโยนเหรียญ ออกหัวเสนอไปทางซ้าย ออกก้อยเสนอไปทางขวา แล้วเทียบความสูงของสองหลัง</p>
+
+<ul>
+  <li>หลังที่เสนอ<strong>สูงกว่าหรือเท่ากับ</strong>หลังที่ยืนอยู่ ไปเลย</li>
+  <li>หลังที่เสนอ<strong>ต่ำกว่า</strong> ไปด้วยโอกาสเท่ากับ (ความสูงหลังที่เสนอ) ÷ (ความสูงหลังที่ยืน) เช่นยืนบนหลังสูง 4 เสนอหลังสูง 2 ก็ไปด้วยโอกาส $\tfrac24 = \tfrac12$
+  ถ้าไม่ไป ก็ค้างที่เดิมอีกหนึ่งวัน และ<strong>วันนั้นนับเป็นอีกหนึ่งจุดของ chain</strong></li>
+  <li>เสนอออกนอกเกาะ (ความสูง 0) ไม่มีทางไป</li>
+</ul>
+
+<p>สังเกตว่าทุกการตัดสินใจใช้แค่อัตราส่วนของความสูงสองหลัง เหมือนข้อทายใน ⓪ ตัวหาร $Z$ จึงไม่จำเป็น</p>
+
+<h2>② เล่นก่อน · เดินเองทีละก้าว</h2>
+
+<p>กดปุ่มโยนเหรียญ แล้วทายว่าโอกาสรับ ($\alpha$ อ่านว่า แอลฟา) เป็นเท่าไร จากนั้นคอมพิวเตอร์จะสุ่มเลข $u$ ระหว่าง 0 ถึง 1
+ถ้า $u < \alpha$ ก็ย้าย ถ้าไม่ใช่ก็ค้าง · <strong>ภาพ</strong>: แกนนอนคือศาลาหลัง 1–5 แกนตั้งคือสัดส่วน ·
+แท่งฟ้ากว้างคือสัดส่วนความสูง (ความสูง ÷ 10) ซึ่งเป็นเป้าที่อยากได้ · แท่งเขียวแคบคือสัดส่วนวันที่คนเดินอยู่หลังนั้นจริง ·
+เมื่อทายจนคล่องแล้ว ลองกด "เดินเอง 10,000 ก้าว" แล้วดูว่าแท่งเขียวทาบแท่งฟ้าไหม</p>
+
+<div class="bayes-walk" data-h="1,2,4,2,1" data-start="3"></div>
+
+<p>สิ่งที่ควรเห็นคือ หลังเดิน 100 ก้าว แท่งเขียวยังเบี้ยว แต่พอ 10,000 ก้าว ตารางจะได้ราว 0.10, 0.20, 0.40, 0.20, 0.10
+ซึ่งเท่ากับความสูงหารด้วย 10 คนเดินไม่เคยรู้เลขสิบนั้น (คือไม่รู้ $Z$) แต่ร่องรอยของเขาก็ออกมาเป็นสัดส่วนถูกต้องเอง
+chain นี้จึงเป็นกระสอบจุดแบบที่ T5 ต้องการพอดี</p>
+
+<h2>③ กฎเดียวกันในภาษาของ [B]</h2>
+
+<p>[B] §3.6.2 หน้า 36–37 เขียนกฎเดียวกันเป็นสี่ขั้น ผมเล่าเป็นภาษาไทยพร้อมยกสมการตามต้นฉบับ</p>
+
+<ol>
+  <li><strong>(i)</strong> เริ่มที่จุด $\theta^{(0)}$ ใดก็ได้ และคำนวณ $p_0 \equiv p(\theta^{(0)}|d)$ คือความสูงที่จุดนั้น</li>
+  <li><strong>(ii)</strong> เสนอจุดใหม่ $\theta^{(c)}$ (ตัว c มาจาก candidate) โดยสุ่มจาก proposal distribution $q(\theta^{(0)}, \theta^{(c)})$
+  ซึ่งเป็นวิธีสุ่มจุดที่จะเสนอ เช่นระฆังกว้างคงที่รอบจุดปัจจุบัน · ในเกาะของเราคือเหรียญซ้ายขวา</li>
+  <li><strong>(iii)</strong> คำนวณ $p_c = p(\theta^{(c)}|d)$ แล้วรับจุดนั้นด้วยโอกาส
+  $$ \alpha = \min\left(\frac{p_c\, q(\theta^{(c)}, \theta^{(0)})}{p_0\, q(\theta^{(0)}, \theta^{(c)})},\, 1\right) \qquad \text{[B] (95)} $$
+  ถ้าวิธีเสนอสมมาตร คือโอกาสเสนอจาก $x$ ไป $y$ เท่ากับจาก $y$ ไป $x$ ($q(x,y) = q(y,x)$ เช่นเหรียญที่ยุติธรรม) ตัว $q$ จะตัดกันหมด เหลือ</li>
+</ol>
+
+<div class="key">
+  <div class="eq" data-eqno="2">$$ \alpha = \min\left(\frac{p_c}{p_0},\, 1\right) $$</div>
+  <p>[B] (96) หน้า 37 · $\min(a, 1)$ คือเลือกตัวที่เล็กกว่า ดังนั้นถ้า $p_c \ge p_0$ ได้ $\alpha = 1$ (ไปแน่) ถ้า $p_c < p_0$ ได้ $\alpha = p_c/p_0$ ·
+  วิธีตัดสินคือสุ่ม $u$ จากช่วง $[0, 1)$ แล้ว "accepting the candidate sample if $u < \alpha$" · รูปนี้เรียกว่า <strong>Metropolis</strong> ส่วนรูป (95) ที่ $q$ ไม่สมมาตรคือแบบทั่วไปของ Hastings</p>
+  <p style="margin-bottom:0">ต้นฉบับย้ำเองว่า "only the unnormalized posterior is required, as the normalization constant drops out of the ratio"
+  คือใช้แค่ตัวบนของสมการ (1) ก็พอ ตัวหาร $Z$ ตัดกันในอัตราส่วน</p>
+</div>
+
+<ol start="4">
+  <li><strong>(iv)</strong> ถ้ารับ ให้เพิ่มจุดใหม่เข้า chain แล้วย้ายไปที่นั่น ถ้าไม่รับ ให้ "stay at the old point (which is thus counted twice in the chain)"
+  คืออยู่ที่เดิมและนับจุดเดิมซ้ำอีกครั้ง แล้วกลับไปขั้น (ii)</li>
+</ol>
+
+<p><strong>อัตรารับ</strong> (acceptance rate) คือ จำนวนครั้งที่รับ ÷ จำนวนครั้งที่เสนอ ซึ่งของเล่นข้างบนแสดงไว้ใต้ตาราง</p>
+
+<h2>④ ค้าง = นับซ้ำ = น้ำหนักของ Cobaya</h2>
+
+<p>ขั้น (iv) อธิบายคอลัมน์น้ำหนักที่เห็นใน T5 ⑥ ได้ทันที ถ้าคนเดินค้างที่จุดเดิมสามวัน chain จะมีจุดเดียวกันซ้ำสามตัวติดกัน
+แทนที่จะเขียนซ้ำสามแถว ไฟล์จะเขียนแถวเดียวแล้วใส่น้ำหนัก 3 · [B] หน้า 46 เชิงอรรถ 9 บอกว่าน้ำหนักคือ
+"the number of times the samplers has failed to jump from that particular location" ·
+และเปเปอร์ Cobaya หน้า 5 บอกว่าตัวที่ Cobaya ใช้ "includes a Metropolis-Hastings MCMC sampler" ซึ่งก็คือกฎในบทนี้ (เพิ่มลูกเล่นเรื่องความเร็วของการคำนวณ)
+เวลาหาค่าเฉลี่ยจึงต้องถ่วงด้วยน้ำหนักตามสมการ (5) ของ T5</p>
+
+<p>ข้อควรระวังคือ แถวที่มีค่าเดียวกันอาจโผล่หลายครั้งในไฟล์ ถ้าคนเดินออกไปแล้วกลับมาใหม่ แต่ละครั้งที่กลับมาเป็นแถวใหม่ ไม่ได้รวมกับแถวเก่า</p>
+
+<h2>⑤ ใช้ χ² แทนความสูง</h2>
+
+<p>ใน T4 เรามี $\chi^2 = -2\ln L$ คือ $L \propto e^{-\chi^2/2}$ ถ้า prior แบน ความสูงก็เป็นสัดส่วนกับ $L$ เลย
+แทนลงในสมการ (2) ได้</p>
+
+<div class="eq" data-eqno="3">$$ \frac{p_c}{p_0} = \frac{e^{-\chi^2_c/2}}{e^{-\chi^2_0/2}} = e^{-(\chi^2_c - \chi^2_0)/2}
+\qquad\Rightarrow\qquad \alpha = \min\!\left(e^{-(\chi^2_c - \chi^2_0)/2},\, 1\right) $$</div>
+
+<p>$\chi^2_0$ คือ $\chi^2$ ที่จุดที่ยืน $\chi^2_c$ คือที่จุดที่เสนอ · ถ้าจุดใหม่เข้ากับข้อมูลดีกว่า ($\chi^2$ ลดลง) ไปแน่
+ถ้าแย่ลง $\Delta\chi^2$ ยิ่งมากยิ่งไปยาก · นี่คือเหตุผลที่โปรแกรมจริงคำนวณเป็น log เพราะ $e^{-\chi^2/2}$ ของข้อมูลจริงเล็กจนคอมพิวเตอร์เก็บไม่ได้
+แต่ผลต่างของ $\chi^2$ เป็นเลขธรรมดา</p>
+
+<h2>⑥ ทำไมร่องรอยกองตามความสูง</h2>
+
+<p>ลองนึกว่ามีคนเดินแบบเดียวกันหลายร้อยคนพร้อมกัน บนเกาะที่มีแค่สองหลัง A สูง 3 และ B สูง 1
+ทุกก้าวแต่ละคนโยนเหรียญ หัวเสนอไปอีกหลัง ก้อยเสนออยู่ที่เดิม · ถ้าตอนนี้มีคนที่ A 300 คน และที่ B 100 คน (สัดส่วน 3 : 1 ตามความสูง)</p>
+
+<ul>
+  <li>จาก A ไป B: มีคนเสนอครึ่งหนึ่งคือ 150 คน แต่รับด้วยโอกาส $\tfrac13$ ย้ายจริงราว 50 คน</li>
+  <li>จาก B ไป A: เสนอ 50 คน รับด้วยโอกาส 1 ย้ายจริง 50 คน</li>
+</ul>
+
+<p>ไหลออกเท่ากับไหลเข้า จำนวนคนจึงคงที่ที่ 3 : 1 ไปตลอด สภาพนี้ [B] หน้า 35 เรียกว่า detailed balance</p>
+
+<div class="key">
+  <div class="eq" data-eqno="4">$$ p(\theta^{(t)}|d)\,T(\theta^{(t)}, \theta^{(t+1)}) = p(\theta^{(t+1)}|d)\,T(\theta^{(t+1)}, \theta^{(t)}) $$</div>
+  <p style="margin-bottom:0">[B] (90) · $T(x, y)$ คือโอกาสที่ก้าวเดียวพาจาก $x$ ไป $y$ (เสนอแล้วรับ) ·
+  ซ้ายคือ "คนที่อยู่ $x$ คูณโอกาสย้ายไป $y$" ขวาคือทางกลับ · ในตัวอย่าง: $3 \times \tfrac12 \times \tfrac13 = 1 \times \tfrac12 \times 1$ ·
+  [B] หน้า 37 บอกว่ากฎ Metropolis ทำให้สมการนี้เป็นจริงเสมอ โดย $T = q\,\alpha$ ·
+  ถ้าเริ่มด้วยสัดส่วนผิด (เช่น 120 : 280) การไหลจะไม่เท่ากันและดันสัดส่วนเข้าหา 3 : 1 เอง ซึ่งข้อ 5 ให้นับดู</p>
+</div>
+
+<h2>⑦ ก้าวยาวหรือสั้นดี</h2>
+
+<p>บนภูเขาต่อเนื่อง วิธีเสนอที่ใช้บ่อยคือสุ่มจุดใหม่จากระฆังกว้าง $w$ รอบจุดที่ยืน ($w$ คือความยาวก้าวโดยประมาณ)
+ของเล่นข้างล่างมีเป้าเป็นระฆังกลาง 70 กว้าง 3 (เหมือน posterior ของ $H_0$) คนเดินเริ่มที่ 55 ซึ่งไกลจากยอด ·
+<strong>ภาพบน</strong>: แกนนอนคือก้าวที่ แกนตั้งคือ $\theta$ ที่คนเดินอยู่ (เรียกว่า trace) เส้นประเขียวคือยอด 70 ·
+<strong>ภาพล่าง</strong>: histogram ของจุดทั้ง chain เทียบกับเส้นเขียวซึ่งเป็นเป้า</p>
+
+<div class="quiz" data-warmup data-answer="1">
+  <h3>ทายก่อน (ไม่นับคะแนน) · ถ้าตั้ง $w$ ยาวมาก เช่น 60 (ยาวกว่าความกว้างภูเขา 20 เท่า) อัตรารับจะเป็นอย่างไร</h3>
+  <div class="choices">
+    <button>สูงเกือบ 100%</button>
+    <button>ต่ำเกือบ 0%</button>
+    <button>อยู่ราว 50% เสมอ</button>
+    <button>ไม่เปลี่ยนเลย</button>
+  </div>
+  <p class="fb">ก้าวยาวมาก จุดที่เสนอแทบทั้งหมดตกไกลจากยอด ความสูงตรงนั้นเกือบศูนย์ $\alpha = p_c/p_0$ จึงเกือบศูนย์ คนเดินค้างที่เดิมนาน ๆ
+  trace เป็นขั้นบันไดยาว ๆ · กลับกัน ก้าวสั้นมาก (เช่น 0.3) รับเกือบทุกครั้ง แต่ขยับทีละนิด ต้องใช้ก้าวมากกว่าจะเดินทั่วภูเขา ลองทั้งสองแบบในของเล่น</p>
+</div>
+
+<div class="bayes-chain" data-mu="70" data-s="3" data-x0="55"></div>
+
+<p>[B] หน้า 37 สรุปไว้ว่า ถ้าก้าวสั้นไป "exploration will be poor as the algorithm spends too much time locally"
+ถ้าก้าวยาวไป "the chain gets stuck as it does not jump very frequently" และอ้างงานที่แนะนำให้ตั้งก้าวจนอัตรารับราว 25% ·
+ในของเล่น ลองเทียบ $w = 0.3$, $w = 7$ และ $w = 60$ ด้วย 2,000 ก้าว แล้วดูว่าแบบไหนได้ค่าเฉลี่ยและ σ ใกล้เป้าที่สุด</p>
+
+<p class="src">ตรวจด้วย <code>sympy</code> และ <code>numpy</code>: เกาะห้าหลังเดิน 400,000 ก้าวได้สัดส่วนเวลา 0.10 · 0.20 · 0.40 · 0.20 · 0.10 ตามความสูง ·
+ภูเขาต่อเนื่องที่ $w = 7$ ได้ค่าเฉลี่ย 70 และ σ 3 · ตัวเลขทุกข้อฝึก — <code>scripts/verify/t0007_metropolis.py</code> ·
+R. Trotta, <em>Bayesian Methods in Cosmology</em> หน้า 35 สมการ (90) · หน้า 36–37 สมการ (95)–(96) · หน้า 46 เชิงอรรถ 9 ·
+R. Trotta, <em>Bayes in the sky</em> §3.2 หน้า 79 ·
+J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 หน้า 5</p>
+
+<div class="warn">
+  <strong>ยังไม่แตะโดยตั้งใจ</strong> — วิธีเสนอที่ไม่สมมาตร (ตัว $q$ ในสมการ (95) ของ Hastings) ·
+  ขนาดก้าวที่ดีที่สุด $2.4/\sqrt d$ และการปรับวิธีเสนอจาก covariance ที่ [B] หน้า 37 เล่า ·
+  ช่วงเริ่มต้นที่คนเดินยังไม่ถึงภูเขา (burn-in) จุดที่ติดกัน และการเช็คว่า chain ลู่เข้าแล้ว (T7) ·
+  Gibbs sampling และวิธีอื่นใน [B] §3.6.3 เป็นต้นไป
+</div>
+
+<h2>ลองเอง</h2>
+<div id="score"></div>
+
+<p class="meta">ข้อ 1–2 ใช้สมการ (2) · ข้อ 3 ใช้สมการ (3) · ข้อ 4 ใช้ ④ · ข้อ 5 ใช้ ⑥ และสมการ (4) ·
+ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 1 ⭐ · กฎหนึ่งก้าว</h3>
+  <p>คนเดินยืนอยู่ที่จุดที่มีความสูง (posterior ไม่ normalise) เท่ากับ 6 · หาโอกาสรับ $\alpha$ ของจุดที่เสนอแต่ละแบบ</p>
+  <ol class="steps">
+    <li data-answer="1">
+      <p><strong>ขั้น 1</strong> — จุดที่เสนอสูง 9</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\min(\tfrac96, 1) = 1$ · สูงกว่าไปแน่ · ถ้าได้ $\tfrac32$ คือลืม $\min$ โอกาสเกิน 1 ไม่ได้</p>
+    </li>
+    <li data-answer="1/3" data-alt="0.333|0.33">
+      <p><strong>ขั้น 2</strong> — จุดที่เสนอสูง 2</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac26 = \tfrac13 \approx 0.333$ · ถ้าได้ 3 คือหารกลับด้าน (ที่ยืน ÷ ที่เสนอ)</p>
+    </li>
+    <li data-answer="2/3" data-alt="0.667|0.67">
+      <p><strong>ขั้น 3</strong> — จุดที่เสนอสูง 4</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac46 = \tfrac23 \approx 0.667$ · ไม่ใช่ $\tfrac{6-4}{6}$ (นั่นคือโอกาส<em>ไม่</em>รับ)</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 4</strong> — จุดที่เสนอสูง 6 เท่ากัน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\min(1, 1) = 1$ · สูงเท่ากันก็ไปแน่</p>
+    </li>
+    <li data-answer="1/3" data-alt="0.333|0.33">
+      <p><strong>ขั้น 5</strong> — ถ้าโปรแกรมลืมหารด้วย $Z$ ทำให้ความสูงทุกจุดใหญ่ขึ้น 1000 เท่า (ที่ยืนเป็น 6000 ที่เสนอเป็น 2000) $\alpha$ เป็นเท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{2000}{6000} = \tfrac13$ เท่าขั้น 2 · ตัวคูณที่เหมือนกันทุกจุดตัดกันในอัตราส่วน จึงไม่ต้องรู้ $Z$</p>
+    </li>
+  </ol>
+  <p class="fb">สูงกว่าหรือเท่า ⇒ 1 · ต่ำกว่า ⇒ ที่เสนอ ÷ ที่ยืน</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 2 ⭐ · เดินตามมือหกก้าว</h3>
+  <p>เกาะห้าหลังแบบ ② หลัง 1–5 สูง 1, 2, 4, 2, 1 · เริ่มที่หลัง 3 · แต่ละก้าวมีหลังที่เหรียญเสนอและเลขสุ่ม $u$ ให้แล้ว (รับเมื่อ $u < \alpha$)</p>
+  <table>
+  <thead><tr><th>ก้าวที่</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+  <tbody>
+  <tr><th>หลังที่เสนอ</th><td>4</td><td>5</td><td>3</td><td>2</td><td>2</td><td>1</td></tr>
+  <tr><th>$u$</th><td>0.3</td><td>0.7</td><td>0.9</td><td>0.6</td><td>0.1</td><td>0.4</td></tr>
+  </tbody>
+  </table>
+  <p>chain คือหลังที่อยู่ ณ จุดเริ่ม และหลังจบแต่ละก้าว จึงมี 7 จุด</p>
+  <ol class="steps">
+    <li data-answer="4">
+      <p><strong>ขั้น 1</strong> — หลังจบก้าวที่ 2 คนเดินอยู่หลังไหน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เลขหลัง)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ก้าว 1: จาก 3 (สูง 4) เสนอ 4 (สูง 2) $\alpha = \tfrac12$ · $u = 0.3 < 0.5$ รับ ⇒ หลัง 4 ·
+      ก้าว 2: จาก 4 (สูง 2) เสนอ 5 (สูง 1) $\alpha = \tfrac12$ · $u = 0.7$ ไม่น้อยกว่า ⇒ ค้างที่หลัง 4</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 2</strong> — หลังจบก้าวที่ 6 คนเดินอยู่หลังไหน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เลขหลัง)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ก้าว 3: เสนอ 3 ซึ่งสูงกว่า $\alpha = 1$ รับเสมอ (ไม่ต้องดู $u$) ⇒ 3 ·
+      ก้าว 4: เสนอ 2 $\alpha = \tfrac24 = \tfrac12$ · $u = 0.6$ ไม่รับ ⇒ 3 ·
+      ก้าว 5: เสนอ 2 อีก $u = 0.1$ รับ ⇒ 2 · ก้าว 6: เสนอ 1 $\alpha = \tfrac12$ · $u = 0.4$ รับ ⇒ 1 ·
+      chain ทั้งหมด: 3, 4, 4, 3, 3, 2, 1</p>
+    </li>
+    <li data-answer="2/3" data-alt="0.667|0.67|4/6">
+      <p><strong>ขั้น 3</strong> — อัตรารับของหกก้าวนี้</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">รับก้าว 1, 3, 5, 6 คือ 4 ครั้งจาก 6 ได้ $\tfrac46 = \tfrac23$ · ถ้าหารด้วย 7 คือนับจุดเริ่มเป็นการเสนอด้วย ซึ่งไม่ใช่</p>
+    </li>
+    <li data-answer="3">
+      <p><strong>ขั้น 4</strong> — ใน chain 7 จุด หลัง 3 ถูกนับกี่ครั้ง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">จุดเริ่ม 1 ครั้ง กับหลังก้าว 3 และก้าว 4 (ค้าง นับซ้ำ) รวม 3 · ถ้าได้ 2 คือไม่ได้นับจุดที่ค้าง</p>
+    </li>
+    <li data-answer="20/7" data-alt="2.857|2.86">
+      <p><strong>ขั้น 5</strong> — ค่าเฉลี่ยของเลขหลังใน chain (ประมาณ $\langle\theta\rangle$ ตาม T5)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{3+4+4+3+3+2+1}{7} = \tfrac{20}{7} \approx 2.86$ · ค่าจริงของเกาะนี้คือ 3 (สมมาตร) ห่างไปเพราะ chain สั้นมาก
+      เหมือนสุ่ม 10 จุดใน T5</p>
+    </li>
+  </ol>
+  <p class="fb">ค้างก็เป็นจุดของ chain · อัตรารับนับต่อการเสนอ ไม่ใช่ต่อจุด</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 3 ⭐⭐ · ใช้ χ² แทนความสูง (สมการ 3)</h3>
+  <p>prior แบน · จุดที่ยืนอยู่มี $\chi^2_0 = 10$ · หาโอกาสรับของจุดที่เสนอแต่ละแบบ</p>
+  <ol class="steps">
+    <li data-answer="1">
+      <p><strong>ขั้น 1</strong> — จุดที่เสนอมี $\chi^2_c = 8$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม หรือเขียนด้วย e ก็ได้)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$e^{-(8-10)/2} = e^{1} \approx 2.72$ เกิน 1 จึงได้ $\alpha = 1$ · $\chi^2$ น้อยลงคือเข้ากับข้อมูลดีขึ้น ความสูงมากขึ้น ไปแน่</p>
+    </li>
+    <li data-answer="0.3679" data-alt="e^-1|1/e|0.368|0.37">
+      <p><strong>ขั้น 2</strong> — จุดที่เสนอมี $\chi^2_c = 12$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม หรือเขียนด้วย e ก็ได้)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\Delta\chi^2 = 2$ ⇒ $e^{-2/2} = e^{-1} \approx 0.368$ · ถ้าได้ $e^{-2} \approx 0.135$ คือลืมหารสอง ·
+      ถ้าได้ $\tfrac{10}{12}$ คือใช้ $\chi^2$ เป็นความสูงตรง ๆ ซึ่งกลับทิศด้วย ($\chi^2$ มาก = ความสูงน้อย)</p>
+    </li>
+    <li data-answer="0.1353" data-alt="e^-2|1/e^2|0.135|0.14">
+      <p><strong>ขั้น 3</strong> — จุดที่เสนอมี $\chi^2_c = 14$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม หรือเขียนด้วย e ก็ได้)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\Delta\chi^2 = 4$ ⇒ $e^{-2} \approx 0.135$ · จาก T4 $\Delta\chi^2 = 4$ คือห่าง $2\sigma$ ·
+      จุดที่ห่างจากที่ยืนออกไป $2\sigma$ ยังถูกรับราวหนึ่งในเจ็ดครั้ง คนเดินจึงไม่ได้เกาะอยู่แค่ยอด แต่ไปถึงไหล่เขาด้วย</p>
+    </li>
+  </ol>
+  <p class="fb">$\alpha = \min(e^{-\Delta\chi^2/2}, 1)$ · $\Delta\chi^2 = \chi^2_c - \chi^2_0$ (ที่เสนอ ลบ ที่ยืน)</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 4 ⭐⭐ · จาก chain ดิบเป็นไฟล์แบบ Cobaya (④)</h3>
+  <p>chain ของ $H_0$ สิบจุดตามลำดับเวลา: 70, 70, 70, 72, 72, 74, 72, 72, 70, 70 ·
+  ไฟล์แบบ Cobaya ยุบจุดที่ซ้ำ<strong>ติดกัน</strong>เป็นแถวเดียวแล้วใส่น้ำหนัก</p>
+  <ol class="steps">
+    <li data-answer="5">
+      <p><strong>ขั้น 1</strong> — ไฟล์มีกี่แถว</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนแถว)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">(70, 3) · (72, 2) · (74, 1) · (72, 2) · (70, 2) รวม 5 แถว · ถ้าได้ 3 คือรวม 70 สองช่วงเข้าด้วยกัน
+      แต่ช่วงหลังคือคนเดินที่ออกไปแล้วกลับมา จึงเป็นแถวใหม่</p>
+    </li>
+    <li data-answer="3">
+      <p><strong>ขั้น 2</strong> — น้ำหนักของแถวแรก</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">70 ซ้ำสามครั้งแรก น้ำหนัก 3 · แปลว่าเสนอไปสองครั้งแล้วไม่รับทั้งสองครั้ง</p>
+    </li>
+    <li data-answer="4/9" data-alt="0.444|0.44">
+      <p><strong>ขั้น 3</strong> — อัตรารับของ chain นี้</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สิบจุดเกิดจากการเสนอ 9 ครั้ง (จุดแรกคือจุดเริ่ม) ย้ายจริง 4 ครั้ง (ทุกครั้งที่เปลี่ยนแถว) ได้ $\tfrac49 \approx 0.44$ ·
+      ถ้าได้ $\tfrac{4}{10}$ คือนับจุดเริ่มเป็นการเสนอ · ถ้าได้ $\tfrac59$ คือนับแถวแทนการย้าย</p>
+    </li>
+    <li data-answer="356/5" data-alt="71.2">
+      <p><strong>ขั้น 4</strong> — ค่าเฉลี่ยของ $H_0$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ถ่วงน้ำหนัก: $\tfrac{70 \times 3 + 72 \times 2 + 74 \times 1 + 72 \times 2 + 70 \times 2}{10} = \tfrac{712}{10} = 71.2$ ·
+      ตรวจ: เฉลี่ยสิบจุดดิบตรง ๆ ก็ได้ 71.2 เท่ากัน · ถ้าได้ 71.6 คือเฉลี่ยห้าแถวโดยไม่ถ่วง</p>
+    </li>
+  </ol>
+  <p class="fb">น้ำหนัก = จำนวนวันที่ค้าง · ทุกครั้งที่เปลี่ยนแถว = หนึ่งการรับ</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 5 ⭐⭐⭐ · นับคนสี่ร้อยคน (detailed balance · สมการ 4)</h3>
+  <p>เกาะสองหลังแบบ ⑥: A สูง 3 · B สูง 1 · มีคนเดิน 400 คน แต่ละคนเดินแยกกันตามกฎเดียวกัน ·
+  ทุกก้าว: โยนเหรียญ หัวเสนอไปอีกหลัง ก้อยเสนออยู่ที่เดิม · ถามจำนวนคน "โดยเฉลี่ย"</p>
+  <ol class="steps">
+    <li data-answer="1/3" data-alt="0.333|0.33">
+      <p><strong>ขั้น 1</strong> — คนที่ยืนที่ A แล้วเหรียญเสนอ B จะถูกรับด้วยโอกาสเท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\min(\tfrac13, 1) = \tfrac13$ · ส่วนทาง B ไป A ได้ $\min(3, 1) = 1$</p>
+    </li>
+    <li data-answer="50">
+      <p><strong>ขั้น 2</strong> — ตอนนี้มีคนที่ A 300 คน ที่ B 100 คน · ในก้าวถัดไปมีกี่คนย้ายจาก A ไป B</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$300 \times \tfrac12 \times \tfrac13 = 50$ (คนที่ A × โอกาสที่เหรียญเสนอ B × โอกาสรับ) · ถ้าได้ 100 คือลืมเหรียญ</p>
+    </li>
+    <li data-answer="50">
+      <p><strong>ขั้น 3</strong> — ในก้าวเดียวกันมีกี่คนย้ายจาก B ไป A</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$100 \times \tfrac12 \times 1 = 50$ เท่ากับขั้น 2 · ไหลออกเท่าไหลเข้า จำนวนคนจึงคงที่ 300 : 100 = 3 : 1 ตามความสูง ·
+      นี่คือสมการ (4) ที่คูณด้วยจำนวนคน: $3 \times \tfrac12 \times \tfrac13 = 1 \times \tfrac12 \times 1$</p>
+    </li>
+    <li data-answer="20">
+      <p><strong>ขั้น 4</strong> — ถ้าเริ่มด้วยคนที่ A 120 คน ที่ B 280 คน · ก้าวถัดไปมีกี่คนย้ายจาก A ไป B</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$120 \times \tfrac12 \times \tfrac13 = 20$</p>
+    </li>
+    <li data-answer="140">
+      <p><strong>ขั้น 5</strong> — และมีกี่คนย้ายจาก B ไป A</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$280 \times \tfrac12 \times 1 = 140$ · ไหลเข้า A มากกว่าไหลออกมาก</p>
+    </li>
+    <li data-answer="240">
+      <p><strong>ขั้น 6</strong> — หลังก้าวนี้มีคนที่ A กี่คน</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนคน)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$120 - 20 + 140 = 240$ · ขยับจาก 120 เข้าหา 300 · เดินต่อไปเรื่อย ๆ จะลู่เข้า 300 : 100 พอดี (สคริปต์ตรวจเดิน 60 ก้าว) ·
+      ถ้าได้ 260 คือลืมหักคนที่ย้ายออก</p>
+    </li>
+  </ol>
+  <p class="fb">สัดส่วนที่ตรงกับความสูงเป็นสัดส่วนเดียวที่ไหลเข้าเท่าไหลออก · สัดส่วนอื่นถูกดันเข้าหามันเอง</p>
+</div>
+
+<h2>อ่านต่อ</h2>
+<p>ตอนนี้อ่าน [B] §3.6.2 หน้า 36–37 ได้ทั้งหัวข้อ และย่อหน้า detailed balance หน้า 35 สมการ (90)–(91) ·
+บทต่อไป (T7) จะดูว่าทำไมต้องทิ้งช่วงต้นของ chain (burn-in) และจะรู้ได้อย่างไรว่าเดินนานพอแล้ว
+<span class="src">R. Trotta, <em>Bayesian Methods in Cosmology</em>, Saas-Fee lecture notes · R. Trotta, <em>Bayes in the sky</em>, Contemp. Phys. 49 (2008) 71</span></p>
+
+<div class="ask">
+  ตรงไหนไม่ชัด <strong>ถามได้เลย</strong> · เสร็จแล้วกด <strong>📋 คัดลอกผล</strong> แล้ววางกลับมา
+  <div class="nav">
+    <a href="t0006-monte-carlo.html">← T5 นับจุดแทนอินทิเกรต</a>
+    <a href="../reference/thesis-roadmap.html">🗺️ แผนที่ paper</a>
+  </div>
+</div>
+
+</body>
+</html>
