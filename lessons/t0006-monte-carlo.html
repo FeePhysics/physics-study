@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis บทที่ 5 · นับจุดแทนอินทิเกรต</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="../assets/quiz.js"></script>
+<script defer src="../assets/bayes.js"></script>
+</head>
+<body>
+
+<h1>Thesis บทที่ 5 · นับจุดแทนอินทิเกรต</h1>
+<p class="meta">เส้นทาง thesis · ต่อจาก <a href="t0004-chi2.html">T4</a> และ<a href="t0005-drill-precision.html">ชุดฝึกเสียงของค่าเฉลี่ย</a> · ~30 นาที ·
+Trotta (2008) สมการ (14)–(16) · [B] Trotta, <em>Bayesian Methods in Cosmology</em> สมการ (92)–(94) · Cobaya หน้า 5 ·
+แผนที่ทั้งเส้นทางอยู่ใน <a href="../reference/thesis-roadmap.html">ชีทแผนที่ paper</a></p>
+
+<h2>⓪ ภูเขาที่มีหลายสิบมิติ</h2>
+
+<p>ใน T3 ภูเขามีแค่สองมิติ ($s$ กับ $b$) จะหาเงาบนแกน $s$ ก็อินทิเกรต $b$ ทิ้งได้ด้วยมือ
+แต่งานจริงของจักรวาลวิทยาไม่ได้มีแค่สองตัว Trotta เล่าไว้ในหน้า 79 ว่า posterior ของงานจริง
+"can have hundreds of dimensions" คือพารามิเตอร์อาจมีเป็นร้อยตัว ทั้งตัวที่สนใจและตัวกวน</p>
+
+<p>วิธีตรงไปตรงมาที่สุดคือแบ่งแต่ละแกนเป็นช่อง แล้วคำนวณ posterior ทุกจุดบนตาราง เหมือนตารางใน T3 แต่หลายมิติ</p>
+
+<div class="quiz" data-warmup data-answer="2">
+  <h3>ทายก่อน (ไม่นับคะแนน) · ถ้าแบ่งแต่ละแกนแค่ 10 ช่อง และมีพารามิเตอร์ 6 ตัว ต้องคำนวณ posterior กี่จุด</h3>
+  <div class="choices">
+    <button>60 จุด (10 × 6)</button>
+    <button>1,000 จุด (10³)</button>
+    <button>1,000,000 จุด (10⁶)</button>
+    <button>6,000,000 จุด (6 × 10⁶)</button>
+  </div>
+  <p class="fb">แต่ละแกนมี 10 ค่า ทุกแกนต้องจับคู่กันหมด จึงเป็น $10 \times 10 \times \cdots = 10^6$ ·
+  ถ้าเป็น 20 พารามิเตอร์ก็จะเป็น $10^{20}$ จุด คอมพิวเตอร์ที่คำนวณได้ล้านจุดต่อวินาทียังต้องใช้เวลานับล้านปี ·
+  ตารางจึงใช้ไม่ได้เมื่อมิติมาก ต้องหาวิธีอื่น</p>
+</div>
+
+<h2>① กระสอบจุด</h2>
+
+<p>ความคิดของบทนี้คือ แทนที่จะคำนวณ posterior ทุกจุด ให้เก็บ<strong>กระสอบจุด</strong>ที่สุ่มมาจาก posterior แทน
+จุดเหล่านี้จะกองหนาแน่นตรงที่ posterior สูง และบางตรงที่ posterior ต่ำ
+ในหน้า 79 Trotta เขียนว่า chain ของ MCMC คือลำดับของจุด "whose density is proportional to the posterior" คือ<strong>ความหนาแน่นของจุดเป็นสัดส่วนกับ posterior</strong></p>
+
+<p>ถ้ามีกระสอบจุดแบบนี้ คำถามทุกข้อที่ต้องอินทิเกรต จะกลายเป็นการนับ ซึ่งแบคล่องแล้วจากตารางนับในชุดฝึก
+ไม่ว่าจะมีกี่มิติ การนับก็ยังง่ายเท่าเดิม บทนี้ยังไม่ถามว่าจะ<em>สุ่ม</em>จุดพวกนี้มาได้อย่างไร (นั่นคือ MCMC ใน T6)
+บทนี้ถามแค่ว่า <strong>ถ้ามีจุดแล้ว จะเอาไปใช้ทำอะไรได้บ้าง</strong></p>
+
+<h2>② เล่นก่อน · สุ่มจุดจากภูเขาของ T3</h2>
+
+<p>ของเล่นข้างล่างใช้ภูเขาเดียวกับ T3 (แสงรวม $10 \pm 1$ · พื้นหลัง $3 \pm 2$) ซึ่งเรารู้คำตอบอยู่แล้วว่า
+$s$ มีค่าเฉลี่ย 7 และกว้าง $\sqrt5 \approx 2.24$ ตอนนี้คอมพิวเตอร์สุ่มจุดจากสูตรที่รู้อยู่แล้ว เพื่อดูว่าการนับให้ผลถูกจริง ·
+<strong>ภาพบน</strong>คือจุด $(s, b)$ แต่ละจุด (แกนนอน $s$ แกนตั้ง $b$) ·
+<strong>ภาพล่าง</strong>คือแท่งที่นับว่ามีจุดตกในแต่ละช่องของ $s$ กี่จุด โดย<em>ไม่สนค่า $b$ เลย</em> เทียบกับเส้นเขียวซึ่งเป็นเงาจริงจาก T3 ·
+<strong>ตาราง</strong>เทียบค่าที่นับได้กับค่าจริง</p>
+
+<div class="bayes-samples" data-t="10" data-st="1" data-mb="3" data-sb="2"></div>
+
+<p><strong>ลองเล่นสามอย่างนี้</strong> อย่างแรก กดสุ่ม 10 จุดหลาย ๆ ครั้ง ค่าเฉลี่ยที่นับได้จะกระโดดไปมามาก
+อย่างที่สอง กดสุ่ม 10,000 จุด แท่งในภาพล่างจะทาบกับเส้นเขียวเกือบพอดี และตารางจะได้ค่าใกล้ 7 กับ 2.24
+อย่างที่สาม สังเกตว่าภาพบนยังเอียงเหมือนภูเขาใน T3 แต่ภาพล่างไม่ต้องรู้เรื่องความเอียงเลย มันแค่นับ</p>
+
+<h2>③ สามสูตรที่เป็นแค่การนับ</h2>
+
+<p>ถ้าในกระสอบมีจุด $M$ จุด เขียนจุดที่ $t$ ว่า $\theta^{(t)}$ (ตัวยกในวงเล็บคือลำดับของจุด ไม่ใช่เลขชี้กำลัง) จะได้สามสูตรนี้</p>
+
+<div class="key">
+  <div class="eq" data-eqno="1">$$ \langle\theta\rangle = \int p(\theta\,|\,d)\,\theta\,d\theta \;\approx\; \frac{1}{M}\sum_{t=0}^{M-1}\theta^{(t)} $$</div>
+  <p>Trotta (14) หน้า 79 · [B] (92) หน้า 35 · $\langle\theta\rangle$ อ่านว่า "ค่าเฉลี่ยของ $\theta$ ตาม posterior"
+  ซ้ายคืออินทิกรัล ขวาคือ<strong>ค่าเฉลี่ยของจุดในกระสอบ</strong> ใช้แทนกันได้เพราะจุดกองตามความสูงของ posterior อยู่แล้ว</p>
+  <div class="eq" data-eqno="2">$$ \langle f(\theta)\rangle \;\approx\; \frac{1}{M}\sum_{t=0}^{M-1} f\big(\theta^{(t)}\big) $$</div>
+  <p>Trotta (15) · [B] (93) · อยากรู้ค่าเฉลี่ยของอะไรก็ได้ เช่น $\theta^2$ หรือ $s + b$ ให้คำนวณสิ่งนั้นที่ทีละจุด แล้วเฉลี่ย ·
+  <strong>ระวัง</strong>: $\langle\theta^2\rangle$ ไม่เท่ากับ $\langle\theta\rangle^2$ ต้องยกกำลังทีละจุดก่อนเฉลี่ย</p>
+  <div class="eq" data-eqno="3">$$ p(\theta_1\,|\,d) = \int p(\theta\,|\,d)\,d\theta_2 \cdots d\theta_n \;\approx\; \text{histogram of } \theta_1^{(t)} $$</div>
+  <p style="margin-bottom:0">Trotta (16) · [B] (94) · marginal ของ T3 ได้จากการแบ่งแกน $\theta_1$ เป็นช่อง แล้วนับว่าแต่ละช่องมีกี่จุด
+  ต้นฉบับใช้คำว่า "simply ignoring the coordinate values $\theta_2, \ldots, \theta_n$" คือไม่สนพิกัดอื่นเลย
+  นี่คือการรวมแถวของตารางใน T3 ที่ทำโดยอัตโนมัติ</p>
+</div>
+
+<h2>④ ค่าที่นับได้คลาดแค่ไหน · เสียงของค่าเฉลี่ยอีกครั้ง</h2>
+
+<p>ค่าเฉลี่ยจากจุด $M$ จุดเป็นแค่ค่าประมาณ ถ้าสุ่มกระสอบใหม่ก็จะได้ค่าต่างไปเล็กน้อย เหมือนที่เห็นตอนกดสุ่ม 10 จุด
+แต่ละจุดก็เหมือนการวัดหนึ่งครั้งที่คลาดเท่ากับความกว้างของ posterior $\sigma$ ค่าเฉลี่ยของ $M$ จุดจึงมีเสียง $M/\sigma^2$
+ตามชุดฝึกที่แบเพิ่งผ่าน 4/4 ดังนั้น</p>
+
+<div class="key">
+  <div class="eq" data-eqno="4">$$ \Delta\langle\theta\rangle \;\approx\; \frac{\sigma}{\sqrt M} $$</div>
+  <p>$\Delta\langle\theta\rangle$ อ่านว่า "ค่าเฉลี่ยที่นับจากจุดคลาดจากค่าจริงราวเท่าไร" · $\sigma$ คือความกว้างของ posterior · $M$ คือจำนวนจุด</p>
+  <p style="margin-bottom:0">ในของเล่น $\sigma = 2.24$ · สุ่ม 100 จุดคลาดราว 0.22 · สุ่ม 10,000 จุดคลาดราว 0.02 ·
+  สิ่งสำคัญคือสูตรนี้<strong>ไม่ขึ้นกับจำนวนมิติ</strong> ภูเขาร้อยมิติก็ใช้จำนวนจุดพอ ๆ กับภูเขาสองมิติ
+  ต่างจากตารางที่จำนวนจุดระเบิดตามจำนวนมิติ ·
+  (สูตรนี้ถือว่าจุดแต่ละจุดเป็นอิสระต่อกัน จุดจาก MCMC จริงมักติดกัน ทำให้คลาดมากกว่านี้ จะกลับมาใน T7)</p>
+</div>
+
+<h2>⑤ ช่วง credible ก็ได้จากการนับ</h2>
+
+<p>[B] หน้า 36 บอกวิธีหาช่วง credible จากจุด: เรียงจุดจากน้อยไปมาก แล้วตัดทิ้งปลายสองข้างให้เท่ากัน
+ช่วง $\alpha\%$ คือช่วงที่เหลือจุดอยู่ $\alpha\%$ โดยตัดทิ้งฝั่งละ $(1 - \alpha)/2$ ของจุดทั้งหมด
+เช่นมี 1,000 จุด อยากได้ช่วง 95% ต้องตัดทิ้งฝั่งละ 2.5% คือ 25 จุด ช่วงที่ได้คือจากจุดที่ 26 ถึงจุดที่ 975
+ไม่ต้องสมมติว่า posterior เป็นระฆังเลย</p>
+
+<h2>⑥ จุดมีน้ำหนัก · ของจริงใน Cobaya</h2>
+
+<p>เวลาเปิดไฟล์ผลลัพธ์ของ Cobaya จะเห็นว่าจุดแต่ละจุดมีตัวเลขกำกับอีกคอลัมน์หนึ่ง หน้า 5 ของเปเปอร์ Cobaya บอกว่าไฟล์เก็บ
+"parameter tables, including the corresponding probabilities and sample weights" ·
+[B] หน้า 46 (เชิงอรรถ 9) อธิบายว่าน้ำหนักคือจำนวนครั้งที่ sampler ยืนอยู่ที่จุดเดิมโดยกระโดดไม่สำเร็จ
+จุดที่มีน้ำหนัก 3 จึงมีค่าเท่ากับจุดเดียวกันซ้ำสามครั้ง เวลานับต้องนับมันเป็นสามจุด
+ซึ่งก็คือค่าเฉลี่ยถ่วงน้ำหนักแบบเดียวกับคะแนนเสียง</p>
+
+<div class="eq" data-eqno="5">$$ \langle\theta\rangle \;\approx\; \frac{\sum_t w_t\,\theta^{(t)}}{\sum_t w_t} $$</div>
+
+<p class="src">ตรวจด้วย <code>sympy</code> และ <code>numpy</code>: ภูเขาของของเล่นมี $s$ เฉลี่ย 7 ความแปรปรวน 5 · จำลองสุ่ม 100 · 10,000 · 1,000,000 จุด
+ค่าเฉลี่ยลู่เข้า 7 ด้วยความคลาดราว $\sigma/\sqrt M$ · ตัวเลขทุกข้อฝึก — <code>scripts/verify/t0006_monte_carlo.py</code> ·
+R. Trotta, <em>Bayes in the sky</em> หน้า 79 สมการ (14)–(16) · R. Trotta, <em>Bayesian Methods in Cosmology</em> หน้า 35–36 สมการ (92)–(94) และหน้า 46 เชิงอรรถ 9 ·
+J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 หน้า 5</p>
+
+<div class="warn">
+  <strong>ยังไม่แตะโดยตั้งใจ</strong> — วิธีสุ่มจุดเมื่อไม่รู้สูตรของ posterior (Metropolis–Hastings · T6) ·
+  จุดที่ติดกันของ MCMC กับ burn-in และการเช็คว่า chain ลู่เข้าแล้ว (T7) · ช่วงแบบ HPD ที่ [B] หน้า 36 พูดถึง
+</div>
+
+<h2>ลองเอง</h2>
+<div id="score"></div>
+
+<p class="meta">ข้อ 1–2 ใช้สมการ (1)–(3) · ข้อ 3 ใช้สมการ (4) · ข้อ 4 ใช้สมการ (5) · ข้อ 5 ใช้ ⑤ ·
+ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 1 ⭐ · กระสอบสิบจุด</h3>
+  <p>ได้จุดจาก posterior ของ $\theta$ มา 10 จุด: 2, 4, 4, 5, 6, 3, 4, 7, 5, 0</p>
+  <ol class="steps">
+    <li data-answer="4">
+      <p><strong>ขั้น 1</strong> — ค่าเฉลี่ยของ $\theta$ ตาม posterior (ประมาณจากจุด)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สมการ (1): $\tfrac{2+4+4+5+6+3+4+7+5+0}{10} = \tfrac{40}{10} = 4$</p>
+    </li>
+    <li data-answer="2/5" data-alt="0.4|.4|4/10">
+      <p><strong>ขั้น 2</strong> — โอกาสที่ $\theta \ge 5$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">นับจุดที่ $\ge 5$: มี 5, 6, 7, 5 คือ 4 จุด ได้ $\tfrac{4}{10} = \tfrac25 = 0.4$ · ความน่าจะเป็นจากจุดก็คือสัดส่วนของจุด
+      (เท่ากับสมการ (2) โดยให้ $f$ เป็น 1 เมื่อ $\theta \ge 5$ และ 0 เมื่อไม่ใช่)</p>
+    </li>
+    <li data-answer="98/5" data-alt="19.6">
+      <p><strong>ขั้น 3</strong> — ค่าเฉลี่ยของ $\theta^2$ ตาม posterior</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สมการ (2): ยกกำลังทีละจุดก่อน $4 + 16 + 16 + 25 + 36 + 9 + 16 + 49 + 25 + 0 = 196$ หารสิบได้ $\tfrac{98}{5} = 19.6$ ·
+      ถ้าได้ 16 คือเอาค่าเฉลี่ยมายกกำลัง ($4^2$) ซึ่งเป็นคนละอย่างกัน</p>
+    </li>
+    <li data-answer="18/5" data-alt="3.6">
+      <p><strong>ขั้น 4</strong> — ความแปรปรวนของ $\theta$ (ใช้ $\langle\theta^2\rangle - \langle\theta\rangle^2$)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$19.6 - 16 = 3.6 = \tfrac{18}{5}$ · ช่องว่างระหว่าง $\langle\theta^2\rangle$ กับ $\langle\theta\rangle^2$ คือความกว้างของ posterior นั่นเอง</p>
+    </li>
+  </ol>
+  <p class="fb">ทุกขั้นคือการเฉลี่ยหรือนับจุด ไม่มีอินทิกรัลเลย</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 2 ⭐ · จุดสองพิกัด (marginal และ derived parameter)</h3>
+  <p>จุดจาก posterior ของ $(s, b)$ แบบ T3 แปดจุด</p>
+  <table>
+  <thead><tr><th>จุดที่</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody>
+  <tr><th>$s$</th><td>6</td><td>7</td><td>8</td><td>7</td><td>5</td><td>9</td><td>7</td><td>8</td></tr>
+  <tr><th>$b$</th><td>4</td><td>3</td><td>2</td><td>3</td><td>5</td><td>1</td><td>2</td><td>2</td></tr>
+  </tbody>
+  </table>
+  <ol class="steps">
+    <li data-answer="3/8" data-alt="0.375">
+      <p><strong>ขั้น 1</strong> — โอกาสที่ $s = 7$ ไม่ว่า $b$ จะเป็นเท่าไร (marginal)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สมการ (3): ดูแค่แถว $s$ ไม่สนแถว $b$ มี $s = 7$ อยู่ 3 จุด (จุดที่ 2, 4, 7) ได้ $\tfrac38 = 0.375$ ·
+      ถ้าได้ $\tfrac28$ คือนับเฉพาะคู่ $(7, 3)$ ซึ่งเป็นการไม่ marginalise</p>
+    </li>
+    <li data-answer="57/8" data-alt="7.125|7.13">
+      <p><strong>ขั้น 2</strong> — ค่าเฉลี่ยของ $s$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{6+7+8+7+5+9+7+8}{8} = \tfrac{57}{8} = 7.125$</p>
+    </li>
+    <li data-answer="79/8" data-alt="9.875|9.88">
+      <p><strong>ขั้น 3</strong> — แสงรวม $T = s + b$ เป็นพารามิเตอร์ที่คำนวณได้จาก $s$ และ $b$ (derived parameter) หาค่าเฉลี่ยของ $T$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สมการ (2): คำนวณ $T$ ทีละจุด 10, 10, 10, 10, 10, 10, 9, 10 รวม 79 ได้ $\tfrac{79}{8} = 9.875$ ·
+      ตรวจอีกทาง: ค่าเฉลี่ย $s$ บวกค่าเฉลี่ย $b$ ($\tfrac{57}{8} + \tfrac{22}{8}$) ได้เท่ากัน ·
+      Cobaya เรียกพารามิเตอร์แบบนี้ว่า derived ได้มาฟรีจากจุดที่มีอยู่แล้ว (T8)</p>
+    </li>
+  </ol>
+  <p class="fb">จุดหนึ่งจุดคือคำตอบทั้งชุด $(s, b)$ อยากได้อะไรก็คำนวณจากชุดนั้น แล้วเฉลี่ยหรือนับ</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 3 ⭐⭐ · ต้องใช้กี่จุด (สมการ 4)</h3>
+  <p>posterior ของ $H_0$ กว้าง $\sigma = 3$ km/s/Mpc เราประมาณค่าเฉลี่ยของ $H_0$ จากจุดที่สุ่มมา</p>
+  <ol class="steps">
+    <li data-answer="3/10" data-alt="0.3|.3">
+      <p><strong>ขั้น 1</strong> — ถ้าใช้ 100 จุด ค่าเฉลี่ยที่นับได้คลาดจากค่าจริงราวเท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$3/\sqrt{100} = 0.3$ · ถ้าได้ 3 คือความกว้างของ posterior เอง ไม่ใช่ความคลาดของค่าเฉลี่ยจากจุด</p>
+    </li>
+    <li data-answer="100/9" data-alt="11.1|11.11">
+      <p><strong>ขั้น 2</strong> — เสียงของค่าเฉลี่ยจาก 100 จุดนั้น</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ทาง (a): $100 \times \tfrac19 = \tfrac{100}{9}$ · ทาง (b): $1/0.3^2 = \tfrac{100}{9}$ เท่ากัน</p>
+    </li>
+    <li data-answer="900">
+      <p><strong>ขั้น 3</strong> — อยากให้คลาดแค่ 0.1 ต้องใช้กี่จุด</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนจุด)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$3/\sqrt M = 0.1$ ⇒ $\sqrt M = 30$ ⇒ $M = 900$ · คลาดลดสามเท่า ต้องใช้จุดเพิ่มเก้าเท่า ·
+      ถ้าได้ 300 คือลืมยกกำลังสอง</p>
+    </li>
+  </ol>
+  <p class="fb">จำนวนจุดที่ต้องใช้ขึ้นกับความแม่นที่อยากได้ ไม่ขึ้นกับว่ามีพารามิเตอร์กี่ตัว</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 4 ⭐⭐ · จุดมีน้ำหนักแบบ Cobaya (สมการ 5)</h3>
+  <p>ไฟล์ผลลัพธ์มีสามแถว: $H_0 = 70$ น้ำหนัก 6 · $H_0 = 72$ น้ำหนัก 3 · $H_0 = 74$ น้ำหนัก 1</p>
+  <ol class="steps">
+    <li data-answer="10">
+      <p><strong>ขั้น 1</strong> — ไฟล์นี้แทนจุดทั้งหมดกี่จุด</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$6 + 3 + 1 = 10$ · แต่ละแถวคือจุดเดียวกันที่ซ้ำตามน้ำหนัก ถ้าได้ 3 คือนับแถว ไม่ได้นับจุด</p>
+    </li>
+    <li data-answer="71">
+      <p><strong>ขั้น 2</strong> — ค่าเฉลี่ยของ $H_0$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{70 \times 6 + 72 \times 3 + 74 \times 1}{10} = \tfrac{710}{10} = 71$ · ถ้าได้ 72 คือเฉลี่ยสามแถวโดยไม่ถ่วงน้ำหนัก ซึ่งให้แถว 74 (ที่ซ้ำแค่ครั้งเดียว) มีเสียงเท่าแถว 70 (ที่ซ้ำหกครั้ง)</p>
+    </li>
+    <li data-answer="2/5" data-alt="0.4|.4|4/10">
+      <p><strong>ขั้น 3</strong> — โอกาสที่ $H_0 \ge 72$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">จุดที่ $\ge 72$ มีน้ำหนักรวม $3 + 1 = 4$ จาก 10 ได้ $\tfrac{4}{10} = \tfrac25 = 0.4$ · ถ้าได้ $\tfrac23$ คือนับแถว</p>
+    </li>
+  </ol>
+  <p class="fb">น้ำหนักคือจำนวนครั้งที่จุดนั้นซ้ำ · คิดเหมือนคะแนนเสียงที่ทุกจุดมีเสียงตามน้ำหนักของตัวเอง</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 5 ⭐⭐⭐ · ช่วง credible จากการนับ (⑤)</h3>
+  <p>ได้จุดของ $H_0$ มา 20 จุด เรียงจากน้อยไปมากแล้ว:
+  61, 64, 65, 66, 67, 67, 68, 68, 69, 69, 70, 70, 71, 71, 72, 72, 73, 74, 76, 79</p>
+  <ol class="steps">
+    <li data-answer="160">
+      <p><strong>ขั้น 1</strong> — (อุ่นเครื่อง) ถ้ามี 1,000 จุดแล้วอยากได้ช่วง 68% ต้องตัดทิ้งฝั่งละกี่จุด</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนจุด)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ทิ้งรวม 32% แบ่งสองฝั่ง ฝั่งละ 16% ของ 1,000 = 160 จุด · ถ้าได้ 320 คือตัดรวมทั้งสองฝั่งไว้ฝั่งเดียว</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 2</strong> — กลับมาที่ 20 จุดนี้ อยากได้ช่วง 90% ต้องตัดทิ้งฝั่งละกี่จุด</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนจุด)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ทิ้งรวม 10% ฝั่งละ 5% ของ 20 = 1 จุด</p>
+    </li>
+    <li data-answer="64">
+      <p><strong>ขั้น 3</strong> — ขอบล่างของช่วง 90%</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ตัดจุดแรก (61) ทิ้ง จุดที่เหลือเริ่มที่ 64 · ถ้าตอบ 61 คือยังไม่ได้ตัด</p>
+    </li>
+    <li data-answer="76">
+      <p><strong>ขั้น 4</strong> — ขอบบนของช่วง 90%</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">ตัดจุดสุดท้าย (79) ทิ้ง ได้ 76 · ช่วง 90% คือ 64 ถึง 76 · สังเกตว่าไม่สมมาตรรอบค่าเฉลี่ย เพราะจุดหางขวายาวกว่า
+      ซึ่งเป็นข้อดีของการนับ: ไม่ต้องสมมติว่า posterior เป็นระฆัง</p>
+    </li>
+  </ol>
+  <p class="fb">ช่วง credible = ตัดหางสองข้างให้เท่ากันแล้วดูว่าเหลืออะไร</p>
+</div>
+
+<h2>อ่านต่อ</h2>
+<p>ตอนนี้อ่าน Trotta หน้า 79 สมการ (14)–(16) ได้ทั้งหมด และ [B] §3.6.1 หน้า 35–36 ถึงก่อนหัวข้อ Metropolis–Hastings ·
+บทต่อไป (T6) จะตอบคำถามที่ค้างไว้ว่า ถ้าไม่รู้สูตรของ posterior จะสุ่มจุดพวกนี้มาได้อย่างไร
+<span class="src">R. Trotta, <em>Bayes in the sky</em>, Contemp. Phys. 49 (2008) 71 · R. Trotta, <em>Bayesian Methods in Cosmology</em>, Saas-Fee lecture notes</span></p>
+
+<div class="ask">
+  ตรงไหนไม่ชัด <strong>ถามได้เลย</strong> · เสร็จแล้วกด <strong>📋 คัดลอกผล</strong> แล้ววางกลับมา
+  <div class="nav">
+    <a href="t0004-chi2.html">← T4 นับความผิดของเส้น</a>
+    <a href="../reference/thesis-roadmap.html">🗺️ แผนที่ paper</a>
+  </div>
+</div>
+
+</body>
+</html>

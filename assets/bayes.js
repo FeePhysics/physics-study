@@ -9,7 +9,7 @@
      <div class="bayes-grid" data-ra="0.3" data-rb="0.7" data-pb="0.5"></div>
      มีแถบเลื่อนปรับทั้งสามค่า (ทีละ 0.1 ⇒ ทุกจำนวนรอบเป็นจำนวนเต็มพอดี ไม่ต้องปัด)
 
-   ── ระฆัง Gaussian / Alice กับ Bob / ยืดแกน ── ดู comment ที่ bell() · duel() · stretch() · mountain() · fit() ข้างล่าง
+   ── ระฆัง Gaussian / Alice กับ Bob / ยืดแกน ── ดู comment ที่ bell() · duel() · stretch() · mountain() · fit() · samples() ข้างล่าง
 
    ⚠️ build_standalone.py ฝังไฟล์นี้ลงฉบับ build/ ให้เอง (ทุกสคริปต์ที่ชี้ไป ../assets/*.js) */
 (function () {
@@ -575,6 +575,88 @@
     draw();
   }
 
+  /* ---------- กระสอบจุด · Monte Carlo (T5) ----------
+     <div class="bayes-samples" data-t="10" data-st="1" data-mb="3" data-sb="2"></div>
+     ภูเขาเดียวกับ .bayes-mountain (T3) แต่แทนที่จะวาดสูตร ให้สุ่มจุดจากมันจริง ๆ
+     b ~ N(mb, sb) แล้ว s | b ~ N(t − b, st) ⇒ s ~ N(t − mb, √(st² + sb²)) (prior ของ s แบน)
+     ภาพบน = จุด (s, b) · ภาพล่าง = histogram ของ s (นับโดยไม่สน b) + เส้นเงาจริง
+     ตาราง = ค่าที่นับจากจุด เทียบค่าจริง · ปุ่มเลือกจำนวนจุด 10 / 100 / 1000 / 10000 */
+  function samples(root) {
+    const st = { t: num(root, "t", 10), st: num(root, "st", 1), mb: num(root, "mb", 3), sb: num(root, "sb", 2) };
+    const s0 = -4, s1 = 18, b0 = -6, b1 = 12;
+    const mTrue = st.t - st.mb, sdTrue = Math.sqrt(st.st ** 2 + st.sb ** 2);
+    let pts = [];
+    const randn = () => {            // Box–Muller
+      let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    };
+    const draw1 = () => { const b = st.mb + st.sb * randn(); return [st.t - b + st.st * randn(), b]; };
+    const btns = el("div", "bs-btns");
+    [10, 100, 1000, 10000].forEach(M => {
+      const bt = el("button", null, "สุ่ม " + M.toLocaleString() + " จุด"); bt.type = "button";
+      bt.onclick = () => { pts = Array.from({ length: M }, draw1); render(); };
+      btns.append(bt);
+    });
+    const top = canvasFor(root, 230), bot = canvasFor(root, 150);
+    const tab = el("table", "bf-table");
+    const note = el("p", "bgr-out");
+    root.append(btns, top.cv, bot.cv, tab, note);
+    function frame(ctx, W, H, L, B, x0, x1, y0, y1, xt, yt, xl, yl, ink) {
+      const X = v => L + (v - x0) / (x1 - x0) * (W - L - 8), Y = v => H - B - (v - y0) / (y1 - y0) * (H - B - 8);
+      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.font = "12px sans-serif";
+      ctx.beginPath(); ctx.moveTo(L, 4); ctx.lineTo(L, H - B); ctx.lineTo(W - 4, H - B); ctx.stroke();
+      ctx.textAlign = "center"; xt.forEach(t => ctx.fillText(String(t), X(t), H - B + 14));
+      ctx.textAlign = "right"; yt.forEach(t => ctx.fillText(String(t), L - 4, Y(t) + 4));
+      ctx.fillText(xl, W - 6, H - B - 6);
+      ctx.textAlign = "left"; ctx.fillText(yl, L + 6, 14);
+      ctx.globalAlpha = 1;
+      return { X, Y };
+    }
+    function render() {
+      const ink = getComputedStyle(document.body).color || "#555";
+      const M = pts.length;
+      // ── ภาพบน: จุด (s, b)
+      let W = top.size(), H = 230, c = top.ctx; c.clearRect(0, 0, W, H);
+      let { X, Y } = frame(c, W, H, 40, 20, s0, s1, b0, b1, [0, 5, 10, 15], [-4, 0, 4, 8], "กาแล็กซี s", "พื้นหลัง b", ink);
+      c.fillStyle = COL.prior; c.globalAlpha = M > 2000 ? .25 : M > 200 ? .5 : .9;
+      const r = M > 2000 ? 1.2 : M > 200 ? 1.8 : 3;
+      pts.forEach(([s, b]) => { if (s > s0 && s < s1 && b > b0 && b < b1) { c.beginPath(); c.arc(X(s), Y(b), r, 0, 2 * Math.PI); c.fill(); } });
+      c.globalAlpha = 1;
+      // ── ภาพล่าง: histogram ของ s (ทิ้งพิกัด b) + เงาจริง
+      W = bot.size(); H = 150; c = bot.ctx; c.clearRect(0, 0, W, H);
+      const nb = 22, bw = (s1 - s0) / nb, cnt = new Array(nb).fill(0);
+      pts.forEach(([s]) => { const k = Math.floor((s - s0) / bw); if (k >= 0 && k < nb) cnt[k]++; });
+      const dens = cnt.map(n => M ? n / (M * bw) : 0);
+      const peak = 1 / (sdTrue * Math.sqrt(2 * Math.PI));
+      const ymax = Math.max(peak, ...dens) * 1.1;
+      ({ X, Y } = frame(c, W, H, 40, 20, s0, s1, 0, ymax, [0, 5, 10, 15], [0, 0.05, 0.1, 0.15].filter(v => v <= ymax), "กาแล็กซี s", "สัดส่วนจุดต่อหนึ่งหน่วย s", ink));
+      c.fillStyle = COL.prior; c.globalAlpha = .55;
+      dens.forEach((d, k) => { const xa = X(s0 + k * bw), xb = X(s0 + (k + 1) * bw); c.fillRect(xa + 1, Y(d), xb - xa - 2, Y(0) - Y(d)); });
+      c.globalAlpha = 1; c.strokeStyle = COL.post; c.lineWidth = 2.5; c.beginPath();
+      for (let i = 0; i <= 200; i++) { const s = s0 + (s1 - s0) * i / 200, y = Math.exp(-((s - mTrue) ** 2) / (2 * sdTrue ** 2)) * peak; i ? c.lineTo(X(s), Y(y)) : c.moveTo(X(s), Y(y)); }
+      c.stroke();
+      // ── ตาราง
+      const f2 = v => (Math.round(v * 100) / 100).toString();
+      tab.textContent = "";
+      const hr = el("tr"); ["", "นับจากจุด", "ค่าจริง"].forEach(t => hr.append(el("th", null, t))); tab.append(hr);
+      let mean = NaN, sd = NaN, frac = NaN;
+      if (M) {
+        mean = pts.reduce((a, [s]) => a + s, 0) / M;
+        sd = Math.sqrt(pts.reduce((a, [s]) => a + (s - mean) ** 2, 0) / M);
+        frac = pts.filter(([s]) => Math.abs(s - mTrue) < sdTrue).length / M;
+      }
+      [["ค่าเฉลี่ยของ s", M ? f2(mean) : "–", f2(mTrue)],
+       ["ความกว้าง (σ) ของ s", M ? f2(sd) : "–", f2(sdTrue)],
+       ["สัดส่วนจุดในช่วง 1σ", M ? f2(frac) : "–", "0.68"]].forEach(row => {
+        const tr = el("tr"); row.forEach(t => tr.append(el("td", null, t))); tab.append(tr);
+      });
+      note.textContent = M ? "จุดทั้งหมด " + M.toLocaleString() + " จุด · ค่าเฉลี่ยที่นับได้ควรคลาดจากค่าจริงราว σ/√M = " + f2(sdTrue / Math.sqrt(M))
+                           : "กดปุ่มเพื่อสุ่มจุด";
+    }
+    window.addEventListener("resize", render);
+    render();
+  }
+
   function init() {
     document.querySelectorAll(".bayes-game").forEach(game);
     document.querySelectorAll(".bayes-grid").forEach(grid);
@@ -583,6 +665,7 @@
     document.querySelectorAll(".bayes-stretch").forEach(stretch);
     document.querySelectorAll(".bayes-mountain").forEach(mountain);
     document.querySelectorAll(".bayes-fit").forEach(fit);
+    document.querySelectorAll(".bayes-samples").forEach(samples);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

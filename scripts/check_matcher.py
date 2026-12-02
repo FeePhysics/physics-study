@@ -158,6 +158,15 @@ HAND = [
     ("t0005-drill-precision.html", "435/13", "32.5", "wrong"),  # เฉลี่ยธรรมดาสองแล็บ
     ("t0005-drill-precision.html", "25", "5", "wrong"),         # √N/σ = 1/2
     ("t0005-drill-precision.html", "58", "55", "wrong"),        # เฉลี่ยธรรมดา
+    # ── T5 · ความเข้าใจผิดที่คาดไว้ ──
+    ("t0006-monte-carlo.html", "98/5", "16", "wrong"),       # ⟨θ⟩² แทน ⟨θ²⟩
+    ("t0006-monte-carlo.html", "3/8", "1/4", "wrong"),       # นับคู่ (7,3) ไม่ marginalise
+    ("t0006-monte-carlo.html", "3/10", "3", "wrong"),        # σ ของ posterior แทน σ/√M
+    ("t0006-monte-carlo.html", "900", "300", "wrong"),       # ลืมยกกำลังสอง
+    ("t0006-monte-carlo.html", "71", "72", "wrong"),         # ไม่ถ่วงน้ำหนัก
+    ("t0006-monte-carlo.html", "2/5", "2/3", "wrong"),       # นับแถว
+    ("t0006-monte-carlo.html", "160", "320", "wrong"),       # ตัดสองฝั่งไว้ฝั่งเดียว
+    ("t0006-monte-carlo.html", "64", "61", "wrong"),         # ยังไม่ตัด
     # ── บทที่ 30 · ความเข้าใจผิดที่คาดไว้ (ยังไม่มีผลจริง) ──────────
     ("0043-friedmann.html", "8", "1/8", "wrong"),            # กลับทิศ: a เล็กลง ความหนาแน่นต้องมากขึ้น
     ("0043-friedmann.html", "-4", "-3", "wrong"),            # ลืมการยืดของโฟตอนแต่ละตัว
