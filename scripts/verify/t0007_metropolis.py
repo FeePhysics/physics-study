@@ -52,6 +52,22 @@ ok += 1; print("✓ ของเล่นต่อเนื่อง: chain ไ�
 Z = sp.symbols("Z", positive=True)
 eq("⓪ (6/Z)/(2/Z)", (6 / Z) / (2 / Z), 3)
 
+# ── ① ตัวอย่างเดินสามวัน (เริ่มหลัง 3) ──
+hh = {1: 1, 2: 2, 3: 4, 4: 2, 5: 1}
+pos, ch = 3, [3]
+for cand, u in [(4, R(8, 10)), (2, R(3, 10)), (3, None)]:
+    a = alpha(hh[cand], hh[pos])
+    if a == 1 or u < a:
+        pos = cand
+    ch.append(pos)
+assert ch == [3, 3, 2, 3]; ok += 1; print("✓ ① chain สามวัน = 3, 3, 2, 3")
+# ① warmup: ไปเฉพาะที่สูงกว่า เริ่มหลัง 1 ⇒ ติดที่ 3
+pos, ch = 1, [1]
+for _ in range(5):
+    best = max((c for c in (pos - 1, pos + 1) if c in hh and hh[c] > hh[pos]), key=hh.get, default=pos)
+    pos = best; ch.append(pos)
+assert ch[2:] == [3] * 4; ok += 1; print("✓ ① warmup: ไปเฉพาะที่สูงกว่า ⇒", ch)
+
 # ── ข้อ 1 ⭐ กฎหนึ่งก้าว · ยืนที่ความสูง 6 ──
 eq("1.1 เสนอ 9", alpha(9, 6), 1)
 eq("1.2 เสนอ 2", alpha(2, 6), R(1, 3))
