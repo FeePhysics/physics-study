@@ -101,23 +101,75 @@ Trotta (2008) §3.2 หน้า 79 · Cobaya หน้า 5 ·
 "ไปด้วยโอกาส $\tfrac12$" ทำจริงโดยสุ่มเลข $u$ ระหว่าง 0 ถึง 1 ถ้า $u$ น้อยกว่า $\tfrac12$ ก็ไป ถ้าไม่ก็อยู่ ·
 และข้อสำคัญที่สุด: <strong>วันที่ไม่ได้ไป ก็ต้องจดเลขหลังเดิมลง chain อีกครั้ง</strong> เพราะเขาใช้วันนั้นอยู่ที่หลังเดิมจริง ๆ</p>
 
-<h3>ลองเดินสามวันด้วยมือ</h3>
+<h3>ลองเดิน 30 วันด้วยมือ</h3>
 
-<p>เริ่มที่หลัง 3 (สูง 4) chain ตอนเริ่มคือ 3 · ในตาราง "ยืน → เสนอ" เป็นเลขหลัง (ความสูงดูจากรูปข้างบน) ·
-วันที่ 1: $u = 0.8$ ไม่น้อยกว่า $\tfrac12$ จึงอยู่ที่เดิมและจด 3 ซ้ำ · วันที่ 2: $u = 0.3$ น้อยกว่า $\tfrac12$ จึงไป ·
-วันที่ 3: หลังที่เสนอสูงกว่า ไปเลยโดยไม่ต้องสุ่ม</p>
+<p>วันที่ 1 คนเดินเริ่มที่หลัง 3 จากนั้นเดินวันละหนึ่งก้าวจนครบ 30 วัน ตารางข้างล่างจดทุกวัน ·
+ตัวเลขในวงเล็บคือความสูงของหลังนั้น · คอลัมน์ $u$ คือเลขสุ่มระหว่าง 0 ถึง 1 ซึ่งต้องใช้เฉพาะวันที่โอกาสไปอยู่ระหว่าง 0 กับ 1 ·
+คอลัมน์สุดท้ายคือหลังที่เขาอยู่ ณ สิ้นวัน ซึ่งเป็นเลขที่จดลง chain</p>
+
+<p>ในตารางมีสี่แบบให้สังเกต ลองไล่ทีละแบบก่อนดูทั้งตาราง</p>
+<ul>
+  <li><strong>ลงเขาแล้วได้ไป</strong> (วันที่ 2): ยืนหลัง 3 สูง 4 เหรียญเสนอหลัง 2 สูง 2 โอกาสไป $\tfrac24 = \tfrac12$ สุ่มได้ $u = 0.1$ ซึ่งน้อยกว่า $\tfrac12$ จึงไป</li>
+  <li><strong>ขึ้นเขา</strong> (วันที่ 3): ยืนหลัง 2 สูง 2 เสนอหลัง 3 สูง 4 สูงกว่า ไปเลยโดยไม่ต้องสุ่ม</li>
+  <li><strong>เสนอออกนอกเกาะ</strong> (วันที่ 8): ยืนหลัง 1 เหรียญเสนอไปทางซ้ายซึ่งไม่มีศาลา ความสูง 0 โอกาสไป 0 จึงอยู่ที่เดิม และจดหลัง 1 ซ้ำ</li>
+  <li><strong>ลงเขาแล้วไม่ได้ไป</strong> (วันที่ 18): ยืนหลัง 3 เสนอหลัง 4 โอกาส $\tfrac12$ แต่สุ่มได้ $u = 0.7$ ไม่น้อยกว่า $\tfrac12$ จึงอยู่ที่เดิม และจดหลัง 3 ซ้ำ</li>
+</ul>
 
 <table>
-<thead><tr><th>วัน</th><th>ยืน → เสนอ</th><th>โอกาสไป</th><th>$u$</th><th>ผล</th><th>chain</th></tr></thead>
+<thead><tr><th>วัน</th><th>ยืน (สูง)</th><th>เสนอ (สูง)</th><th>โอกาสไป</th><th>$u$</th><th>ผล</th><th>อยู่หลัง</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>3 → 4</td><td>$\tfrac24 = \tfrac12$</td><td>0.8</td><td>อยู่</td><td>3, 3</td></tr>
-<tr><td>2</td><td>3 → 2</td><td>$\tfrac24 = \tfrac12$</td><td>0.3</td><td>ไป</td><td>3, 3, 2</td></tr>
-<tr><td>3</td><td>2 → 3</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td>3, 3, 2, 3</td></tr>
+<tr><td>1</td><td colspan="5">จุดเริ่ม</td><td><strong>3</strong></td></tr>
+<tr><td>2</td><td>3 (4)</td><td>2 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.1</td><td>ไป</td><td><strong>2</strong></td></tr>
+<tr><td>3</td><td>2 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>4</td><td>3 (4)</td><td>2 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.3</td><td>ไป</td><td><strong>2</strong></td></tr>
+<tr><td>5</td><td>2 (2)</td><td>1 (1)</td><td>$\tfrac{1}{2} = \tfrac12$</td><td>0.2</td><td>ไป</td><td><strong>1</strong></td></tr>
+<tr><td>6</td><td>1 (1)</td><td>2 (2)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>2</strong></td></tr>
+<tr><td>7</td><td>2 (2)</td><td>1 (1)</td><td>$\tfrac{1}{2} = \tfrac12$</td><td>0.2</td><td>ไป</td><td><strong>1</strong></td></tr>
+<tr><td>8</td><td>1 (1)</td><td>นอกเกาะ (0)</td><td>0</td><td>–</td><td><strong>อยู่</strong></td><td><strong>1</strong></td></tr>
+<tr><td>9</td><td>1 (1)</td><td>นอกเกาะ (0)</td><td>0</td><td>–</td><td><strong>อยู่</strong></td><td><strong>1</strong></td></tr>
+<tr><td>10</td><td>1 (1)</td><td>2 (2)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>2</strong></td></tr>
+<tr><td>11</td><td>2 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>12</td><td>3 (4)</td><td>2 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.3</td><td>ไป</td><td><strong>2</strong></td></tr>
+<tr><td>13</td><td>2 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>14</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.3</td><td>ไป</td><td><strong>4</strong></td></tr>
+<tr><td>15</td><td>4 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>16</td><td>3 (4)</td><td>2 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.2</td><td>ไป</td><td><strong>2</strong></td></tr>
+<tr><td>17</td><td>2 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>18</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.7</td><td><strong>อยู่</strong></td><td><strong>3</strong></td></tr>
+<tr><td>19</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.1</td><td>ไป</td><td><strong>4</strong></td></tr>
+<tr><td>20</td><td>4 (2)</td><td>5 (1)</td><td>$\tfrac{1}{2} = \tfrac12$</td><td>0.2</td><td>ไป</td><td><strong>5</strong></td></tr>
+<tr><td>21</td><td>5 (1)</td><td>นอกเกาะ (0)</td><td>0</td><td>–</td><td><strong>อยู่</strong></td><td><strong>5</strong></td></tr>
+<tr><td>22</td><td>5 (1)</td><td>นอกเกาะ (0)</td><td>0</td><td>–</td><td><strong>อยู่</strong></td><td><strong>5</strong></td></tr>
+<tr><td>23</td><td>5 (1)</td><td>4 (2)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>4</strong></td></tr>
+<tr><td>24</td><td>4 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>25</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.2</td><td>ไป</td><td><strong>4</strong></td></tr>
+<tr><td>26</td><td>4 (2)</td><td>3 (4)</td><td>สูงกว่า ⇒ 1</td><td>–</td><td>ไป</td><td><strong>3</strong></td></tr>
+<tr><td>27</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.6</td><td><strong>อยู่</strong></td><td><strong>3</strong></td></tr>
+<tr><td>28</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.7</td><td><strong>อยู่</strong></td><td><strong>3</strong></td></tr>
+<tr><td>29</td><td>3 (4)</td><td>2 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.7</td><td><strong>อยู่</strong></td><td><strong>3</strong></td></tr>
+<tr><td>30</td><td>3 (4)</td><td>4 (2)</td><td>$\tfrac{2}{4} = \tfrac12$</td><td>0.4</td><td>ไป</td><td><strong>4</strong></td></tr>
 </tbody>
 </table>
 
-<p>สามวันยังน้อยเกินจะเห็นสัดส่วน แต่ถ้าเดินเป็นหมื่นวัน หลัง 3 จะโผล่ราว 4 ใน 10 ของ chain เอง ซึ่ง ② จะให้ลองกดดู
+<p>อ่านคอลัมน์สุดท้ายจากบนลงล่าง จะได้ chain 30 จุด:
+3, 2, 3, 2, 1, 2, 1, 1, 1, 2, 3, 2, 3, 4, 3, 2, 3, 3, 4, 5, 5, 5, 4, 3, 4, 3, 3, 3, 3, 4</p>
+
+<p>นับว่าแต่ละหลังโผล่กี่ครั้ง แล้วเทียบกับที่ควรได้ ซึ่งคือ 30 × (ความสูง ÷ 10)</p>
+
+<table>
+<thead><tr><th>หลัง</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+<tbody>
+<tr><th>นับได้จาก chain</th><td>4</td><td>6</td><td>12</td><td>5</td><td>3</td></tr>
+<tr><th>ควรได้</th><td>3</td><td>6</td><td>12</td><td>6</td><td>3</td></tr>
+</tbody>
+</table>
+
+<p>ใกล้กันมาก แต่ยังไม่ตรงเป๊ะ (หลัง 1 เกินมาหนึ่ง หลัง 4 ขาดไปหนึ่ง) เพราะ 30 วันยังน้อย เหมือนสุ่ม 10 จุดใน T5 ที่ค่าเฉลี่ยยังกระโดด ·
+ถ้าเดินเป็นหมื่นวัน สัดส่วนจะเข้าใกล้ 1 : 2 : 4 : 2 : 1 เรื่อย ๆ ซึ่ง ② จะให้ลองกดดู ·
+สังเกตด้วยว่าหลัง 3 ได้ครบ 12 ครั้ง ส่วนหนึ่งมาจากวันที่ 18 และ 27–29 ที่เสนอลงเขาแล้วไม่ได้ไป จึงถูกจดซ้ำ ·
+การ "อยู่ที่เดิมแล้วจดซ้ำ" นี่แหละคือสิ่งที่ทำให้หลังสูงได้จำนวนมากกว่า
 ส่วน<em>ทำไม</em>กฎนี้ถึงให้สัดส่วนถูกพอดี จะนับให้ดูใน ⑥</p>
+
 
 <p>สังเกตว่าทุกการตัดสินใจใช้แค่<strong>อัตราส่วน</strong>ของความสูงสองหลัง ถ้าความสูงทุกหลังถูกหารด้วยเลขเดียวกัน (เช่นหารด้วย 10 ให้เป็นความน่าจะเป็นจริง)
 อัตราส่วนก็ไม่เปลี่ยน เหมือนข้อทายใน ⓪ คนเดินจึงไม่ต้องรู้ตัวหาร $Z$ เลย</p>
