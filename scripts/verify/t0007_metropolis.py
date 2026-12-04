@@ -141,4 +141,29 @@ for _ in range(60):
 assert abs(float(a_) - 300) < 1e-6
 ok += 1; print("✓ 5.x เดินต่อ 60 ก้าว: คนที่ A ลู่เข้า 300 (= 3 : 1 ตามความสูง)")
 
+# ── ⑦ ความยาวก้าวกับความคลาดของค่าเฉลี่ย (2,000 ก้าว × 400 chain · เริ่มบนภูเขาแล้ว ไม่มี burn-in) ──
+def scan(w, n=2000, reps=400, mu=70, s=3, seed=0):
+    r = np.random.default_rng(seed); th = r.normal(mu, s, reps); acc = 0; S = np.zeros(reps)
+    for _ in range(n):
+        c = th + w * r.normal(size=reps)
+        okm = np.log(r.random(reps)) < ((th - mu) ** 2 - (c - mu) ** 2) / (2 * s * s)
+        th = np.where(okm, c, th); acc += okm.sum(); S += th
+    return acc / (n * reps), np.sqrt(np.mean((S / n - mu) ** 2))
+table = {0.3: (0.97, 1.23), 1: (0.89, 0.43), 3: (0.71, 0.18), 5: (0.56, 0.15), 7: (0.45, 0.14),
+         10: (0.34, 0.15), 15: (0.24, 0.17), 30: (0.13, 0.23), 60: (0.06, 0.32)}
+errs = {}
+for w, (a_want, e_want) in table.items():
+    a_got, e_got = scan(w); errs[w] = e_got
+    print(f"   w={w}: รับ {a_got:.2f} (บท {a_want}) · คลาด {e_got:.3f} (บท {e_want})")
+    assert abs(a_got - a_want) < 0.01 and abs(e_got - e_want) < 0.01
+assert min(errs, key=errs.get) == 7
+ok += 1; print("✓ ⑦ ตารางความยาวก้าว · ต่ำสุดที่ w = 7 ≈ 2.4 × 3")
+assert abs(float(3 / sp.sqrt(2000)) - 0.07) < 0.005; ok += 1; print("✓ ⑦ อิสระ 2,000 จุด 3/√2000 ≈", round(float(3 / sp.sqrt(2000)), 4))
+
+# ── ข้อ 6 ⭐⭐ [B] หน้า 37: w ≈ 2.4/√d × σ ──
+wopt = lambda d, sig: R(24, 10) / sp.sqrt(d) * sig
+eq("6.1 d=1 σ=3", wopt(1, 3), R(36, 5))
+eq("6.2 d=4 σ=3", wopt(4, 3), R(18, 5))
+eq("6.3 d=9 σ=2", wopt(9, 2), R(8, 5))
+
 print(f"\nผ่าน {ok} ข้อ")
