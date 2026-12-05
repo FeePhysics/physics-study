@@ -841,7 +841,124 @@
     render();
   }
 
+  /* ---------- หลาย chain พร้อมกัน · burn-in · R − 1 · ACF (T7) ----------
+     <div class="bayes-chains" data-mu="70" data-s="3" data-starts="50,60,80,90"></div>
+     เป้า = ระฆังกลาง mu กว้าง s · ทุก chain ใช้ Metropolis ก้าวกว้าง w (แถบเลื่อน) · เริ่มคนละที่
+     ตัดช่วงต้นทิ้งด้วยแถบเลื่อน (%) · R − 1 รูปง่าย = ความแปรปรวนของค่าเฉลี่ยแต่ละ chain ÷ ค่าเฉลี่ยของความแปรปรวนในแต่ละ chain
+     ภาพล่าง = γ̂(k) ของ chain ที่ 1 หลังตัด ตาม [B] (107) */
+  function chains(root) {
+    const mu = num(root, "mu", 70), s = num(root, "s", 3);
+    const starts = (root.dataset.starts || "50,60,80,90").split(",").map(Number);
+    const cols = [COL.prior, COL.like, COL.post, COL.bob];
+    const lo = Math.min(mu - 5 * s, ...starts) - 2, hi = Math.max(mu + 5 * s, ...starts) + 2;
+    const randn = () => { let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    let tr, w = 7, cutPct = 20;
+    const reset = () => { tr = starts.map(x => [x]); };
+    const mk = (txt, min, max, step, val) => {
+      const lab = el("label", "bw-lab"), sl = el("input"), out = el("span");
+      sl.type = "range"; sl.min = String(min); sl.max = String(max); sl.step = String(step); sl.value = String(val);
+      lab.append(txt, out, sl); return { lab, sl, out };
+    };
+    const W1 = mk("ความยาวก้าว w = ", 0.3, 60, 0.1, w), C1 = mk("ตัดช่วงต้นทิ้ง (burn-in) ", 0, 60, 1, cutPct);
+    const btns = el("div", "bs-btns");
+    [50, 500, 5000].forEach(M => {
+      const b = el("button", null, "เดินอีก " + M.toLocaleString() + " ก้าว"); b.type = "button";
+      b.onclick = () => {
+        tr.forEach(ch => {
+          let th = ch[ch.length - 1];
+          for (let i = 0; i < M; i++) {
+            const c = th + w * randn();
+            if (Math.log(Math.random()) < ((th - mu) ** 2 - (c - mu) ** 2) / (2 * s * s)) th = c;
+            ch.push(th);
+          }
+        });
+        render();
+      };
+      btns.append(b);
+    });
+    const rb = el("button", null, "↻ เริ่มใหม่"); rb.type = "button"; rb.onclick = () => { reset(); render(); }; btns.append(rb);
+    const top = canvasFor(root, 210), bot = canvasFor(root, 150), tab = el("table", "bf-table"), note = el("p", "bgr-out");
+    root.append(W1.lab, C1.lab, btns, top.cv, tab, note, bot.cv);
+    W1.sl.oninput = () => { w = parseFloat(W1.sl.value); reset(); render(); };
+    C1.sl.oninput = () => { cutPct = parseInt(C1.sl.value, 10); render(); };
+    const nice = (a, b, k) => {
+      const raw = (b - a) / k, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+      const st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e, out = [];
+      for (let t = Math.ceil(a / st - 1e-9) * st; t <= b + 1e-9; t += st) out.push(Math.round(t * 1000) / 1000);
+      return out;
+    };
+    function frame(ctx, W, H, Lm, Bm, xa, xb, ya, yb, xt, yt, xl, yl, ink) {
+      const X = v => Lm + (v - xa) / (xb - xa) * (W - Lm - 8), Y = v => H - Bm - (v - ya) / (yb - ya) * (H - Bm - 8);
+      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.font = "12px sans-serif";
+      ctx.beginPath(); ctx.moveTo(Lm, 4); ctx.lineTo(Lm, H - Bm); ctx.lineTo(W - 4, H - Bm); ctx.stroke();
+      ctx.textAlign = "center"; xt.forEach(t => ctx.fillText(String(t), X(t), H - Bm + 14));
+      ctx.textAlign = "right"; yt.forEach(t => ctx.fillText(String(t), Lm - 4, Y(t) + 4));
+      ctx.fillText(xl, W - 6, H - Bm - 6);
+      ctx.textAlign = "left"; ctx.fillText(yl, Lm + 6, 14);
+      ctx.globalAlpha = 1;
+      return { X, Y };
+    }
+    const meanOf = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const varOf = a => { const m = meanOf(a); return a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length; };
+    function render() {
+      W1.out.textContent = w.toFixed(1) + " "; C1.out.textContent = cutPct + "% ";
+      const ink = getComputedStyle(document.body).color || "#555", M = tr[0].length, cut = Math.floor(M * cutPct / 100);
+      // ── trace ทั้งสี่ chain
+      let W = top.size(), H = 210, c = top.ctx; c.clearRect(0, 0, W, H);
+      const nmax = Math.max(50, M) * 1.05;
+      let { X, Y } = frame(c, W, H, 40, 20, 0, nmax, lo, hi, nice(0, nmax, 4), nice(lo, hi, 4), "ก้าวที่", "θ", ink);
+      const stride = Math.max(1, Math.floor(M / 1500));
+      tr.forEach((ch, j) => {
+        c.strokeStyle = cols[j]; c.lineWidth = 1.2; c.globalAlpha = .85; c.beginPath();
+        for (let i = 0; i < M; i += stride) { const y = Y(ch[i]); i ? c.lineTo(X(i), y) : c.moveTo(X(i), y); }
+        c.stroke();
+      });
+      c.globalAlpha = 1;
+      if (cut > 0) {
+        c.strokeStyle = ink; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(cut), 4); c.lineTo(X(cut), H - 20); c.stroke(); c.setLineDash([]);
+        c.globalAlpha = .08; c.fillStyle = ink; c.fillRect(X(0), 4, X(cut) - X(0), H - 24); c.globalAlpha = 1;
+      }
+      // ── ตาราง + R − 1
+      const f2 = v => (Math.round(v * 100) / 100).toString();
+      tab.textContent = "";
+      const hr = el("tr"); ["chain", "เริ่มที่", "ค่าเฉลี่ย (หลังตัด)", "ความแปรปรวน (หลังตัด)"].forEach(t => hr.append(el("th", null, t))); tab.append(hr);
+      const kept = tr.map(ch => ch.slice(cut)), ok = kept[0].length >= 2;
+      kept.forEach((k, j) => {
+        const row = el("tr"), sw = el("td"); sw.textContent = "● " + (j + 1); sw.style.color = cols[j]; row.append(sw);
+        [String(starts[j]), ok ? f2(meanOf(k)) : "–", ok ? f2(varOf(k)) : "–"].forEach(t => row.append(el("td", null, t)));
+        tab.append(row);
+      });
+      if (ok) {
+        const ms = kept.map(meanOf), vs = kept.map(varOf), r1 = varOf(ms) / meanOf(vs);
+        note.textContent = "เดินแล้วคนละ " + (M - 1).toLocaleString() + " ก้าว · ตัดทิ้ง " + cut.toLocaleString() + " จุดแรก · " +
+          "ความแปรปรวนของค่าเฉลี่ยสี่ตัว = " + varOf(ms).toPrecision(2) + " · ค่าเฉลี่ยของความแปรปรวน = " + f2(meanOf(vs)) +
+          " · R − 1 ≈ " + r1.toPrecision(2) + (r1 < 0.01 ? " ✅ ต่ำกว่า 0.01" : " (ยังเกิน 0.01)");
+      } else note.textContent = "กดปุ่มเพื่อเดิน";
+      // ── ACF ของ chain ที่ 1 หลังตัด
+      W = bot.size(); H = 150; c = bot.ctx; c.clearRect(0, 0, W, H);
+      const K = 20;
+      ({ X, Y } = frame(c, W, H, 40, 20, -0.5, K + 0.5, -0.2, 1, [0, 5, 10, 15, 20], [0, 0.5, 1], "lag k", "γ̂(k) ของ chain ที่ 1", ink));
+      c.strokeStyle = ink; c.globalAlpha = .4; c.beginPath(); c.moveTo(X(-0.5), Y(0)); c.lineTo(X(K + 0.5), Y(0)); c.stroke(); c.globalAlpha = 1;
+      const x = kept[0];
+      if (x.length > K + 5) {
+        const m = meanOf(x);
+        for (let k = 0; k <= K; k++) {
+          let nu = 0, de = 0;
+          for (let i = 0; i + k < x.length; i++) { nu += (x[i] - m) * (x[i + k] - m); de += (x[i] - m) ** 2; }
+          const g = de ? Math.max(-0.2, Math.min(1, nu / de)) : 0;
+          c.fillStyle = cols[0]; c.globalAlpha = .7;
+          c.fillRect(X(k) - 4, Math.min(Y(g), Y(0)), 8, Math.abs(Y(g) - Y(0)));
+        }
+        c.globalAlpha = 1;
+      }
+    }
+    reset();
+    window.addEventListener("resize", render);
+    render();
+  }
+
   function init() {
+    document.querySelectorAll(".bayes-chains").forEach(chains);
     document.querySelectorAll(".bayes-walk").forEach(walk);
     document.querySelectorAll(".bayes-chain").forEach(chain);
     document.querySelectorAll(".bayes-game").forEach(game);

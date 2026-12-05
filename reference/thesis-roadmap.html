@@ -53,8 +53,9 @@
 <li>✅ <strong>T6 · Metropolis–Hastings</strong> — กฎรับ $\min(p_c/p_0, 1)$ · ตัวหารหายในอัตราส่วน · ค้าง = นับซ้ำ = น้ำหนัก · detailed balance · ความยาวก้าว
   · <em>ส่วนเขียนโค้ดเองและทำซ้ำรูปวงแหวนของ [C] ยังไม่ทำ (เก็บไว้หลัง T7)</em>
   <span class="src">[T] §3.2 · [C] §IV.C · [B] §3.6.2 น.36-37 (95)(96) · (90) น.35 · แบบฝึก 3.8.2 (viii) เขียน MH ฟิตเส้นตรงสองพารามิเตอร์ น.45-46 · <a href="../lessons/t0007-metropolis.html">T6</a></span></li>
-<li>⬜ <strong>T7 · chain ลู่เข้าหรือยัง</strong> — burn-in · Gelman–Rubin $R - 1$ · proposal covariance · Cholesky decorrelation
-  <span class="src">[C] §IV.C, ภาคผนวก A ย่อหน้า 1-4 · [B] §3.7 น.40-41 burn-in · Gelman–Rubin · autocorrelation (107) · รูป 6</span></li>
+<li>✅ <strong>T7 · chain ลู่เข้าหรือยัง</strong> — burn-in (ดู χ² แบน) · autocorrelation และ thinning · $R - 1$ รูปง่าย (ความแปรปรวนของค่าเฉลี่ยแต่ละ chain ÷ ความแปรปรวนภายใน) · เกณฑ์ 0.01–0.02
+  · <em>proposal covariance · Cholesky · สูตรเต็มของ Gelman–Rubin ยังไม่แตะ (ไปพร้อม T8)</em>
+  <span class="src">[C] น.5, 8, 10 · ภาคผนวก A ย่อหน้า 1-4 · [B] §3.7 น.40-41 burn-in · Gelman–Rubin · autocorrelation (107) · รูป 6 · <a href="../lessons/t0008-convergence.html">T7</a></span></li>
 <li>⬜ <strong>T8 · ใช้ Cobaya + GetDist จริง</strong> — YAML · sampled / fixed / derived · <code>prior</code> <code>ref</code> <code>proposal</code> · triangle plot · contour 68/95% · credible กับ confidence interval
   <span class="src">[C] §IV.A-D, รูป 2-4 · [T] หมายเหตุ 8 · [B] แบบฝึก 3.8.2 (ix) SN Ia 300 ดวง → MCMC บน (Ωm, ΩΛ) น.47-48</span></li>
 </ol>
@@ -120,6 +121,7 @@
     <a href="../lessons/t0005-drill-b.html">ชุดฝึก T0–T4 (โจทย์ของอาจารย์)</a> ·
     <a href="../lessons/t0006-monte-carlo.html">T5 · นับจุดแทนอินทิเกรต</a> ·
     <a href="../lessons/t0007-metropolis.html">T6 · คนเดินสุ่มบนภูเขา</a> ·
+    <a href="../lessons/t0008-convergence.html">T7 · chain ลู่เข้าหรือยัง</a> ·
     <a href="./0001-action-cheatsheet.html">📎 ชีทสรุปเส้น QFT</a>
   </div>
 </div>
