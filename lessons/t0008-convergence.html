@@ -89,10 +89,51 @@ Cobaya หน้า 5, 8, 10 ·
   ตัวล่างทำให้ได้ $\hat\gamma(0) = 1$ เสมอ เพราะจุดหนึ่งคล้ายตัวเองที่สุด</p>
 </div>
 
+<p><strong>ลองทำดูหนึ่งรอบ</strong> กับ chain ห้าจุด 72, 72, 70, 68, 68 ที่ lag $k = 1$ ·
+ค่าเฉลี่ยคือ 70 ระยะจากค่าเฉลี่ยของแต่ละจุดคือ 2, 2, 0, −2, −2 ·
+lag 1 คือจับคู่จุดที่ติดกัน เริ่มจาก<strong>คู่แรกสุด</strong>คือจุด 1 กับจุด 2 ไล่ไปจนคู่สุดท้ายคือจุด 4 กับจุด 5 ได้สี่คู่
+(ห้าจุดมีช่องระหว่างกันสี่ช่อง) · สมการของ [B] นับจุดเริ่มจาก 0 แต่ในบทนี้นับจาก 1 ความหมายเหมือนกันคือ "ทุกคู่ที่ห่างกัน $k$"
+และ<strong>ใช้ทุกจุดที่ให้มา</strong> การตัด burn-in เป็นเรื่องที่ทำก่อนหน้านี้ไปแล้ว</p>
+
+<table>
+<thead><tr><th>คู่</th><th>ระยะจุดหน้า</th><th>ระยะจุดหลัง</th><th>ผลคูณ (ตัวบน)</th><th>(ระยะจุดหน้า)² (ตัวล่าง)</th></tr></thead>
+<tbody>
+<tr><td>จุด 1 กับ 2</td><td>2</td><td>2</td><td>4</td><td>4</td></tr>
+<tr><td>จุด 2 กับ 3</td><td>2</td><td>0</td><td>0</td><td>4</td></tr>
+<tr><td>จุด 3 กับ 4</td><td>0</td><td>−2</td><td>0</td><td>0</td></tr>
+<tr><td>จุด 4 กับ 5</td><td>−2</td><td>−2</td><td>4</td><td>4</td></tr>
+<tr><th>รวม</th><td></td><td></td><td><strong>8</strong></td><td><strong>12</strong></td></tr>
+</tbody>
+</table>
+
+<p>ได้ $\hat\gamma(1) = \tfrac{8}{12} = \tfrac23$ · บวกและค่อนข้างใกล้ 1 เพราะจุดที่ติดกันมักอยู่ฝั่งเดียวกัน (72 ตามด้วย 72 · 68 ตามด้วย 68)</p>
+
+<h3>thinning คืออะไร</h3>
+
 <p>กราฟของ $\hat\gamma(k)$ เทียบกับ $k$ เรียกว่า autocorrelation function (ACF) ซึ่งคือภาพล่างในของเล่น
-[B] บอกว่า lag ที่ $\hat\gamma$ ลงไปใกล้ 0 คือจำนวนก้าวที่ chain ต้องใช้จน "has forgotten its previous state" ·
-ถ้าอยากได้จุดที่เกือบอิสระ ให้เก็บแค่หนึ่งจุดทุก $K$ จุด โดย $K$ คือ lag นั้น วิธีนี้เรียกว่า <strong>thinning</strong> ·
-สังเกตในของเล่นว่าก้าวสั้นมาก (0.3) หรือยาวมาก (60) ทำให้ ACF ลดช้า ซึ่งคือเหตุผลเดียวกับตารางความยาวก้าวใน T6</p>
+มันเริ่มที่ 1 ตอน $k = 0$ แล้วค่อย ๆ ลดลงเมื่อ $k$ โต เพราะจุดที่ห่างกันมากขึ้นก็ยิ่งจำกันไม่ได้ ·
+[B] บอกว่า lag ที่ $\hat\gamma$ ลงไปใกล้ 0 คือจำนวนก้าวที่ chain ต้องใช้จน "has forgotten its previous state" คือลืมไปแล้วว่าเคยอยู่ไหน</p>
+
+<p><strong>thinning</strong> (แปลตรงตัวว่า "ทำให้บางลง") คือการ<strong>เลือกเก็บจุดเป็นระยะ ๆ แล้วทิ้งจุดระหว่างกลาง</strong>
+[B] เขียนว่า "selecting only one sample every K" คือเก็บหนึ่งจุดทุก $K$ จุด โดยเลือก $K$ เป็น lag ที่ ACF ลงไปใกล้ 0 ·
+จุดที่เหลือจึงห่างกัน $K$ ก้าวพอดี และแต่ละจุด "ลืม" จุดก่อนหน้าไปแล้ว เหมือนสุ่มมาอิสระ</p>
+
+<p>ตัวอย่าง: สมมติ ACF ของ chain หนึ่งลงไปใกล้ 0 ที่ lag 3 จึงเลือก $K = 3$ · chain 12 จุดข้างล่าง เก็บจุดที่ 1, 4, 7, 10 (ห่างกันสามก้าว) แล้วทิ้งที่เหลือ</p>
+
+<table>
+<thead><tr><th>จุดที่</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+<tbody>
+<tr><th>$\theta$</th><td>70</td><td>71</td><td>71</td><td>69</td><td>68</td><td>68</td><td>70</td><td>72</td><td>72</td><td>71</td><td>69</td><td>69</td></tr>
+<tr><th>เก็บ?</th><td>✅</td><td>·</td><td>·</td><td>✅</td><td>·</td><td>·</td><td>✅</td><td>·</td><td>·</td><td>✅</td><td>·</td><td>·</td></tr>
+</tbody>
+</table>
+
+<p>เหลือ 70, 69, 70, 71 สี่จุด คือ $12 \div 3 = 4$ · จุดที่ทิ้งไปไม่ได้เสียข้อมูลมากนัก เพราะมันแทบเป็นสำเนาของเพื่อนบ้าน (71 ตามด้วย 71 · 68 ตามด้วย 68) ·
+นี่บอกอีกอย่างหนึ่งด้วย: chain 12 จุดนี้มีข้อมูลพอ ๆ กับจุดอิสระแค่ 4 จุด ·
+[B] ย้ำว่า thinning ไม่จำเป็นต่อความถูกต้อง ("not prejudicial") ค่าเฉลี่ยจากทั้ง 12 จุดก็ยังถูก แค่ต้องรู้ว่ามันไม่ได้แม่นเท่าจุดอิสระ 12 จุด</p>
+
+<p>สังเกตในของเล่นว่าก้าวสั้นมาก (0.3) หรือยาวมาก (60) ทำให้ ACF ลดช้า $K$ จึงใหญ่ ต้องทิ้งเยอะ ซึ่งคือเหตุผลเดียวกับตารางความยาวก้าวใน T6</p>
+
 
 <h2>④ เดินนานพอหรือยัง · ให้หลายคนเดินแล้วเทียบกัน</h2>
 
@@ -112,6 +153,41 @@ Cobaya หน้า 5, 8, 10 ·
   <p style="margin-bottom:0">อ่านแบบ T5: ตัวบนคือ (ความคลาดของค่าเฉลี่ย)² ตัวล่างคือ $\sigma^2$ ดังนั้น $R - 1$ เล็กแปลว่าค่าเฉลี่ยคลาดน้อยเมื่อเทียบกับความกว้างภูเขา ·
   สูตรเต็มของ Gelman–Rubin และรุ่นที่ Cobaya ใช้ ("a modified version") มีพจน์ปรับแก้เพิ่ม บทนี้ใช้รูปง่ายนี้เพื่อให้เห็นความหมายก่อน</p>
 </div>
+
+<p><strong>ลองทำดูหนึ่งรอบ</strong> · ปล่อยคนเดินสี่คน หลังตัด burn-in แต่ละคนเหลือสี่จุด (ของจริงเป็นหมื่นจุด แต่วิธีคิดเหมือนกัน)
+รูปข้างล่างวางจุดของแต่ละ chain บนเส้นจำนวน แกนนอนคือ $\theta$ · วงกลมคือจุดใน chain (×2 คือมีสองจุดที่ค่านั้น) · ขีดตั้งหนาคือค่าเฉลี่ยของ chain นั้น</p>
+
+<!--FIG:rhat--><figure><svg role="img" aria-label="สี่ chain บนเส้นจำนวน 60 ถึง 80 ค่าเฉลี่ย 67 70 70 73 แต่ละ chain กระจายข้างละ 3" viewBox="0 0 400 206" xmlns="http://www.w3.org/2000/svg" style="max-width:400px"><text x="8" y="26" font-size="12" font-family="Sarabun, sans-serif" fill="currentColor">chain 1</text><line x1="70" y1="22" x2="385" y2="22" stroke="currentColor" opacity=".25"/><circle cx="133.0" cy="22" r="5" fill="#3b6fb6"/><text x="133.0" y="14" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><circle cx="227.5" cy="22" r="5" fill="#3b6fb6"/><text x="227.5" y="14" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><line x1="180.2" y1="10" x2="180.2" y2="34" stroke="#3b6fb6" stroke-width="3"/><text x="184.2" y="38" font-size="10" font-family="Sarabun, sans-serif" fill="currentColor">เฉลี่ย 67</text><text x="8" y="62" font-size="12" font-family="Sarabun, sans-serif" fill="currentColor">chain 2</text><line x1="70" y1="58" x2="385" y2="58" stroke="currentColor" opacity=".25"/><circle cx="180.2" cy="58" r="5" fill="#d62728"/><text x="180.2" y="50" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><circle cx="274.8" cy="58" r="5" fill="#d62728"/><text x="274.8" y="50" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><line x1="227.5" y1="46" x2="227.5" y2="70" stroke="#d62728" stroke-width="3"/><text x="231.5" y="74" font-size="10" font-family="Sarabun, sans-serif" fill="currentColor">เฉลี่ย 70</text><text x="8" y="98" font-size="12" font-family="Sarabun, sans-serif" fill="currentColor">chain 3</text><line x1="70" y1="94" x2="385" y2="94" stroke="currentColor" opacity=".25"/><circle cx="180.2" cy="94" r="5" fill="#2ca02c"/><text x="180.2" y="86" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><circle cx="274.8" cy="94" r="5" fill="#2ca02c"/><text x="274.8" y="86" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><line x1="227.5" y1="82" x2="227.5" y2="106" stroke="#2ca02c" stroke-width="3"/><text x="231.5" y="110" font-size="10" font-family="Sarabun, sans-serif" fill="currentColor">เฉลี่ย 70</text><text x="8" y="134" font-size="12" font-family="Sarabun, sans-serif" fill="currentColor">chain 4</text><line x1="70" y1="130" x2="385" y2="130" stroke="currentColor" opacity=".25"/><circle cx="227.5" cy="130" r="5" fill="#c8692a"/><text x="227.5" y="122" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><circle cx="322.0" cy="130" r="5" fill="#c8692a"/><text x="322.0" y="122" font-size="10" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">×2</text><line x1="274.8" y1="118" x2="274.8" y2="142" stroke="#c8692a" stroke-width="3"/><text x="278.8" y="146" font-size="10" font-family="Sarabun, sans-serif" fill="currentColor">เฉลี่ย 73</text><line x1="70" y1="166" x2="385" y2="166" stroke="currentColor" opacity=".6"/><line x1="70.0" y1="166" x2="70.0" y2="170" stroke="currentColor" opacity=".6"/><text x="70.0" y="182" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">60</text><line x1="148.8" y1="166" x2="148.8" y2="170" stroke="currentColor" opacity=".6"/><text x="148.8" y="182" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">65</text><line x1="227.5" y1="166" x2="227.5" y2="170" stroke="currentColor" opacity=".6"/><text x="227.5" y="182" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">70</text><line x1="306.2" y1="166" x2="306.2" y2="170" stroke="currentColor" opacity=".6"/><text x="306.2" y="182" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">75</text><line x1="385.0" y1="166" x2="385.0" y2="170" stroke="currentColor" opacity=".6"/><text x="385.0" y="182" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">80</text><text x="227.5" y="198" font-size="12" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">θ</text></svg></figure><!--/FIG:rhat-->
+
+<table>
+<thead><tr><th>chain</th><th>จุดทั้งสี่</th><th>ค่าเฉลี่ย</th><th>ระยะจากค่าเฉลี่ยของ chain</th><th>ความแปรปรวนภายใน</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>64, 70, 64, 70</td><td>67</td><td>−3, 3, −3, 3</td><td>$\tfrac{9+9+9+9}{4} = 9$</td></tr>
+<tr><td>2</td><td>67, 73, 73, 67</td><td>70</td><td>−3, 3, 3, −3</td><td>9</td></tr>
+<tr><td>3</td><td>73, 67, 67, 73</td><td>70</td><td>3, −3, −3, 3</td><td>9</td></tr>
+<tr><td>4</td><td>76, 70, 76, 70</td><td>73</td><td>3, −3, 3, −3</td><td>9</td></tr>
+</tbody>
+</table>
+
+<p>ทำทีละขั้น:</p>
+<ol>
+<li><strong>ตัวล่าง</strong> — ความแปรปรวนภายในของทุกคนเป็น 9 เฉลี่ยกันได้ 9 (คือภูเขากว้าง 3 ที่ทุกคนเห็นเหมือนกัน)</li>
+<li><strong>ตัวบน</strong> — เอาค่าเฉลี่ยสี่ตัว 67, 70, 70, 73 มาเป็นข้อมูลชุดใหม่ แล้วหาความแปรปรวนของมันแบบปกติ:
+ค่าเฉลี่ยของสี่ตัวนี้คือ 70 ระยะคือ −3, 0, 0, 3 ได้ $\tfrac{9 + 0 + 0 + 9}{4} = \tfrac92$</li>
+<li><strong>หาร</strong> — $R - 1 \approx \tfrac{9/2}{9} = \tfrac12$</li>
+</ol>
+
+<p>$\tfrac12$ ใหญ่กว่าเกณฑ์ 0.01 ไปห้าสิบเท่า ซึ่งเห็นได้จากรูปเลย: ขีดค่าเฉลี่ยของ chain 1 กับ chain 4 ห่างกันถึง 6 ซึ่งเท่ากับความกว้างภูเขาสองเท่า
+คนเดินสองคนนี้ยังเห็นภูเขาคนละส่วนอยู่ ต้องเดินต่อ ·
+ถ้าเดินนานพอ ขีดทั้งสี่จะเกือบทับกัน ตัวบนจะเล็กมาก ส่วนตัวล่างยังเป็น 9 เท่าเดิมเพราะภูเขาไม่ได้แคบลง $R - 1$ จึงเล็กลงเรื่อย ๆ</p>
+
+<table>
+<thead><tr><th>สิ่งที่เห็น</th><th>ตัวบน (ความแปรปรวนของค่าเฉลี่ย)</th><th>$R - 1$</th><th>แปลว่า</th></tr></thead>
+<tbody>
+<tr><td>ขีดค่าเฉลี่ยห่างกันพอ ๆ กับความกว้างภูเขา</td><td>ใกล้ตัวล่าง</td><td>ใหญ่ (เช่น 0.5)</td><td>ยังไม่ลู่เข้า เดินต่อ</td></tr>
+<tr><td>ขีดค่าเฉลี่ยแทบทับกัน</td><td>เล็กกว่าตัวล่างมาก</td><td>เล็ก (ต่ำกว่า 0.01)</td><td>ลู่เข้าแล้ว ใช้ได้</td></tr>
+</tbody>
+</table>
 
 <p>เกณฑ์ที่ใช้จริงในเปเปอร์ Cobaya: หน้า 8 บอกว่าทั้ง Cobaya และ CosmoMC "consistently reach Gelman-Rubin convergence of R − 1 ≲ 0.02"
 ใน 8 ชั่วโมงด้วย 4 chain และหน้า 10 (เชิงอรรถ 13) งานตัวอย่างใช้เวลา 72 ชั่วโมงจนได้ "R − 1 &lt; 0.01" ด้วย 4 chain ·
@@ -166,7 +242,7 @@ J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 หน้า 5, 8 �
 
 <div class="quiz" data-steps>
   <h3>ข้อ 2 ⭐ · $\hat\gamma(1)$ ของ chain ที่ขยับช้า (สมการ 1)</h3>
-  <p>chain หกจุด: 69, 69, 70, 71, 71, 70 · lag $k = 1$ คือจับคู่จุดที่ติดกัน (จุด 1 กับ 2 · 2 กับ 3 · … · 5 กับ 6) ได้ห้าคู่</p>
+  <p>chain หกจุด: 69, 69, 70, 71, 71, 70 · lag $k = 1$ คือจับคู่จุดที่ติดกัน (จุด 1 กับ 2 · 2 กับ 3 · … · 5 กับ 6) ได้ห้าคู่ · ใช้ครบทั้งหกจุด (ข้อนี้ไม่มี burn-in)</p>
   <ol class="steps">
     <li data-answer="70">
       <p><strong>ขั้น 1</strong> — $\bar\theta$</p>
@@ -176,17 +252,18 @@ J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 หน้า 5, 8 �
     <li data-answer="2">
       <p><strong>ขั้น 2</strong> — ตัวบนของสมการ (1): ผลรวมของ (ระยะจุดหน้า) × (ระยะจุดหลัง) ทั้งห้าคู่</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$(-1)(-1) + (-1)(0) + (0)(1) + (1)(1) + (1)(0) = 1 + 0 + 0 + 1 + 0 = 2$</p>
+      <p class="fb">$(-1)(-1) + (-1)(0) + (0)(1) + (1)(1) + (1)(0) = 1 + 0 + 0 + 1 + 0 = 2$ ·
+      ถ้าได้ 1 คือข้ามคู่แรก (จุด 1 กับ 2 ซึ่งให้ $(-1)(-1) = 1$) · คู่แรกนับด้วยเสมอ จุดแรกไม่ใช่จุดเริ่มที่ต้องตัดแบบใน T6</p>
     </li>
     <li data-answer="4">
       <p><strong>ขั้น 3</strong> — ตัวล่าง: ผลรวมของ (ระยะ)² ของจุดหน้าในแต่ละคู่ (จุด 1 ถึง 5)</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$1 + 1 + 0 + 1 + 1 = 4$ · จุดที่ 6 อยู่ที่ค่าเฉลี่ยพอดี ระยะเป็น 0 จะรวมหรือไม่รวมก็ได้ 4 เท่ากัน</p>
+      <p class="fb">$1 + 1 + 0 + 1 + 1 = 4$ · ถ้าได้ 3 คือข้ามจุดที่ 1 เหมือนขั้นก่อน · จุดที่ 6 อยู่ที่ค่าเฉลี่ยพอดี ระยะเป็น 0 จะรวมหรือไม่รวมก็ได้ 4 เท่ากัน</p>
     </li>
     <li data-answer="1/2" data-alt="0.5|.5">
       <p><strong>ขั้น 4</strong> — $\hat\gamma(1)$</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac24 = \tfrac12$ · บวก แปลว่าจุดที่ติดกันมักอยู่ฝั่งเดียวกันของค่าเฉลี่ย (69 ตามด้วย 69 · 71 ตามด้วย 71) · ถ้าได้ 2 คือลืมหารด้วยตัวล่าง</p>
+      <p class="fb">$\tfrac24 = \tfrac12$ · บวก แปลว่าจุดที่ติดกันมักอยู่ฝั่งเดียวกันของค่าเฉลี่ย (69 ตามด้วย 69 · 71 ตามด้วย 71) · ถ้าได้ 2 คือลืมหารด้วยตัวล่าง · ถ้าได้ $\tfrac13$ คือ $\tfrac13$ จากการข้ามคู่แรก</p>
     </li>
   </ol>
   <p class="fb">$\hat\gamma(1)$ บวก = chain ยังจำค่าก่อนหน้าได้</p>
@@ -230,12 +307,13 @@ J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 หน้า 5, 8 �
       <p><strong>ขั้น 1</strong> — ควรเก็บหนึ่งจุดทุกกี่จุด ($K$)</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
       <p class="fb">lag แรกที่ $\hat\gamma \le 0.1$ คือ $k = 5$ · จุดที่ห่างกันห้าก้าวแทบไม่จำกันแล้ว ·
-      ถ้าตอบ 1 คือดูแค่ $\hat\gamma(1)$ ซึ่งยังสูงถึง 0.63</p>
+      ถ้าตอบ 1 คือดูแค่ $\hat\gamma(1)$ ซึ่งยังสูงถึง 0.63 ·
+      ถ้าตอบ 4 คือนับจำนวนจุดที่ทิ้งระหว่างจุดที่เก็บ (เก็บจุด 1 ทิ้ง 2–5 เก็บจุด 6) · $K$ คือระยะห่างของจุดที่เก็บ = 5 เหมือนตัวอย่าง $K = 3$ ใน ③ ที่เก็บจุด 1, 4, 7, 10</p>
     </li>
     <li data-answer="2000">
       <p><strong>ขั้น 2</strong> — chain ยาว 10,000 จุด (หลังตัด burn-in) หลัง thinning เหลือกี่จุด</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนจุด)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">10000 ÷ 5 = 2000 · chain ยาวหมื่นจุดจึงมีข้อมูลพอ ๆ กับจุดอิสระราวสองพันจุด ·
+      <p class="fb">10000 ÷ 5 = 2000 (เหมือนตัวอย่างใน ③: 12 ÷ 3 = 4) · คำตอบคือจำนวนจุดที่เหลือ ไม่ใช่ $K$ · chain ยาวหมื่นจุดจึงมีข้อมูลพอ ๆ กับจุดอิสระราวสองพันจุด ·
       จาก T5 ความคลาดของค่าเฉลี่ยโตตาม $1/\sqrt{N}$ ดังนั้นคลาดมากกว่าจุดอิสระหมื่นจุดราว $\sqrt5 \approx 2.2$ เท่า
       ซึ่งคือเหตุผลที่ chain ดีที่สุดในตารางของ T6 ยังคลาดกว่าการสุ่มจุดอิสระ</p>
     </li>
@@ -250,7 +328,7 @@ J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 หน้า 5, 8 �
     <li data-answer="2">
       <p><strong>ขั้น 1</strong> — หลังเดินไม่นาน ค่าเฉลี่ยของสี่คนคือ 68, 70, 70, 72 · ความแปรปรวนของค่าเฉลี่ยสี่ตัวนี้</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">ค่าเฉลี่ยของสี่ตัวคือ 70 · ระยะ −2, 0, 0, 2 · $\tfrac{4 + 0 + 0 + 4}{4} = 2$ · ถ้าได้ $\tfrac83$ คือหารด้วย 3 แต่บทนี้หารด้วยจำนวนตัว</p>
+      <p class="fb">ทำแบบขั้น 2 ของตัวอย่างใน ④ · ค่าเฉลี่ยของสี่ตัวคือ 70 · ระยะ −2, 0, 0, 2 · $\tfrac{4 + 0 + 0 + 4}{4} = 2$ · ถ้าได้ $\tfrac83$ คือหารด้วย 3 แต่บทนี้หารด้วยจำนวนตัว</p>
     </li>
     <li data-answer="2/9" data-alt="0.222|0.22">
       <p><strong>ขั้น 2</strong> — $R - 1$ ตอนนี้</p>
