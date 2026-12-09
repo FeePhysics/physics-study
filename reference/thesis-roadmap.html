@@ -34,6 +34,35 @@
 ส่วน [C] อธิบายว่าโปรแกรมจริงคำนวณมัน<em>อย่างไร</em>ให้เร็ว · [C] สมมติว่าคนอ่านรู้เนื้อหา [T] §2-3 แล้ว
 จึงเรียน [T] ก่อน แล้วค่อยเข้า [C]</p>
 
+<h2>ตอนนี้อยู่ตรงไหน <span class="hint">(อัปเดต 2026-12-09)</span></h2>
+
+<p><strong>ช่วง 1 จบแล้ว 9 จาก 9 หัวข้อ</strong> · ทั้งแผนมี 22 หัวข้อ (T0–T21) ทำไปแล้ว 9 คือราว <strong>40%</strong> ·
+นับตามหัวข้อ ซึ่งยังไม่สะท้อนความยาก: ช่วง 1 เป็นฐานที่ทุกช่วงหลังใช้ ส่วนช่วง 3 (ฟิสิกส์ของจักรวาลวิทยา) เป็นเรื่องใหม่ทั้งหมด</p>
+
+<table>
+<thead><tr><th>ช่วง</th><th>หัวข้อ</th><th>เสร็จ</th><th>สถานะ</th></tr></thead>
+<tbody>
+<tr><td>1 · หาค่าพารามิเตอร์</td><td>T0–T8</td><td>9/9</td><td>✅ อ่าน [T] §2–3 · [B] §2–3 · [C] §II–IV ได้</td></tr>
+<tr><td>2 · เทียบโมเดล</td><td>T9–T13</td><td>0/5</td><td>⬜ ถัดไป</td></tr>
+<tr><td>3 · ฟิสิกส์ของจักรวาลวิทยา</td><td>T14–T18</td><td>0/5</td><td>⬜ (เส้น QFT บทที่ 29–30 ปูไว้บางส่วน)</td></tr>
+<tr><td>4 · ข้างในของ Cobaya</td><td>T19–T21</td><td>0/3</td><td>⬜</td></tr>
+</tbody>
+</table>
+
+<div class="key">
+  <p style="margin-top:0"><strong>รู้แล้ว</strong> — Bayes theorem · prior · likelihood · posterior · precision = $1/\sigma^2$ · Jacobian เมื่อเปลี่ยนตัวแปร ·
+  marginalise ต่างจาก maximise · $\chi^2 = -2\ln\mathcal L$ และ $\Delta\chi^2 \leftrightarrow \sigma$ · Monte Carlo แทนอินทิเกรต ·
+  Metropolis (กฎรับ · น้ำหนัก · ความยาวก้าว) · burn-in · autocorrelation · $R - 1$ ·
+  อ่านไฟล์สั่งงานของ Cobaya · อ่านไฟล์ chain · อ่านตารางและ triangle plot ของ GetDist</p>
+  <p><strong>ยังไม่รู้</strong> — evidence และ Bayes factor (ตัวหารที่ทิ้งมาตลอด) · Occam's razor เชิงตัวเลข · nested sampling ·
+  ฟิสิกส์ของสิ่งที่วัด ($C_\ell$ ของ CMB · BAO · SN Ia) · ΛCDM หกพารามิเตอร์ · primordial power spectrum ·
+  ข้างในของ Cobaya (Theory/Likelihood class · fast–slow) ·
+  และงานมือที่ค้าง: เขียน Metropolis เอง · รัน Cobaya บนเครื่องตัวเอง · [B] แบบฝึก (viii)–(ix)</p>
+  <p style="margin-bottom:0"><strong>ปลายทาง</strong> — อ่าน [T] [B] [C] ได้ทุกบรรทัด · เขียนไฟล์ Cobaya ของโมเดลจักรวาลวิทยาที่มีพารามิเตอร์ใหม่ (เช่น feature ใน primordial spectrum ตามสมการ (3) ของ [C]) ·
+  เขียน likelihood หรือ theory ของตัวเองเสียบเข้า Cobaya · อ่าน triangle plot ของ Planck แล้วบอกได้ว่าข้อมูลบีบพารามิเตอร์ไหน ·
+  บอกได้ว่าข้อมูลชอบโมเดลไหนด้วย Bayes factor · คือชุดเครื่องมือที่ใช้ทำ thesis</p>
+</div>
+
 <h2>ช่วง 1 · การอนุมานพารามิเตอร์ <span class="hint">(อ่าน [T] §2-3 และ [C] §II ได้)</span></h2>
 <ol start="0">
 <li>✅ <strong>T0 · Bayes ด้วยกล่องสองใบ</strong> — เดิมพันของ Laplace · เกมกล่องลับ · นับ 100 รอบแทนสูตร · ตั้งชื่อ prior/likelihood/evidence/posterior · posterior ของลูกก่อนคือ prior ของลูกถัดไป
@@ -56,8 +85,9 @@
 <li>✅ <strong>T7 · chain ลู่เข้าหรือยัง</strong> — burn-in (ดู χ² แบน) · autocorrelation และ thinning · $R - 1$ รูปง่าย (ความแปรปรวนของค่าเฉลี่ยแต่ละ chain ÷ ความแปรปรวนภายใน) · เกณฑ์ 0.01–0.02
   · <em>proposal covariance · Cholesky · สูตรเต็มของ Gelman–Rubin ยังไม่แตะ (ไปพร้อม T8)</em>
   <span class="src">[C] น.5, 8, 10 · ภาคผนวก A ย่อหน้า 1-4 · [B] §3.7 น.40-41 burn-in · Gelman–Rubin · autocorrelation (107) · รูป 6 · <a href="../lessons/t0008-convergence.html">T7</a></span></li>
-<li>⬜ <strong>T8 · ใช้ Cobaya + GetDist จริง</strong> — YAML · sampled / fixed / derived · <code>prior</code> <code>ref</code> <code>proposal</code> · triangle plot · contour 68/95% · credible กับ confidence interval
-  <span class="src">[C] §IV.A-D, รูป 2-4 · [T] หมายเหตุ 8 · [B] แบบฝึก 3.8.2 (ix) SN Ia 300 ดวง → MCMC บน (Ωm, ΩΛ) น.47-48</span></li>
+<li>✅ <strong>T8 · ส่งงานให้ Cobaya</strong> — รันรูป 2 ของ [C] จริง · YAML · sampled / fixed / derived · <code>prior</code> <code>ref</code> <code>proposal</code> · ไฟล์ chain (weight · minuslogpost · chi2 = −2 ln L เต็ม) · GetDist <code>ignore_rows</code> · ช่วง 68/95% · triangle plot
+  · <em>credible กับ confidence interval · KDE · ฝึกรันเองบนเครื่อง · [B] แบบฝึก (ix) SN Ia ยังไม่แตะ</em>
+  <span class="src">[C] §IV.A-D, รูป 2-4 · [T] หมายเหตุ 8 · [B] แบบฝึก 3.8.2 (ix) SN Ia 300 ดวง → MCMC บน (Ωm, ΩΛ) น.47-48 · <a href="../lessons/t0009-cobaya.html">T8</a></span></li>
 </ol>
 
 <h2>ช่วง 2 · เทียบโมเดล <span class="hint">(อ่าน [T] §4 ได้)</span></h2>
@@ -122,6 +152,7 @@
     <a href="../lessons/t0006-monte-carlo.html">T5 · นับจุดแทนอินทิเกรต</a> ·
     <a href="../lessons/t0007-metropolis.html">T6 · คนเดินสุ่มบนภูเขา</a> ·
     <a href="../lessons/t0008-convergence.html">T7 · chain ลู่เข้าหรือยัง</a> ·
+    <a href="../lessons/t0009-cobaya.html">T8 · ส่งงานให้ Cobaya</a> ·
     <a href="./0001-action-cheatsheet.html">📎 ชีทสรุปเส้น QFT</a>
   </div>
 </div>
