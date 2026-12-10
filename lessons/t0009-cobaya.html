@@ -5247,11 +5247,13 @@ J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 §IV.A–D หน�
 params:
   theta:
     prior: {min: 40, max: 100}</code></pre>
+  <p>ฟังก์ชันในบล็อก likelihood ให้ค่า $\ln\mathcal L$ (ไม่ใช่ $\mathcal L$) · prior ในบล็อก params เป็น prior แบน</p>
   <ol class="steps">
     <li data-answer="1/60" data-alt="0.0167|0.017|0.01667">
-      <p><strong>ขั้น 1</strong> — prior ของ $\theta$ สูงเท่าไร</p>
+      <p><strong>ขั้น 1</strong> — prior ของ $\theta$ มีความสูง (ค่าของ prior) เท่าไร ตลอดช่วง 40 ถึง 100</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">กว้าง $100 - 40 = 60$ พื้นที่ต้องเป็น 1 จึงสูง $\tfrac1{60}$ · ถ้าตอบ $\tfrac1{100}$ คือลืมว่าเริ่มที่ 40 ไม่ใช่ 0</p>
+      <p class="fb">กว้าง $100 - 40 = 60$ พื้นที่ต้องเป็น 1 จึงสูง $\tfrac1{60}$ · ถ้าตอบ $\tfrac1{100}$ คือลืมว่าเริ่มที่ 40 ไม่ใช่ 0 ·
+      ถ้าตอบ 70 คือตำแหน่งยอดของ <em>likelihood</em> (บรรทัด mountain) · prior เป็นอีกบรรทัดหนึ่ง และแบนเท่ากันทุกที่ ไม่มียอด</p>
     </li>
     <li data-answer="-2">
       <p><strong>ขั้น 2</strong> — ฟังก์ชัน mountain ให้ค่าเท่าไรที่ $\theta = 76$</p>
@@ -5261,7 +5263,7 @@ params:
     <li data-answer="4">
       <p><strong>ขั้น 3</strong> — $\chi^2$ ที่ $\theta = 76$</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\chi^2 = -2\ln\mathcal L = -2 \times (-2) = 4$ · ตรวจอีกทาง: 76 ห่างยอด 6 คือ $2\sigma$ และ $2^2 = 4$</p>
+      <p class="fb">ค่าจากขั้น 2 คือ $\ln\mathcal L$ และ $\chi^2 = -2\ln\mathcal L$ (T4) $= -2 \times (-2) = 4$ · ตรวจอีกทาง: 76 ห่างยอด 6 คือ $2\sigma$ และ $2^2 = 4$</p>
     </li>
   </ol>
   <p class="fb">ใบสั่งงานให้ $\ln\mathcal L$ · $\chi^2 = -2\ln\mathcal L$ · prior แบนสูง = 1 ÷ ความกว้าง</p>
@@ -5327,10 +5329,11 @@ params:
   <tbody><tr><td>$\theta$</td><td>69.88</td><td>3.00</td><td>66.86 ถึง 72.84</td><td>63.72 ถึง 75.70</td></tr></tbody>
   </table>
   <ol class="steps">
-    <li data-answer="2.99" data-alt="3|2.990">
+    <li data-answer="2.99" data-alt="3|2.990|3.02|2.96">
       <p><strong>ขั้น 1</strong> — ช่วง 68% ยื่นออกไปข้างละเท่าไร (ทศนิยมสองตำแหน่ง)</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{72.84 - 66.86}{2} = 2.99$ · ถ้าตอบ 5.98 คือความกว้างทั้งช่วง ไม่ใช่ข้างละ</p>
+      <p class="fb">$\tfrac{72.84 - 66.86}{2} = 2.99$ · วัดจาก mean ก็ได้: $69.88 - 66.86 = 3.02$ และ $72.84 - 69.88 = 2.96$ ไม่เท่ากันเป๊ะเพราะ chain มีจุดจำกัด แต่ทุกแบบได้ราว 3 ·
+      ถ้าตอบ 5.98 คือความกว้างทั้งช่วง ไม่ใช่ข้างละ</p>
     </li>
     <li data-answer="1">
       <p><strong>ขั้น 2</strong> — ค่านั้นใกล้กับความกว้างของภูเขาในใบสั่งงานกี่เท่า (ปัดเป็นจำนวนเต็ม)</p>
