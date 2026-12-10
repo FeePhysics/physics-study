@@ -34,16 +34,16 @@
 ส่วน [C] อธิบายว่าโปรแกรมจริงคำนวณมัน<em>อย่างไร</em>ให้เร็ว · [C] สมมติว่าคนอ่านรู้เนื้อหา [T] §2-3 แล้ว
 จึงเรียน [T] ก่อน แล้วค่อยเข้า [C]</p>
 
-<h2>ตอนนี้อยู่ตรงไหน <span class="hint">(อัปเดต 2026-12-09)</span></h2>
+<h2>ตอนนี้อยู่ตรงไหน <span class="hint">(อัปเดต 2026-12-10)</span></h2>
 
-<p><strong>ช่วง 1 จบแล้ว 9 จาก 9 หัวข้อ</strong> · ทั้งแผนมี 22 หัวข้อ (T0–T21) ทำไปแล้ว 9 คือราว <strong>40%</strong> ·
+<p><strong>ช่วง 1 จบแล้ว 9 จาก 9 หัวข้อ · ช่วง 2 เริ่มแล้ว (T9)</strong> · ทั้งแผนมี 22 หัวข้อ (T0–T21) ทำไปแล้ว 10 คือราว <strong>45%</strong> ·
 นับตามหัวข้อ ซึ่งยังไม่สะท้อนความยาก: ช่วง 1 เป็นฐานที่ทุกช่วงหลังใช้ ส่วนช่วง 3 (ฟิสิกส์ของจักรวาลวิทยา) เป็นเรื่องใหม่ทั้งหมด</p>
 
 <table>
 <thead><tr><th>ช่วง</th><th>หัวข้อ</th><th>เสร็จ</th><th>สถานะ</th></tr></thead>
 <tbody>
 <tr><td>1 · หาค่าพารามิเตอร์</td><td>T0–T8</td><td>9/9</td><td>✅ อ่าน [T] §2–3 · [B] §2–3 · [C] §II–IV ได้</td></tr>
-<tr><td>2 · เทียบโมเดล</td><td>T9–T13</td><td>0/5</td><td>⬜ ถัดไป</td></tr>
+<tr><td>2 · เทียบโมเดล</td><td>T9–T13</td><td>1/5</td><td>🟡 กำลังเรียน · T9 evidence และ Bayes factor</td></tr>
 <tr><td>3 · ฟิสิกส์ของจักรวาลวิทยา</td><td>T14–T18</td><td>0/5</td><td>⬜ (เส้น QFT บทที่ 29–30 ปูไว้บางส่วน)</td></tr>
 <tr><td>4 · ข้างในของ Cobaya</td><td>T19–T21</td><td>0/3</td><td>⬜</td></tr>
 </tbody>
@@ -54,7 +54,8 @@
   marginalise ต่างจาก maximise · $\chi^2 = -2\ln\mathcal L$ และ $\Delta\chi^2 \leftrightarrow \sigma$ · Monte Carlo แทนอินทิเกรต ·
   Metropolis (กฎรับ · น้ำหนัก · ความยาวก้าว) · burn-in · autocorrelation · $R - 1$ ·
   อ่านไฟล์สั่งงานของ Cobaya · อ่านไฟล์ chain · อ่านตารางและ triangle plot ของ GetDist</p>
-  <p><strong>ยังไม่รู้</strong> — evidence และ Bayes factor (ตัวหารที่ทิ้งมาตลอด) · Occam's razor เชิงตัวเลข · nested sampling ·
+  <p><strong>กำลังเรียน</strong> — evidence = ค่าเฉลี่ยของ likelihood ใต้ prior · Bayes factor · Jeffreys' scale · Occam's razor เชิงตัวเลข (T9)</p>
+  <p><strong>ยังไม่รู้</strong> — Laplace · Savage–Dickey · nested sampling ·
   ฟิสิกส์ของสิ่งที่วัด ($C_\ell$ ของ CMB · BAO · SN Ia) · ΛCDM หกพารามิเตอร์ · primordial power spectrum ·
   ข้างในของ Cobaya (Theory/Likelihood class · fast–slow) ·
   และงานมือที่ค้าง: เขียน Metropolis เอง · รัน Cobaya บนเครื่องตัวเอง · [B] แบบฝึก (viii)–(ix)</p>
@@ -92,8 +93,10 @@
 
 <h2>ช่วง 2 · เทียบโมเดล <span class="hint">(อ่าน [T] §4 ได้)</span></h2>
 <ol start="9">
-<li>⬜ <strong>T9 · evidence และ Bayes factor</strong> — Occam's razor · $p(\mathcal M\,|\,d)$ · $B_{01}$ · ตัวอย่างโมเดลซ้อน (21) · Jeffreys' scale ตาราง 1
-  <span class="src">[T] §4.1-4.2 (17)-(21) · [B] §4.1-4.2 น.55-59 · แบบฝึก 4.6 (i) เหรียญ 140/250</span></li>
+<li>✅ <strong>T9 · evidence และ Bayes factor</strong> — Einstein กับ Newton 1919 (ไม่มีพารามิเตอร์: ln B = Δχ²/2) · odds หลัง = B × odds ก่อน · Jeffreys' scale · หมอดูสองคน (Occam) ·
+  evidence = ค่าเฉลี่ยของ likelihood ใต้ prior ≈ ความสูงของ prior ตรงที่ข้อมูลชี้ · โมเดลซ้อน prior แบน (2σ ยังเข้าข้างโมเดลง่าย) · เหรียญ 1/(N+1)
+  · <em>รูป 9 ของ [B] / รูป 3 ของ [T] ไปทำใน T10 · p-value ไป T12</em>
+  <span class="src">[T] §4.1-4.2 (17)-(21) ตาราง 1 · [B] §4.1-4.2 น.55-59 (164)-(169) ตาราง 2 · แบบฝึก 4.6 (i) เหรียญ 140/250 · (ii) สุริยุปราคา 1919 · เฉลย (189)(192) น.70-71 · <a href="../lessons/t0010-evidence.html">T9</a></span></li>
 <li>⬜ <strong>T10 · Laplace · Fisher matrix · Savage–Dickey</strong> — evidence ของ Gaussian $F = L + P$ (ต่อจาก T1) · rough guide (26) รูป 3 · SDDR (23)
   <span class="src">[T] §4.3-4.4 (22)-(26) · [B] §4.3.3-4.3.4 น.63-64 · แบบฝึก 4.6 (iii) ΩΛ ด้วย Savage–Dickey</span></li>
 <li>⬜ <strong>T11 · คำนวณ evidence ด้วยตัวเลข</strong> — thermodynamic integration · nested sampling (หลักของ PolyChord)
@@ -153,6 +156,7 @@
     <a href="../lessons/t0007-metropolis.html">T6 · คนเดินสุ่มบนภูเขา</a> ·
     <a href="../lessons/t0008-convergence.html">T7 · chain ลู่เข้าหรือยัง</a> ·
     <a href="../lessons/t0009-cobaya.html">T8 · ส่งงานให้ Cobaya</a> ·
+    <a href="../lessons/t0010-evidence.html">T9 · โมเดลไหนดีกว่า</a> ·
     <a href="./0001-action-cheatsheet.html">📎 ชีทสรุปเส้น QFT</a>
   </div>
 </div>

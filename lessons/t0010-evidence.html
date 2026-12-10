@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis บทที่ 9 · โมเดลไหนดีกว่า</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="../assets/quiz.js"></script>
+<script defer src="../assets/bayes.js"></script>
+</head>
+<body>
+
+<h1>Thesis บทที่ 9 · โมเดลไหนดีกว่า</h1>
+<p class="meta">เส้นทาง thesis · ช่วง 2 บทแรก · ต่อจาก <a href="t0009-cobaya.html">T8 ส่งงานให้ Cobaya</a> · ~40 นาที ·
+[T] Trotta, <em>Bayes in the sky</em> §4.1–4.2 สมการ (17)–(21) และตาราง 1 ·
+[B] Trotta, <em>Bayesian Methods in Cosmology</em> §4.1–4.2 หน้า 55–59 สมการ (164)–(169) ตาราง 2 · แบบฝึก 4.6 (i)(ii) และเฉลยหน้า 70–71 ·
+แผนที่ทั้งเส้นทางอยู่ใน <a href="../reference/thesis-roadmap.html">ชีทแผนที่ paper</a></p>
+
+<h2>⓪ คำถามเปลี่ยนไป</h2>
+
+<p>ตั้งแต่ T1 ถึง T8 เราถามคำถามเดียวมาตลอด: <em>ถ้าโมเดลนี้ถูก พารามิเตอร์ของมันมีค่าเท่าไร</em> ·
+ภูเขายอด 70 ใน T6–T8 ก็คือคำตอบของคำถามนี้ · [B] หน้า 55–56 เรียกขั้นนี้ว่า "Level 1" ของการอนุมาน
+แล้วบอกว่ายังมีอีกขั้นหนึ่งที่สูงกว่า คือ "Level 2: We have a series of alternative models being considered … and we want to determine which of those is in best agreement with the data"
+คือมีโมเดลให้เลือกหลายตัว และอยากรู้ว่า<strong>ข้อมูลเข้าข้างตัวไหน</strong> ·
+ตัวอย่างใน [B] คือ dark energy มี $w = -1$ คงที่ (เป็น cosmological constant) พอแล้ว หรือต้องให้ $w$ เปลี่ยนตามเวลา ·
+ใน thesis คำถามนี้จะมาในรูป "ต้องเพิ่มพารามิเตอร์ใหม่เข้าไปในโมเดลจักรวาลวิทยาไหม"</p>
+
+<p>เครื่องมือของ Level 2 คือตัวหารของ Bayes theorem ที่ T0 ตั้งชื่อไว้ว่า <strong>evidence</strong>
+แล้วเราก็ทิ้งมันมาตลอดตั้งแต่ T6 เพราะมันตัดกันหายในกฎรับของ Metropolis · บทนี้เก็บมันกลับมา</p>
+
+<div class="quiz" data-warmup data-answer="1">
+  <h3>ทายก่อน (ไม่นับคะแนน) · โมเดล B คือโมเดล A ที่เพิ่มพารามิเตอร์อีกหนึ่งตัว จึง fit ข้อมูลได้ดีกว่าหรือเท่ากันเสมอ · ควรเลือก B เสมอไหม</h3>
+  <div class="choices">
+    <button>ใช่ fit ดีกว่าก็ต้องเลือก</button>
+    <button>ไม่เสมอ ต้องดูว่าจำเป็นไหม</button>
+    <button>ไม่ เลือกตัวที่ง่ายเสมอ</button>
+    <button>เลือกไม่ได้ถ้าไม่มี prior</button>
+  </div>
+  <p class="fb">[T] §4.1 เขียนไว้ตรง ๆ ว่า "a model with more free parameters will always fit the data better (or at least as good as) a model with less parameters"
+  แต่พารามิเตอร์ที่เพิ่มทำให้โมเดล "ซับซ้อน" ขึ้น ซึ่ง "ought to be avoided whenever a simpler model provides an adequate description" ·
+  หลักนี้ชื่อ <strong>Occam's razor</strong> · สิ่งที่บทนี้สอนคือวิธีตัดสินเป็น<em>ตัวเลข</em> ว่าเมื่อไรพารามิเตอร์ใหม่ "จำเป็น" จริง</p>
+</div>
+
+<h2>① ทฤษฎีที่ไม่มีพารามิเตอร์ · Einstein กับ Newton ปี 1919</h2>
+
+<p>แสงดาวที่ผ่านขอบดวงอาทิตย์จะเบนไปเล็กน้อย ·
+ทฤษฎีของ Einstein ทำนายว่ามุมเบนเท่ากับ <strong>1.74 arcsec</strong> ส่วนทฤษฎีของ Newton ให้ครึ่งหนึ่งของค่านั้นพอดี คือ <strong>0.87 arcsec</strong> ([B] แบบฝึก 4.6 (ii) หน้า 68) ·
+ทั้งสองทฤษฎี<em>ไม่มีพารามิเตอร์ให้ปรับ</em> แต่ละทฤษฎีให้ตัวเลขออกมาตัวเดียวเท่านั้น ·
+สุริยุปราคาวันที่ 29 พฤษภาคม 1919 คณะของ Eddington วัดได้ <strong>1.61 ± 0.40 arcsec</strong></p>
+
+<p>คำถาม: ข้อมูลนี้เข้าข้างใคร · วิธีคิดเหมือนกล่องสองใบใน T0 ทุกประการ คือถามว่า
+"<em>ถ้า</em>ทฤษฎีนี้ถูก โอกาสที่จะวัดได้ 1.61 มีเท่าไร" ·
+ถ้า Einstein ถูก ค่าจริงคือ 1.74 แล้วเครื่องมือคลาดไป ±0.40 · โอกาสนั้นคือความสูงของระฆัง likelihood ตรงที่ $\alpha = 1.74$ ·
+ถ้า Newton ถูก ก็คือความสูงตรงที่ $\alpha = 0.87$</p>
+
+<!--FIG:edd--><figure><svg role="img" aria-label="likelihood ของ Eddington ยอดที่ 1.61 กว้าง 0.40 · ที่คำทำนาย Einstein 1.74 สูง 0.95 · ที่คำทำนาย Newton 0.87 สูง 0.18" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" style="max-width:400px"><line x1="40" y1="200" x2="390" y2="200" stroke="currentColor" opacity=".6"/><line x1="40" y1="20" x2="40" y2="200" stroke="currentColor" opacity=".6"/><line x1="40.0" y1="200" x2="40.0" y2="204" stroke="currentColor" opacity=".6"/><text x="40.0" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">0</text><line x1="98.3" y1="200" x2="98.3" y2="204" stroke="currentColor" opacity=".6"/><text x="98.3" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">0.5</text><line x1="156.7" y1="200" x2="156.7" y2="204" stroke="currentColor" opacity=".6"/><text x="156.7" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1</text><line x1="215.0" y1="200" x2="215.0" y2="204" stroke="currentColor" opacity=".6"/><text x="215.0" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1.5</text><line x1="273.3" y1="200" x2="273.3" y2="204" stroke="currentColor" opacity=".6"/><text x="273.3" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">2</text><line x1="331.7" y1="200" x2="331.7" y2="204" stroke="currentColor" opacity=".6"/><text x="331.7" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">2.5</text><line x1="390.0" y1="200" x2="390.0" y2="204" stroke="currentColor" opacity=".6"/><text x="390.0" y="217.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">3</text><text x="215.0" y="236.0" font-size="12" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">มุมเบน α (arcsec)</text><text x="35.0" y="204.0" font-size="11" text-anchor="end" font-family="Sarabun, sans-serif" fill="currentColor">0</text><text x="35.0" y="114.0" font-size="11" text-anchor="end" font-family="Sarabun, sans-serif" fill="currentColor">0.5</text><text x="35.0" y="24.0" font-size="11" text-anchor="end" font-family="Sarabun, sans-serif" fill="currentColor">1</text><text x="44.0" y="14.0" font-size="11" text-anchor="start" font-family="Sarabun, sans-serif" fill="currentColor">likelihood (เทียบกับยอด = 1)</text><polyline points="40.0,199.9 41.2,199.9 42.3,199.9 43.5,199.9 44.7,199.9 45.8,199.9 47.0,199.9 48.2,199.9 49.3,199.9 50.5,199.9 51.7,199.9 52.8,199.8 54.0,199.8 55.2,199.8 56.3,199.8 57.5,199.8 58.7,199.7 59.8,199.7 61.0,199.7 62.2,199.7 63.3,199.6 64.5,199.6 65.7,199.6 66.8,199.5 68.0,199.5 69.2,199.4 70.3,199.4 71.5,199.3 72.7,199.3 73.8,199.2 75.0,199.2 76.2,199.1 77.3,199.0 78.5,198.9 79.7,198.8 80.8,198.7 82.0,198.6 83.2,198.5 84.3,198.4 85.5,198.3 86.7,198.1 87.8,198.0 89.0,197.8 90.2,197.7 91.3,197.5 92.5,197.3 93.7,197.1 94.8,196.9 96.0,196.7 97.2,196.4 98.3,196.2 99.5,195.9 100.7,195.6 101.8,195.3 103.0,195.0 104.2,194.6 105.3,194.3 106.5,193.9 107.7,193.5 108.8,193.0 110.0,192.6 111.2,192.1 112.3,191.6 113.5,191.0 114.7,190.5 115.8,189.9 117.0,189.3 118.2,188.6 119.3,187.9 120.5,187.2 121.7,186.5 122.8,185.7 124.0,184.9 125.2,184.0 126.3,183.1 127.5,182.2 128.7,181.2 129.8,180.2 131.0,179.1 132.2,178.0 133.3,176.8 134.5,175.6 135.7,174.4 136.8,173.1 138.0,171.8 139.2,170.4 140.3,169.0 141.5,167.5 142.7,166.0 143.8,164.4 145.0,162.8 146.2,161.1 147.3,159.3 148.5,157.6 149.7,155.7 150.8,153.9 152.0,151.9 153.2,150.0 154.3,147.9 155.5,145.9 156.7,143.7 157.8,141.6 159.0,139.3 160.2,137.1 161.3,134.8 162.5,132.4 163.7,130.1 164.8,127.6 166.0,125.2 167.2,122.7 168.3,120.2 169.5,117.6 170.7,115.0 171.8,112.4 173.0,109.7 174.2,107.1 175.3,104.4 176.5,101.7 177.7,99.0 178.8,96.3 180.0,93.6 181.2,90.8 182.3,88.1 183.5,85.4 184.7,82.7 185.8,79.9 187.0,77.3 188.2,74.6 189.3,71.9 190.5,69.3 191.7,66.7 192.8,64.1 194.0,61.6 195.2,59.1 196.3,56.7 197.5,54.3 198.7,51.9 199.8,49.7 201.0,47.4 202.2,45.3 203.3,43.2 204.5,41.2 205.7,39.2 206.8,37.3 208.0,35.5 209.2,33.8 210.3,32.2 211.5,30.7 212.7,29.3 213.8,27.9 215.0,26.7 216.2,25.5 217.3,24.5 218.5,23.6 219.7,22.7 220.8,22.0 222.0,21.4 223.2,20.9 224.3,20.5 225.5,20.2 226.7,20.1 227.8,20.0 229.0,20.1 230.2,20.2 231.3,20.5 232.5,20.9 233.7,21.4 234.8,22.0 236.0,22.7 237.2,23.6 238.3,24.5 239.5,25.5 240.7,26.7 241.8,27.9 243.0,29.3 244.2,30.7 245.3,32.2 246.5,33.8 247.7,35.5 248.8,37.3 250.0,39.2 251.2,41.2 252.3,43.2 253.5,45.3 254.7,47.4 255.8,49.7 257.0,51.9 258.2,54.3 259.3,56.7 260.5,59.1 261.7,61.6 262.8,64.1 264.0,66.7 265.2,69.3 266.3,71.9 267.5,74.6 268.7,77.3 269.8,79.9 271.0,82.7 272.2,85.4 273.3,88.1 274.5,90.8 275.7,93.6 276.8,96.3 278.0,99.0 279.2,101.7 280.3,104.4 281.5,107.1 282.7,109.7 283.8,112.4 285.0,115.0 286.2,117.6 287.3,120.2 288.5,122.7 289.7,125.2 290.8,127.6 292.0,130.1 293.2,132.4 294.3,134.8 295.5,137.1 296.7,139.3 297.8,141.6 299.0,143.7 300.2,145.9 301.3,147.9 302.5,150.0 303.7,151.9 304.8,153.9 306.0,155.7 307.2,157.6 308.3,159.3 309.5,161.1 310.7,162.8 311.8,164.4 313.0,166.0 314.2,167.5 315.3,169.0 316.5,170.4 317.7,171.8 318.8,173.1 320.0,174.4 321.2,175.6 322.3,176.8 323.5,178.0 324.7,179.1 325.8,180.2 327.0,181.2 328.2,182.2 329.3,183.1 330.5,184.0 331.7,184.9 332.8,185.7 334.0,186.5 335.2,187.2 336.3,187.9 337.5,188.6 338.7,189.3 339.8,189.9 341.0,190.5 342.2,191.0 343.3,191.6 344.5,192.1 345.7,192.6 346.8,193.0 348.0,193.5 349.2,193.9 350.3,194.3 351.5,194.6 352.7,195.0 353.8,195.3 355.0,195.6 356.2,195.9 357.3,196.2 358.5,196.4 359.7,196.7 360.8,196.9 362.0,197.1 363.2,197.3 364.3,197.5 365.5,197.7 366.7,197.8 367.8,198.0 369.0,198.1 370.2,198.3 371.3,198.4 372.5,198.5 373.7,198.6 374.8,198.7 376.0,198.8 377.2,198.9 378.3,199.0 379.5,199.1 380.7,199.2 381.8,199.2 383.0,199.3 384.2,199.3 385.3,199.4 386.5,199.4 387.7,199.5 388.8,199.5 390.0,199.6" fill="none" stroke="#d62728" stroke-width="2.5" stroke-dasharray="7 5"/><line x1="141.5" y1="200" x2="141.5" y2="167.5" stroke="#c8692a" stroke-width="3"/><circle cx="141.5" cy="167.5" r="5" fill="#c8692a"/><text x="133.5" y="163.5" font-size="12" text-anchor="end" font-family="Sarabun, sans-serif" fill="currentColor">Newton 0.87 · สูง 0.18</text><line x1="243.0" y1="200" x2="243.0" y2="29.3" stroke="#3b6fb6" stroke-width="3"/><circle cx="243.0" cy="29.3" r="5" fill="#3b6fb6"/><text x="251.0" y="25.3" font-size="12" text-anchor="start" font-family="Sarabun, sans-serif" fill="currentColor">Einstein 1.74 · สูง 0.95</text><text x="219.8" y="26.0" font-size="11" text-anchor="end" font-family="Sarabun, sans-serif" fill="currentColor">วัดได้ 1.61</text></svg></figure><!--/FIG:edd-->
+
+<p>ความสูงในรูปคิดจาก "ห่างกี่ σ" แบบ T4:
+1.61 ห่างจากคำทำนายของ Einstein $\tfrac{|1.61 - 1.74|}{0.40} = 0.325\sigma$ ได้ความสูง $e^{-0.325^2/2} = 0.95$ ·
+ห่างจากคำทำนายของ Newton $\tfrac{|1.61 - 0.87|}{0.40} = 1.85\sigma$ ได้ความสูง $e^{-1.85^2/2} = 0.18$ ·
+อัตราส่วนคือ $0.95 \div 0.18 \approx 5.25$ แปลว่า<strong>ข้อมูลชุดนี้เกิดขึ้นได้ง่ายกว่าราว 5 เท่าถ้า Einstein ถูก</strong> ·
+(ค่าคงที่หน้าระฆัง $\tfrac{1}{\sqrt{2\pi}\,\sigma}$ ไม่ได้ใส่ เพราะทั้งสองทฤษฎีใช้ระฆังใบเดียวกัน มันจึงตัดกันในอัตราส่วน)</p>
+
+<p>"โอกาสที่จะได้ข้อมูลนี้ ถ้าโมเดล $\mathcal M$ ถูก" คือ evidence ของโมเดลนั้น เขียนว่า $p(d\,|\,\mathcal M)$
+อ่านว่า "ความน่าจะเป็นของข้อมูล $d$ เมื่อกำหนดโมเดล $\mathcal M$" ·
+อัตราส่วนของ evidence สองโมเดลมีชื่อเฉพาะ</p>
+
+<div class="key">
+  <div class="eq" data-eqno="1">$$ B_{01} \;=\; \frac{p(d\,|\,\mathcal M_0)}{p(d\,|\,\mathcal M_1)} $$</div>
+  <p>$B_{01}$ อ่านว่า <strong>Bayes factor</strong> ของโมเดล 0 เทียบกับโมเดล 1 · ตัวห้อยตัวแรก (0) อยู่บนเศษ ตัวที่สอง (1) อยู่ล่าง ·
+  $B_{01} > 1$ แปลว่าข้อมูลเข้าข้างโมเดล 0 · $B_{01} < 1$ เข้าข้างโมเดล 1 · และ $B_{10} = 1/B_{01}$ ·
+  [B] (167) หน้า 57 · [T] (20)</p>
+  <p>ทฤษฎีที่ไม่มีพารามิเตอร์: evidence = ความสูงของ likelihood ที่คำทำนายของมัน ·
+  ถ้า likelihood เป็นระฆัง ความสูงคือ $e^{-\chi^2/2}$ โดย $\chi^2 = \lambda^2$ ($\lambda$ = ห่างกี่ σ) ·
+  จึงได้ $\ln B_{EN} = \tfrac12\left(\chi^2_N - \chi^2_E\right)$ (ตัวห้อย $E$ = Einstein · $N$ = Newton)</p>
+</div>
+
+<p>ตรวจด้วยสูตรล่าง: $\chi^2_N = 1.85^2 = 3.42$ · $\chi^2_E = 0.325^2 = 0.11$ · $\ln B_{EN} = \tfrac12(3.42 - 0.11) = 1.66$ · $e^{1.66} \approx 5.25$ ตรงกับข้างบน ·
+เฉลยของ [B] หน้า 71 ได้ "B ∼ 5" เหมือนกัน · ส่วนอีกคณะหนึ่ง (Crommelin) วัดได้แม่นกว่ามาก ซึ่งเป็นข้อ 1 ของ "ลองเอง"</p>
+
+<h2>② Bayes factor เปลี่ยนความเชื่ออย่างไร</h2>
+
+<p>ใน T0 เราเริ่มจาก "กล่องไหนน่าจะถูกหยิบ" (prior) แล้วให้ลูกบอลที่หยิบได้อัปเดตความเชื่อ ·
+ตอนนี้ "กล่อง" กลายเป็นทฤษฎี ทุกอย่างที่เหลือเหมือนเดิม · เขียนเป็นอัตราส่วน (odds) ได้สะอาดที่สุด</p>
+
+<div class="key">
+  <div class="eq" data-eqno="2">$$ \frac{p(\mathcal M_0\,|\,d)}{p(\mathcal M_1\,|\,d)} \;=\; B_{01}\; \times \frac{p(\mathcal M_0)}{p(\mathcal M_1)} $$</div>
+  <p>ซ้ายคือ odds หลังเห็นข้อมูล · ขวาสุดคือ odds ก่อนเห็นข้อมูล</p>
+  <p>$p(\mathcal M)$ คือความเชื่อในโมเดลก่อนเห็นข้อมูล (prior ของ<em>โมเดล</em> ไม่ใช่ของพารามิเตอร์) ·
+  $p(\mathcal M\,|\,d)$ คือหลังเห็น · [B] (166) หน้า 57 · [T] (19) ·
+  แปลง odds เป็นความน่าจะเป็นเมื่อมีแค่สองโมเดล: odds $= r$ ⇒ $p(\mathcal M_0\,|\,d) = \tfrac{r}{r + 1}$</p>
+</div>
+
+<p>ตัวอย่าง: ถ้าก่อนสุริยุปราคาเชื่อสองทฤษฎีเท่ากัน odds ก่อนคือ 1 · หลังเห็นข้อมูลของ Eddington odds คือ $5.25 \times 1 = 5.25$ ·
+ความน่าจะเป็นที่ Einstein ถูกคือ $\tfrac{5.25}{6.25} = 0.84$ ·
+[T] §4.2 ชี้ว่าเพราะสมการนี้ "the Bayes factor gives the factor by which the relative odds between the two models have changed" ·
+คนสองคนที่เชื่อต่างกันตั้งแต่ต้นจะได้ odds หลังไม่เท่ากัน แต่<strong>คูณด้วยตัวเลขเดียวกัน</strong> นักวิทยาศาสตร์จึงรายงาน $B$ ไม่ใช่ odds หลัง</p>
+
+<p>แล้ว 5 เท่ามากหรือน้อย · ตารางที่ใช้กันทั่วไปเรียกว่า <strong>Jeffreys' scale</strong> ยกมาจาก [B] ตาราง 2 หน้า 57 (ตัวเดียวกับ [T] ตาราง 1):</p>
+
+<table>
+<thead><tr><th>$|\ln B_{01}|$</th><th>Odds</th><th>Probability</th><th>Strength of evidence</th></tr></thead>
+<tbody>
+<tr><td>&lt; 1.0</td><td>≲ 3 : 1</td><td>&lt; 0.750</td><td>Inconclusive</td></tr>
+<tr><td>1.0</td><td>∼ 3 : 1</td><td>0.750</td><td>Weak evidence</td></tr>
+<tr><td>2.5</td><td>∼ 12 : 1</td><td>0.923</td><td>Moderate evidence</td></tr>
+<tr><td>5.0</td><td>∼ 150 : 1</td><td>0.993</td><td>Strong evidence</td></tr>
+</tbody>
+</table>
+
+<p>วิธีอ่าน: คอลัมน์แรกคือเส้นแบ่งของ $\ln B$ (ใช้ log ฐาน $e$) · คอลัมน์ที่สองคือ $e^{\ln B}$ ปัดเป็นตัวเลขกลม ๆ ($e^{1} \approx 2.7$ · $e^{2.5} \approx 12$ · $e^{5} \approx 148$) ·
+คอลัมน์ที่สามคือความน่าจะเป็นของโมเดลที่ชนะ เมื่อเชื่อสองโมเดลเท่ากันตั้งแต่ต้น ซึ่งก็คือ $\tfrac{r}{r + 1}$ จากสมการ (2): $\tfrac{3}{4} = 0.750$ · $\tfrac{12}{13} = 0.923$ · $\tfrac{150}{151} = 0.993$ ·
+Eddington ได้ $\ln B = 1.66$ อยู่ระหว่าง 1.0 กับ 2.5 จึงเป็น <strong>weak evidence</strong> ข้าง Einstein ตรงกับที่ [B] หน้า 71 สรุป ·
+[T] §4.2 เทียบกับการพนันว่า odds 150 : 1 คือระดับที่ "many of us would feel … a fairly strong disincentive towards betting a large sum of money" และชี้ว่าการขยับขึ้นหนึ่งขั้นในตาราง
+"requires about an order of magnitude more support" คือต้องได้หลักฐานเพิ่มราวสิบเท่า</p>
+
+<h2>③ ทำไมโมเดลที่กว้างกว่าถึงเสียเปรียบ · หมอดูสองคน</h2>
+
+<p>ก่อนไปถึงโมเดลที่มีพารามิเตอร์ ลองดูเรื่องที่ไม่มีฟิสิกส์เลยก่อน ·
+ในถุงมีลูกบอลเลข 1 ถึง 10 จะหยิบออกมาหนึ่งลูก หมอดูสองคนทำนายไว้ก่อน
+<strong>หมอดู A</strong> บอกว่า "ออก 7 แน่นอน" · <strong>หมอดู B</strong> บอกว่า "ออกเลขใดเลขหนึ่งใน 5 ถึง 9 แต่บอกไม่ได้ว่าตัวไหน" ·
+กติกาของความน่าจะเป็นบังคับว่าแต่ละคนมี "เดิมพัน" รวมกันได้แค่ 1 · A วางทั้ง 1 ไว้ที่เลข 7 · B ต้องแบ่ง 1 ออกเป็นห้าส่วน ได้ช่องละ $\tfrac15$</p>
+
+<!--FIG:teller--><figure><svg role="img" aria-label="หมอดู A วางความน่าจะเป็น 1 ทั้งหมดที่เลข 7 · หมอดู B วาง 1/5 ที่เลข 5 6 7 8 9" viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" style="max-width:400px"><text x="8.0" y="86.0" font-size="12" text-anchor="start" font-family="Sarabun, sans-serif" fill="currentColor">หมอดู A</text><line x1="70" y1="92" x2="390" y2="92" stroke="currentColor" opacity=".5"/><rect x="265.0" y="30.0" width="26.0" height="62.0" fill="#c8692a" opacity=".8"/><text x="278.0" y="26.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1</text><text x="8.0" y="170.0" font-size="12" text-anchor="start" font-family="Sarabun, sans-serif" fill="currentColor">หมอดู B</text><line x1="70" y1="176" x2="390" y2="176" stroke="currentColor" opacity=".5"/><rect x="201.0" y="163.6" width="26.0" height="12.4" fill="#3b6fb6" opacity=".8"/><text x="214.0" y="159.6" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1/5</text><rect x="233.0" y="163.6" width="26.0" height="12.4" fill="#3b6fb6" opacity=".8"/><text x="246.0" y="159.6" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1/5</text><rect x="265.0" y="163.6" width="26.0" height="12.4" fill="#3b6fb6" opacity=".8"/><text x="278.0" y="159.6" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1/5</text><rect x="297.0" y="163.6" width="26.0" height="12.4" fill="#3b6fb6" opacity=".8"/><text x="310.0" y="159.6" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1/5</text><rect x="329.0" y="163.6" width="26.0" height="12.4" fill="#3b6fb6" opacity=".8"/><text x="342.0" y="159.6" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1/5</text><text x="86.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">1</text><text x="118.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">2</text><text x="150.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">3</text><text x="182.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">4</text><text x="214.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">5</text><text x="246.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">6</text><text x="278.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">7</text><text x="310.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">8</text><text x="342.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">9</text><text x="374.0" y="206.0" font-size="11" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">10</text><text x="230.0" y="224.0" font-size="12" text-anchor="middle" font-family="Sarabun, sans-serif" fill="currentColor">เลขบนลูกบอล</text></svg></figure><!--/FIG:teller-->
+
+<p>ลูกที่ออกคือ <strong>7</strong> · ทั้งสองคน "ทายถูก" แต่ evidence คือเดิมพันที่แต่ละคนวางไว้ตรงช่องที่เกิดจริง:
+A ได้ 1 · B ได้ $\tfrac15$ · $B_{AB} = 1 \div \tfrac15 = 5$ <strong>A ชนะห้าเท่า</strong> ·
+B ไม่ได้ผิดอะไร แต่เขาเผื่อไว้สำหรับเลข 5, 6, 8, 9 ซึ่งไม่ได้เกิด เดิมพันส่วนนั้นจึงเสียเปล่า ·
+กลับกัน ถ้าลูกที่ออกคือ 8 · A ได้ 0 ส่วน B ยังได้ $\tfrac15$ · A แพ้ขาดทันที เพราะทำนายแคบแล้วผิด</p>
+
+<p>นี่คือ Occam's razor ในรูปตัวเลข: <strong>โมเดลที่ทำนายแคบ ได้รางวัลเมื่อถูก และถูกลงโทษหนักเมื่อผิด</strong> ·
+โมเดลที่ทำนายกว้าง ไม่เคยแพ้ขาดแต่ก็ไม่เคยชนะมาก · ไม่ต้องมีกฎพิเศษ "ให้เลือกตัวที่ง่าย" มาบังคับ
+มันออกมาเองจากการที่ความน่าจะเป็นรวมกันได้ 1 · [T] §4.1 สรุปว่า "it is the number of free parameters and their prior range that control the strength of the Occam's razor effect"</p>
+
+<h2>④ โมเดลที่มีพารามิเตอร์ · evidence คือค่าเฉลี่ยของ likelihood</h2>
+
+<p>โมเดลที่มีพารามิเตอร์ก็คือหมอดู B · prior ของพารามิเตอร์คือการแบ่งเดิมพันไปตามค่าต่าง ๆ ·
+ค่า $\theta$ แต่ละค่าให้ likelihood ต่างกัน evidence จึงเป็นผลรวมของ (เดิมพันที่วางไว้ที่ $\theta$) × (likelihood ที่ $\theta$) ทุกค่า ·
+พอ $\theta$ เป็นจำนวนจริง ผลรวมกลายเป็นอินทิเกรต</p>
+
+<div class="key">
+  <div class="eq" data-eqno="3">$$ p(d\,|\,\mathcal M) \;=\; \int p(d\,|\,\theta, \mathcal M)\; p(\theta\,|\,\mathcal M)\; d\theta $$</div>
+  <p>$p(d\,|\,\theta, \mathcal M)$ คือ likelihood ที่ใช้มาตลอด · $p(\theta\,|\,\mathcal M)$ คือ prior · อินทิเกรตทั่วช่วงของ prior ·
+  [B] (164) หน้า 56 · [T] (17) · [B] อ่านมันว่า "the average of the likelihood under the prior" คือ<strong>ค่าเฉลี่ยของ likelihood โดยถ่วงด้วย prior</strong> ·
+  นี่คือตัวหารของ Bayes theorem ใน T1 เป๊ะ แค่ตอนนี้เขียน $\mathcal M$ ไว้ให้เห็นว่ามันเป็นของโมเดลไหน</p>
+</div>
+
+<h3>ตัวอย่าง: ต้องเพิ่มพารามิเตอร์ใหม่ไหม</h3>
+
+<p>สมมติมีพารามิเตอร์ใหม่ $\theta$ (เช่นความโค้งของเอกภพ) และมีสองโมเดล (ตัวเลขสมมติทั้งหมด):</p>
+<ul>
+<li><strong>$\mathcal M_0$</strong>: $\theta = 0$ พอดี ไม่มีพารามิเตอร์ให้ปรับ (เหมือนหมอดู A)</li>
+<li><strong>$\mathcal M_1$</strong>: $\theta$ เป็นค่าใดก็ได้ในช่วงกว้าง $\Delta = 1$ (จาก $-0.5$ ถึง $0.5$) prior แบน (เหมือนหมอดู B)</li>
+</ul>
+<p>วัดได้ $\hat\theta = 0.01 \pm 0.01$ ($\hat\theta$ อ่านว่า theta-hat คือค่าที่วัดได้ · $\sigma = 0.01$) ซึ่งห่างจาก 0 ไป $\lambda = \hat\theta/\sigma = 1$ σ</p>
+
+<p><strong>evidence ของ $\mathcal M_0$</strong> ทำแบบ ① คือความสูงของ likelihood ที่ $\theta = 0$ ·
+แต่คราวนี้<strong>ต้องเก็บค่าคงที่หน้าระฆังไว้</strong> เพราะอีกฝั่งไม่ได้เป็นความสูงของระฆังใบเดียวกัน (เดี๋ยวจะเห็น):
+$p(d\,|\,\mathcal M_0) = \tfrac{1}{\sqrt{2\pi}\,\sigma}\,e^{-\lambda^2/2} = \tfrac{1}{2.507 \times 0.01} \times e^{-1/2} = 39.89 \times 0.607 = 24.2$</p>
+
+<p><strong>evidence ของ $\mathcal M_1$</strong> ใช้สมการ (3) · prior แบนกว้าง $\Delta$ จึงสูง $\tfrac{1}{\Delta}$ ตลอดช่วง (แบบ prior ใน T8 ข้อ 1) ·
+ดึง $\tfrac1\Delta$ ออกนอกอินทิเกรตได้ เหลือ $\tfrac1\Delta \int (\text{likelihood})\,d\theta$ ·
+likelihood ที่มีค่าคงที่ครบเป็นระฆังที่<strong>พื้นที่ใต้กราฟเท่ากับ 1</strong> (T1) และระฆังกว้าง 0.01 อยู่ในช่วง $-0.5$ ถึง $0.5$ ทั้งใบ อินทิเกรตจึงได้ 1 ·
+เหลือ $p(d\,|\,\mathcal M_1) = \tfrac{1}{\Delta} = 1$ · ฝั่งนี้เป็น<em>พื้นที่</em> ฝั่ง $\mathcal M_0$ เป็น<em>ความสูง</em> ค่าคงที่หน้าระฆังจึงตัดกันไม่ได้</p>
+
+<p>ได้ $B_{01} = 24.2 \div 1 = 24.2$ · $\ln B_{01} = 3.19$ · <strong>moderate evidence ข้าง $\mathcal M_0$</strong> · ไม่ต้องเพิ่มพารามิเตอร์ ·
+สังเกตว่า evidence ของ $\mathcal M_1$ ออกมาเท่ากับความสูงของ prior พอดี: ถ้า likelihood แคบกว่า prior มาก ๆ
+<strong>evidence ของโมเดลที่มีพารามิเตอร์ ≈ ความสูงของ prior ตรงที่ข้อมูลชี้</strong> · prior ยิ่งกว้าง ยิ่งเตี้ย ยิ่งเสียเปรียบ ตรงกับหมอดู B ที่กระจายเดิมพัน</p>
+
+<div class="key">
+  <div class="eq" data-eqno="4">$$ B_{01} \;=\; \underbrace{\frac{\Delta}{\sqrt{2\pi}\,\sigma}}_{\text{Occam}} \; \times \; e^{-\lambda^2/2} $$</div>
+  <p>ใช้ได้เมื่อ $\mathcal M_0$: $\theta = 0$ · $\mathcal M_1$: prior แบนกว้าง $\Delta$ ครอบ 0 · วัดได้ $\hat\theta \pm \sigma$ โดยระฆังอยู่ในช่วง prior ทั้งใบ · $\lambda = |\hat\theta|/\sigma$ ·
+  มาจาก evidence ของ $\mathcal M_0$ (ความสูงของ likelihood ที่ 0) หารด้วย evidence ของ $\mathcal M_1$ ($\tfrac1\Delta$)</p>
+  <p>ตัวแรก ≈ prior กว้างกว่า likelihood กี่เท่า คือส่วนที่ $\mathcal M_1$ "เผื่อไว้เสียเปล่า" ([B] หน้า 58: "the volume of 'wasted' parameter space") เป็นรางวัลของ $\mathcal M_0$ ·
+  ตัวที่สองลดลงเร็วมากเมื่อค่าที่วัดได้ห่างจาก 0 เป็นรางวัลของ $\mathcal M_1$</p>
+</div>
+
+<p>ใช้สมการ (4) กับ $\Delta = 1$ และ $\sigma = 0.01$ (ตัวแรก $= 39.89$) แล้วเลื่อนค่าที่วัดได้ออกห่างจาก 0 ทีละ σ:</p>
+
+<table>
+<thead><tr><th>ห่างจาก 0 ($\lambda$)</th><th>$e^{-\lambda^2/2}$</th><th>$B_{01}$</th><th>$\ln B_{01}$</th><th>อ่านตาราง Jeffreys</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0.607</td><td>24.2</td><td>3.19</td><td>moderate ข้าง $\mathcal M_0$</td></tr>
+<tr><td>2</td><td>0.135</td><td>5.40</td><td>1.69</td><td>weak ข้าง $\mathcal M_0$</td></tr>
+<tr><td>3</td><td>0.0111</td><td>0.443</td><td>−0.81</td><td>inconclusive</td></tr>
+<tr><td>5</td><td>3.7 × 10<sup>−6</sup></td><td>1.5 × 10<sup>−4</sup></td><td>−8.81</td><td>strong ข้าง $\mathcal M_1$</td></tr>
+</tbody>
+</table>
+
+<p>แถวที่สองน่าตกใจที่สุด: วัดได้ห่างจาก 0 ถึง $2\sigma$ ซึ่งหลายคนจะเรียกว่า "เห็นสัญญาณ" แต่ข้อมูลกลับ<em>เข้าข้างโมเดลที่ไม่มีพารามิเตอร์ใหม่</em> ห้าเท่า ·
+[B] หน้า 59 สรุปว่า "results in the 2–3 sigma range, which are fairly typical in cosmology, can only support the more complex model in a very mild way at best …
+while actually being most of the time either inconclusive or in favour of the simpler hypothesis"</p>
+
+<p><strong>prior ของพารามิเตอร์มีผลต่อคำตอบ</strong> ซึ่งต่างจาก Level 1 ที่ข้อมูลกลบ prior ได้ (T1) · $\Delta$ อยู่ในสมการ (4) ตรง ๆ ·
+[T] §4.1 จึงย้ำว่า prior ต้องมาจากทฤษฎี "independently of experimental constraints we might already be aware of" ห้ามเลือกให้แคบเพราะเห็นข้อมูลแล้ว</p>
+
+<p>ของเล่นข้างล่างวาด prior ของ $\mathcal M_1$ เป็นกล่องสีน้ำเงิน · เข็มสีส้มคือ $\mathcal M_0$ · จุดสีส้มคือความสูงของ likelihood ที่ 0 (evidence ของ $\mathcal M_0$) ·
+<strong>ลองสามอย่าง</strong>: ① เลื่อน "วัดได้" จาก 0 ไป 0.05 ดูว่า $B_{01}$ เปลี่ยนข้างตรงไหน · ② ตั้งวัดได้ 0.02 แล้วลด $\Delta$ จาก 1 ลงไปเรื่อย ๆ ดูว่าเมื่อไร $\mathcal M_1$ กลับมาชนะ ·
+③ ตั้ง $\Delta$ เล็กมาก (0.02) แล้วดูว่าเมื่อหางของระฆังหลุดกล่อง ตัวเลขบอกอะไร</p>
+
+<div class="bayes-occam" data-m="0.01" data-s="0.01" data-d="1"></div>
+
+<p>สมการ (4) ใช้ prior แบนเพราะคิดง่ายที่สุด · [B] (168) หน้า 58 (= [T] (21)) ทำตัวอย่างเดียวกันแต่ให้ prior ของ $\mathcal M_1$ เป็นระฆังกว้าง $\Sigma$ แทนกล่อง:
+$$ B_{01} = \sqrt{1 + (\sigma/\Sigma)^{-2}}\;\exp\!\left(-\frac{\lambda^2}{2\left(1 + (\sigma/\Sigma)^2\right)}\right) $$
+เมื่อ $\sigma \ll \Sigma$ ตัวนี้เหลือ $\tfrac{\Sigma}{\sigma}\,e^{-\lambda^2/2}$ ([B] (169) เขียนเป็น $\ln B_{01} \approx \ln(\Sigma/\sigma) - \lambda^2/2$) ·
+เทียบกับสมการ (4): กล่องกว้าง $\Delta$ สูง $\tfrac1\Delta$ · ระฆังกว้าง $\Sigma$ สูง $\tfrac{1}{\sqrt{2\pi}\Sigma}$ ที่ 0 · แทนความสูงอันหนึ่งด้วยอีกอันก็ได้สูตรเดียวกัน
+คือหลักเดิม "evidence ≈ ความสูงของ prior ตรงที่ข้อมูลชี้" · สมการนี้ยังไม่ต้องใช้ทำข้อไหน ยกมาให้จำหน้าตาได้เวลาเปิด paper</p>
+
+<h2>⑤ เหรียญ · ยุติธรรม หรือ ลำเอียงไม่รู้เท่าไร</h2>
+
+<p>[B] แบบฝึก 4.6 (i) หน้า 68: โยนเหรียญ $N$ ครั้ง ออกหัว $H$ ครั้ง · สองโมเดล</p>
+<ul>
+<li><strong>$\mathcal M_0$ เหรียญยุติธรรม</strong>: โอกาสออกหัว $p = \tfrac12$ พอดี · evidence คือ binomial ที่คุ้นกัน $p(H\,|\,\mathcal M_0) = \binom{N}{H}\big/2^N$</li>
+<li><strong>$\mathcal M_1$ เหรียญลำเอียง แต่ไม่รู้เท่าไร</strong>: $p$ เป็นค่าใดก็ได้ใน 0 ถึง 1 prior แบน (สูง 1 ตลอดช่วง)</li>
+</ul>
+
+<p>evidence ของ $\mathcal M_1$ ใช้สมการ (3): likelihood คือ $\binom{N}{H}p^H(1-p)^{N-H}$ · prior คือ 1 ·
+$$ p(H\,|\,\mathcal M_1) = \int_0^1 \binom{N}{H}\,p^H(1-p)^{N-H}\cdot 1\;dp = \frac{1}{N + 1} $$
+อินทิเกรตนี้ใช้เป็น<strong>สูตรสำเร็จ</strong>ได้เลย (เป็นอินทิเกรตชื่อ Beta ซึ่งไม่ต้องรู้จักในบทนี้) · ตรวจกรณีเล็กด้วยกฎยกกำลังได้:
+$N = 1, H = 1$: $\int_0^1 p\,dp = \tfrac12$ ✓ · $N = 2, H = 1$: $2\int_0^1 (p - p^2)\,dp = 2\left(\tfrac12 - \tfrac13\right) = \tfrac13$ ✓</p>
+
+<p>ความหมาย: $\tfrac{1}{N+1}$ <strong>ไม่ขึ้นกับ $H$</strong> · โมเดลลำเอียงแบ่งเดิมพันเท่ากันทุกผลลัพธ์ $H = 0, 1, \dots, N$ ซึ่งมี $N + 1$ แบบ คือหมอดู B ที่ทำนายว่า "ออกอะไรก็ได้" ·
+ส่วนเหรียญยุติธรรมวางเดิมพันกองไว้ตรงกลาง (ราว $H = N/2$) คือหมอดูที่ทำนายแคบกว่า</p>
+
+<p>ตัวอย่าง: โยน 4 ครั้ง ออกหัวทั้ง 4 · $p(4\,|\,\mathcal M_0) = \tfrac{1}{16}$ · $p(4\,|\,\mathcal M_1) = \tfrac15$ ·
+$B_{10} = \tfrac15 \div \tfrac1{16} = 3.2$ · $\ln B_{10} = 1.16$ เป็นแค่ weak evidence ว่าเหรียญลำเอียง ทั้งที่ออกหัวทุกครั้ง เพราะข้อมูลแค่ 4 ครั้ง</p>
+
+<p>ของเล่น: แท่งสีแดงคือเดิมพันของเหรียญยุติธรรมในแต่ละ $H$ · เส้นสีน้ำเงินคือเดิมพันของเหรียญลำเอียง (เท่ากันหมด) · กรอบคือ $H$ ที่ออกจริง ·
+evidence คือความสูงตรงกรอบ · ลองหาว่าที่ $N = 10$ ต้องออกหัวกี่ครั้งเส้นน้ำเงินจึงเริ่มสูงกว่าแท่งแดง</p>
+
+<div class="bayes-coin" data-n="10" data-h="7"></div>
+
+<p>โจทย์จริงของ [B] คือ $N = 250$, $H = 140$ (ออกหัว 56%) · เฉลย [B] (189) หน้า 70 ได้ $B_{10} \approx 0.48$ ·
+น้อยกว่า 1 แปลว่าข้อมูล<em>เข้าข้างเหรียญยุติธรรม</em>ราว 2 : 1 ·
+[B] ชี้ต่อว่าการทดสอบแบบ p-value ที่คุ้นกันในสถิติ ม.ปลาย ให้ผลตรงข้าม คือ "ปฏิเสธ" เหรียญยุติธรรม (p-value ≈ 0.033) · ความขัดกันนี้เป็นหัวข้อของ T12</p>
+
+<div class="key">
+  <strong>ยังไม่แตะโดยตั้งใจ</strong> — evidence ของโมเดลจริงที่มีหลายพารามิเตอร์คำนวณยาก เพราะสมการ (3) เป็นอินทิเกรตหลายมิติ และ MCMC ของ T6–T8 ไม่ได้ให้ตัวหารนี้ (มันทิ้งไปในกฎรับ) ·
+  วิธีประมาณ (Laplace · Savage–Dickey) คือ T10 · วิธีคำนวณด้วยตัวเลข (nested sampling ซึ่งเป็นหลักของ PolyChord ที่ Cobaya เรียกใช้ได้) คือ T11 ·
+  p-value กับ Bayes factor คือ T12 · พารามิเตอร์ที่ข้อมูลบีบไม่ได้เลย ($\sigma \approx \Delta$) ไม่ถูกลงโทษ ([B] หน้า 59) ซึ่งต้องใช้เรื่อง complexity ใน T13
+</div>
+
+<h2>ลองเอง</h2>
+<div id="score"></div>
+
+<p class="meta">ข้อ 1 ใช้สมการ (1) แบบ ① · ข้อ 2 ใช้สมการ (2) · ข้อ 3 ใช้ ③ · ข้อ 4 ใช้สมการ (3) แบบ ⑤ · ข้อ 5 ใช้สมการ (3)(4) · ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 1 ⭐ · Einstein กับ Newton อีกคณะหนึ่ง</h3>
+  <p>Einstein ทำนายมุมเบน 1.74 arcsec · Newton ทำนาย 0.87 arcsec · ทั้งสองไม่มีพารามิเตอร์ ·
+  คณะของ Crommelin (สุริยุปราคาเดียวกัน ปี 1919) วัดได้ <strong>1.98 ± 0.16 arcsec</strong> ·
+  evidence ของแต่ละทฤษฎีคือความสูงของ likelihood ที่คำทำนายของมัน ซึ่งเป็น $e^{-\chi^2/2}$ โดย $\chi^2 = \lambda^2$ ($\lambda$ = ห่างกี่ σ) ·
+  ดังนั้น $\ln B_{EN} = \tfrac12\left(\chi^2_N - \chi^2_E\right)$</p>
+  <ol class="steps">
+    <li data-answer="1.5" data-alt="3/2">
+      <p><strong>ขั้น 1</strong> — ค่าที่วัดได้ห่างจากคำทำนายของ Einstein กี่ σ (ตอบเป็นค่าบวก)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{|1.98 - 1.74|}{0.16} = \tfrac{0.24}{0.16} = 1.5$ · ถ้าได้ 0.24 คือยังไม่ได้หารด้วย σ</p>
+    </li>
+    <li data-answer="6.9375" data-alt="6.94|6.9">
+      <p><strong>ขั้น 2</strong> — ห่างจากคำทำนายของ Newton กี่ σ</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{|1.98 - 0.87|}{0.16} = \tfrac{1.11}{0.16} = 6.94$ · เกือบ 7σ</p>
+    </li>
+    <li data-answer="22.94" data-alt="22.9|23|22.7|22.95">
+      <p><strong>ขั้น 3</strong> — $\ln B_{EN}$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\chi^2_N = 6.94^2 = 48.1$ · $\chi^2_E = 1.5^2 = 2.25$ · $\tfrac12(48.1 - 2.25) = 22.9$ ·
+      ถ้าได้ $-22.9$ คือลบกลับข้าง ($B_{EN}$ มี Einstein อยู่บน · Einstein ใกล้กว่า $B$ จึงต้องมากกว่า 1 และ $\ln B$ เป็นบวก) ·
+      ถ้าได้ 2.72 คือเอา σ ที่ห่างมาลบกันก่อนยกกำลัง ($\tfrac12(6.94 - 1.5)$ ยังไม่ได้ยกกำลังสอง)</p>
+    </li>
+    <li data-answer="10" data-alt="9.96|9.97|9.9">
+      <p><strong>ขั้น 4</strong> — $B_{EN} \approx 10^{k}$ · $k$ เท่าไร (ใช้ $\ln 10 \approx 2.303$)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$e^{22.9} = 10^{22.9/2.303} = 10^{9.96} \approx 10^{10}$ · ตรงกับเฉลย [B] หน้า 71 ("B ∼ 10<sup>10</sup>") ·
+      $\ln B = 22.9$ เกิน 5.0 ไปไกล จึงเป็น strong evidence ข้าง Einstein · Eddington ได้แค่ 5 เท่าเพราะวัดคลาด ±0.40 · ความแม่นของการวัดเปลี่ยนคำตอบได้เป็นพันล้านเท่า</p>
+    </li>
+  </ol>
+  <p class="fb">ทฤษฎีที่ไม่มีพารามิเตอร์: $\ln B$ = ครึ่งหนึ่งของผลต่าง $\chi^2$</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 2 ⭐ · odds ก่อน × Bayes factor = odds หลัง (สมการ 2)</h3>
+  <p>ข้อมูลของ Eddington ให้ $B_{EN} = 5$ (ข้าง Einstein) · มีแค่สองทฤษฎีให้เลือก ·
+  สมการ (2): odds หลัง = $B$ × odds ก่อน · odds $= r$ ⇒ ความน่าจะเป็นของโมเดลบนเศษ $= \tfrac{r}{r + 1}$</p>
+  <ol class="steps">
+    <li data-answer="5/6" data-alt="0.833|0.83">
+      <p><strong>ขั้น 1</strong> — นักฟิสิกส์คนแรกเชื่อสองทฤษฎีเท่ากันก่อนเห็นข้อมูล · หลังเห็นข้อมูล เขาให้ความน่าจะเป็นที่ Einstein ถูกเท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">odds ก่อน = 1 · odds หลัง = $5 \times 1 = 5$ · $\tfrac{5}{5 + 1} = \tfrac56 \approx 0.83$ · ถ้าตอบ 5 คือยังเป็น odds ยังไม่ได้แปลงเป็นความน่าจะเป็น</p>
+    </li>
+    <li data-answer="1/2" data-alt="0.5|.5">
+      <p><strong>ขั้น 2</strong> — นักฟิสิกส์คนที่สองเชื่อ Newton มากกว่า Einstein 10 เท่าก่อนเห็นข้อมูล · odds หลัง (Einstein : Newton) เท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">odds ก่อน (Einstein : Newton) $= \tfrac{1}{10}$ · $5 \times \tfrac1{10} = \tfrac12$ · ถ้าตอบ 50 คือใช้ odds ก่อนกลับข้าง (Newton : Einstein = 10)</p>
+    </li>
+    <li data-answer="1/3" data-alt="0.333|0.33">
+      <p><strong>ขั้น 3</strong> — คนที่สองให้ความน่าจะเป็นที่ Einstein ถูกเท่าไร หลังเห็นข้อมูล</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{1/2}{1/2 + 1} = \tfrac13$ · ข้อมูลชุดเดียวกัน คนแรกได้ 0.83 คนที่สองได้ 0.33 แต่ทั้งคู่<em>คูณด้วย 5 เท่ากัน</em> · ความเชื่อของคนที่สองเพิ่มจาก $\tfrac1{11}$ เป็น $\tfrac13$</p>
+    </li>
+    <li data-answer="12/13" data-alt="0.923|0.92">
+      <p><strong>ขั้น 4</strong> — ถ้าเชื่อสองโมเดลเท่ากันก่อนเห็นข้อมูล แล้วได้ Bayes factor 12 : 1 ข้างโมเดลหนึ่ง โมเดลนั้นมีความน่าจะเป็นเท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">odds หลัง $= 12 \times 1 = 12$ · $\tfrac{12}{13} \approx 0.923$ · นี่คือที่มาของคอลัมน์ Probability ในตาราง Jeffreys แถว "moderate evidence"</p>
+    </li>
+  </ol>
+  <p class="fb">$B$ คือตัวคูณของ odds · คนที่เริ่มต่างกันได้คำตอบต่างกัน แต่คูณด้วยตัวเลขเดียวกัน</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 3 ⭐⭐ · หมอดูสองคน</h3>
+  <p>ในถุงมีลูกบอลเลข 1 ถึง 20 หยิบออกมาหนึ่งลูก ·
+  <strong>หมอดู A</strong> ทำนายว่า "ออกเลขคู่ตัวใดตัวหนึ่งใน 2, 4, 6, 8" (แบ่งเดิมพันเท่ากัน) ·
+  <strong>หมอดู B</strong> ทำนายว่า "ออกเลขใดก็ได้ 1 ถึง 20" (แบ่งเดิมพันเท่ากัน) ·
+  evidence ของหมอดูแต่ละคน = เดิมพันที่เขาวางไว้ตรงเลขที่ออกจริง · เดิมพันของแต่ละคนรวมกันได้ 1</p>
+  <ol class="steps">
+    <li data-answer="1/4" data-alt="0.25|.25">
+      <p><strong>ขั้น 1</strong> — ลูกที่ออกคือ 6 · evidence ของหมอดู A</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">A แบ่ง 1 ให้สี่เลข ได้เลขละ $\tfrac14$ · 6 เป็นหนึ่งในนั้น</p>
+    </li>
+    <li data-answer="1/20" data-alt="0.05|.05">
+      <p><strong>ขั้น 2</strong> — evidence ของหมอดู B</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">B แบ่ง 1 ให้ยี่สิบเลข ได้เลขละ $\tfrac1{20}$</p>
+    </li>
+    <li data-answer="5">
+      <p><strong>ขั้น 3</strong> — $B_{AB}$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac14 \div \tfrac1{20} = 5$ · ทั้งคู่ทายถูก แต่ A ชนะห้าเท่าเพราะ B เผื่อไว้ให้เลขที่ไม่เกิดอีก 19 ตัว ·
+      ถ้าได้ $\tfrac15$ คือหารกลับข้าง ($B_{AB}$ ให้ A อยู่บน)</p>
+    </li>
+    <li data-answer="0">
+      <p><strong>ขั้น 4</strong> — ถ้าลูกที่ออกคือ 15 แทน · $B_{AB}$ เท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">A ไม่ได้วางอะไรไว้ที่ 15 · evidence ของ A = 0 · $0 \div \tfrac1{20} = 0$ · ทำนายแคบแล้วผิด แพ้ขาด ไม่ว่าเคยชนะมาเท่าไร</p>
+    </li>
+  </ol>
+  <p class="fb">ทำนายแคบ: ถูกได้มาก ผิดเสียหมด · ทำนายกว้าง: ไม่เคยแพ้ขาดแต่ชนะได้น้อย</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 4 ⭐⭐ · เหรียญสิบครั้ง</h3>
+  <p>โยนเหรียญ 10 ครั้ง ออกหัว 9 ครั้ง · $\mathcal M_0$: เหรียญยุติธรรม $p = \tfrac12$ · $\mathcal M_1$: $p$ เป็นค่าใดก็ได้ใน 0 ถึง 1 prior แบน (สูง 1) ·
+  likelihood ของการออกหัว $H$ ครั้งใน $N$ ครั้งเมื่อโอกาสออกหัวคือ $p$: $\binom{N}{H}p^H(1-p)^{N-H}$ ·
+  สูตรสำเร็จ: $\int_0^1 \binom{N}{H}p^H(1-p)^{N-H}\,dp = \tfrac{1}{N + 1}$</p>
+  <ol class="steps">
+    <li data-answer="10/1024" data-alt="5/512|0.00977|0.0098|0.009766">
+      <p><strong>ขั้น 1</strong> — evidence ของ $\mathcal M_0$ คือ $p(H = 9\,|\,\mathcal M_0)$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">แทน $p = \tfrac12$: $\binom{10}{9}\left(\tfrac12\right)^{9}\left(\tfrac12\right)^{1} = \tfrac{10}{1024} \approx 0.0098$ ·
+      ถ้าได้ $\tfrac{1}{1024}$ คือลืม $\binom{10}{9} = 10$ (หางที่ออกครั้งเดียวอยู่ครั้งไหนก็ได้ สิบแบบ)</p>
+    </li>
+    <li data-answer="1/11" data-alt="0.0909|0.091|0.09091">
+      <p><strong>ขั้น 2</strong> — evidence ของ $\mathcal M_1$ คือ $p(H = 9\,|\,\mathcal M_1)$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สมการ (3): อินทิเกรต likelihood × prior · prior เป็น 1 จึงเหลือสูตรสำเร็จพอดี $= \tfrac{1}{10 + 1} = \tfrac1{11}$ ·
+      ไม่ขึ้นกับว่าออกหัวกี่ครั้ง · ถ้าตอบ $\tfrac1{10}$ คือลืมว่า $H$ เป็นได้ 11 ค่า (0 ถึง 10)</p>
+    </li>
+    <li data-answer="1024/110" data-alt="512/55|9.31|9.3|9.309">
+      <p><strong>ขั้น 3</strong> — $B_{10}$ (ลำเอียงอยู่บน)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{1/11}{10/1024} = \tfrac{1024}{110} \approx 9.31$ · ถ้าได้ 0.107 คือหารกลับข้าง (นั่นคือ $B_{01}$)</p>
+    </li>
+    <li data-answer="2.23" data-alt="2.231|2.2">
+      <p><strong>ขั้น 4</strong> — $\ln B_{10}$ (ใช้ $\ln 9.31 \approx$ ค่าจากเครื่องคิดเลข)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\ln 9.31 = 2.23$ · อยู่ระหว่าง 1.0 กับ 2.5 · ตาราง Jeffreys เรียกว่า <strong>weak evidence</strong> ว่าเหรียญลำเอียง ·
+      ออกหัว 9 ใน 10 ยังไม่ถึง moderate เพราะโมเดลลำเอียงต้องแบ่งเดิมพันให้ทุกผลลัพธ์ ($H = 0$ ถึง $10$) · ถ้าได้ 0.97 คือใช้ log ฐาน 10 (ตารางใช้ฐาน $e$)</p>
+    </li>
+  </ol>
+  <p class="fb">โมเดลที่มีพารามิเตอร์แบ่งเดิมพันตาม prior · evidence ของมันจึงเตี้ยกว่าโมเดลแคบที่ทำนายถูก</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 5 ⭐⭐⭐ · ต้องเพิ่มพารามิเตอร์ใหม่ไหม (สมการ 3, 4)</h3>
+  <p>$\mathcal M_0$: $\theta = 0$ พอดี · $\mathcal M_1$: $\theta$ เป็นค่าใดก็ได้ใน $-0.5$ ถึง $0.5$ prior แบน (กว้าง $\Delta = 1$) ·
+  วัดได้ $\hat\theta = 0.02 \pm 0.01$ · likelihood เป็นระฆังที่มีค่าคงที่ครบ $\tfrac{1}{\sqrt{2\pi}\,\sigma}e^{-(\theta - \hat\theta)^2/2\sigma^2}$ ซึ่งมีพื้นที่ใต้กราฟ 1 และอยู่ในช่วง prior ทั้งใบ ·
+  ใช้ $\sqrt{2\pi} \approx 2.507$ · $e^{-2} \approx 0.1353$</p>
+  <ol class="steps">
+    <li data-answer="2">
+      <p><strong>ขั้น 1</strong> — ค่าที่วัดได้ห่างจาก 0 กี่ σ ($\lambda$)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{0.02}{0.01} = 2$</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 2</strong> — evidence ของ $\mathcal M_1$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">สมการ (3): prior สูง $\tfrac1\Delta = 1$ ตลอดช่วง ดึงออกนอกอินทิเกรต · เหลืออินทิเกรตของ likelihood = พื้นที่ใต้ระฆัง = 1 · ได้ $1 \times 1 = 1$ ·
+      ถ้าตอบ 39.9 คือเอาความสูงของ likelihood ที่ยอดมา · โมเดลที่มีพารามิเตอร์ไม่ได้ "ยืนที่ยอด" แต่เฉลี่ย likelihood ทั่วทั้ง prior</p>
+    </li>
+    <li data-answer="5.40" data-alt="5.4|5.399|5.397">
+      <p><strong>ขั้น 3</strong> — evidence ของ $\mathcal M_0$ (ความสูงของ likelihood ที่ $\theta = 0$)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{1}{2.507 \times 0.01} \times e^{-2^2/2} = 39.89 \times 0.1353 = 5.40$ · ถ้าได้ 0.135 คือลืมค่าคงที่หน้าระฆัง ·
+      ค่าคงที่นี้ตัดกันไม่ได้เพราะ evidence ของ $\mathcal M_1$ (ขั้น 2) เป็นพื้นที่ ไม่ใช่ความสูงของระฆังใบเดียวกัน</p>
+    </li>
+    <li data-answer="5.40" data-alt="5.4|5.399|5.397">
+      <p><strong>ขั้น 4</strong> — $B_{01}$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$5.40 \div 1 = 5.40$ · ตรงกับสมการ (4): $\tfrac{1}{2.507 \times 0.01} \times e^{-2}$ · วัดได้ห่าง 0 ถึง $2\sigma$ แต่ข้อมูล<em>เข้าข้าง $\mathcal M_0$</em> ห้าเท่า ($\ln B_{01} = 1.69$ weak) ·
+      ถ้าได้ 0.185 คือหารกลับข้าง</p>
+    </li>
+    <li data-answer="10">
+      <p><strong>ขั้น 5</strong> — นักทฤษฎีอีกคนมีเหตุผลทางทฤษฎีว่า $\theta$ ต้องอยู่ใน $-0.05$ ถึง $0.05$ (prior แบนกว้าง 0.1) · evidence ของ $\mathcal M_1$ แบบนี้</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">prior สูง $\tfrac{1}{0.1} = 10$ · ระฆัง (0.02 ± 0.01) ยังอยู่ในช่วง $-0.05$ ถึง $0.05$ ทั้งใบ อินทิเกรตยังได้ 1 · evidence $= 10$ ·
+      ทำนายแคบลงสิบเท่า evidence สูงขึ้นสิบเท่า เหมือนหมอดูที่แบ่งเดิมพันน้อยช่องลง</p>
+    </li>
+    <li data-answer="0.54" data-alt="0.540|0.5399|27/50">
+      <p><strong>ขั้น 6</strong> — $B_{01}$ เมื่อใช้ prior ของขั้น 5</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$5.40 \div 10 = 0.54$ · น้อยกว่า 1 แล้ว ข้อมูลชุดเดิมกลับมาเข้าข้าง $\mathcal M_1$ ($B_{10} = 1.85$ · $\ln = 0.62$ ยัง inconclusive) ·
+      prior ของพารามิเตอร์เปลี่ยนคำตอบของ Level 2 ได้ ต่างจาก Level 1 · prior จึงต้องมาจากทฤษฎี ไม่ใช่จากการดูข้อมูลแล้วค่อยเลือก</p>
+    </li>
+  </ol>
+  <p class="fb">evidence ของโมเดลที่มีพารามิเตอร์ ≈ ความสูงของ prior ตรงที่ข้อมูลชี้ · evidence ของโมเดลไม่มีพารามิเตอร์ = ความสูงของ likelihood ที่คำทำนาย</p>
+</div>
+
+<h2>อ่านต่อ</h2>
+<p>ตอนนี้อ่าน [B] §4.1–4.2.2 หน้า 55–59 และ [T] §4.1–4.2 ได้ทุกสมการ (ยกเว้นรูป 9 ของ [B] / รูป 3 ของ [T] ซึ่งเป็นภาพของสมการ (4) บนระนาบ $\log_{10}(\Sigma/\sigma)$ กับ $\lambda$ จะวาดเองใน T10) ·
+เส้นทางต่อไปคือการหา evidence เมื่ออินทิเกรตทำด้วยมือไม่ได้
+<span class="src">R. Trotta, <em>Bayes in the sky</em>, Contemp. Phys. 49 (2008) 71 · R. Trotta, <em>Bayesian Methods in Cosmology</em>, Saas-Fee lecture notes</span></p>
+
+<div class="ask">
+  ตรงไหนไม่ชัด <strong>ถามได้เลย</strong> · เสร็จแล้วกด <strong>📋 คัดลอกผล</strong> แล้ววางกลับมา
+  <div class="nav">
+    <a href="t0009-cobaya.html">← T8 ส่งงานให้ Cobaya</a>
+    <a href="../reference/thesis-roadmap.html">🗺️ แผนที่ paper</a>
+  </div>
+</div>
+
+</body>
+</html>

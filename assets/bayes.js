@@ -9,7 +9,7 @@
      <div class="bayes-grid" data-ra="0.3" data-rb="0.7" data-pb="0.5"></div>
      มีแถบเลื่อนปรับทั้งสามค่า (ทีละ 0.1 ⇒ ทุกจำนวนรอบเป็นจำนวนเต็มพอดี ไม่ต้องปัด)
 
-   ── ระฆัง Gaussian / Alice กับ Bob / ยืดแกน ── ดู comment ที่ bell() · duel() · stretch() · mountain() · fit() · samples() ข้างล่าง
+   ── ระฆัง Gaussian / Alice กับ Bob / ยืดแกน ── ดู comment ที่ bell() · duel() · stretch() · mountain() · fit() · samples() · occam() · coin() ข้างล่าง
 
    ⚠️ build_standalone.py ฝังไฟล์นี้ลงฉบับ build/ ให้เอง (ทุกสคริปต์ที่ชี้ไป ../assets/*.js) */
 (function () {
@@ -957,7 +957,152 @@
     render();
   }
 
+  /* ---------- Occam: โมเดลซ้อนสองตัว (T9) ----------
+     <div class="bayes-occam" data-m="0.02" data-s="0.01" data-d="1"></div>
+     M0: θ = 0 พอดี (ไม่มีพารามิเตอร์) · M1: θ แบนในช่วง −Δ/2 ถึง Δ/2 · วัดได้ m ± s
+     evidence(M0) = ความสูงของ likelihood ที่ θ = 0
+     evidence(M1) = (1/Δ) × พื้นที่ใต้ likelihood ที่อยู่ในช่วง prior ≈ 1/Δ (สมการ (1) ของ T9) */
+  // erf แบบ Abramowitz–Stegun 7.1.26 (คลาด < 2e-7) — พอสำหรับของเล่น
+  const erf = x => {
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x >= 0 ? y : -y;
+  };
+  const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+  // ตาราง Jeffreys ([T] ตาราง 1 · [B] ตาราง 2): |ln B| = 1, 2.5, 5
+  const jeffreys = lnB => {
+    const a = Math.abs(lnB);
+    return a < 1 ? "ยังสรุปไม่ได้ (inconclusive)" : a < 2.5 ? "หลักฐานอ่อน (weak)" : a < 5 ? "หลักฐานปานกลาง (moderate)" : "หลักฐานแข็ง (strong)";
+  };
+  const sig3 = x => {
+    if (x === 0) return "0";
+    if (Math.abs(x) >= 1e5 || Math.abs(x) < 1e-3) return x.toExponential(2);
+    return String(Number(x.toPrecision(3)));
+  };
+  function occam(root) {
+    const st = { m: num(root, "m", 0.02), s: num(root, "s", 0.01), d: num(root, "d", 1) };
+    const ctrls = el("div", "bgr-ctrls");
+    const mk = (key, label, lo, hi, step) => {
+      const w = el("label", "bgr-slider");
+      const s = el("input"); s.type = "range"; s.min = lo; s.max = hi; s.step = step; s.value = st[key];
+      const out = el("output");
+      s.oninput = () => { st[key] = parseFloat(s.value); draw(); };
+      w.append(el("span", null, label), s, out);
+      ctrls.append(w);
+      return out;
+    };
+    const o = { m: mk("m", "วัดได้", 0, 0.06, 0.005), s: mk("s", "เครื่องคลาดได้ ±", 0.005, 0.02, 0.005),
+                d: mk("d", "M1: prior กว้าง Δ", 0.02, 1, 0.02) };
+    const legend = el("p", "bb-legend");
+    [["M1: prior แบน", COL.prior, false], ["likelihood", COL.like, true], ["M0: θ = 0 พอดี", COL.bob, false]].forEach(([t, c, d]) => {
+      const k = el("span", "bb-key"); k.style.borderTop = `3px ${d ? "dashed" : "solid"} ${c}`; legend.append(k, document.createTextNode(" " + t + "  "));
+    });
+    const H = 220, { cv, ctx, size } = canvasFor(root, H);
+    const out = el("div", "bgr-out");
+    root.append(ctrls, legend, cv, out);
+    const x0 = -0.08, x1 = 0.08;
+
+    function draw() {
+      const W = size();
+      ctx.clearRect(0, 0, W, H);
+      for (const k in o) o[k].textContent = String(st[k]);
+      const { m, s, d } = st;
+      const L = x => gauss(x, m, s), hP = 1 / d;
+      const e0 = L(0);
+      const e1 = hP * (Phi((d / 2 - m) / s) - Phi((-d / 2 - m) / s));
+      const ymax = Math.max(L(m), hP) * 1.12;
+      const X = x => (x - x0) / (x1 - x0) * W, Y = y => (H - 18) - y / ymax * (H - 30);
+      // แกน θ
+      const ink = getComputedStyle(document.body).color || "#555";
+      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.globalAlpha = .6; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, H - 18); ctx.lineTo(W, H - 18); ctx.stroke();
+      ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+      for (const t of [-0.06, -0.03, 0, 0.03, 0.06]) {
+        ctx.fillText(String(t), X(t), H - 3);
+        ctx.beginPath(); ctx.moveTo(X(t), H - 18); ctx.lineTo(X(t), H - 14); ctx.stroke();
+      }
+      ctx.textAlign = "right"; ctx.fillText("θ", W - 2, H - 22); ctx.globalAlpha = 1;
+      // prior ของ M1: กล่องสูง 1/Δ (ตัดที่ขอบจอถ้ากว้างเกิน)
+      const a = Math.max(x0, -d / 2), b = Math.min(x1, d / 2);
+      ctx.globalAlpha = .15; ctx.fillStyle = COL.prior; ctx.fillRect(X(a), Y(hP), X(b) - X(a), (H - 18) - Y(hP)); ctx.globalAlpha = 1;
+      ctx.strokeStyle = COL.prior; ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(X(a), H - 18); ctx.lineTo(X(a), Y(hP)); ctx.lineTo(X(b), Y(hP)); ctx.lineTo(X(b), H - 18); ctx.stroke();
+      if (d / 2 > x1) { ctx.fillStyle = COL.prior; ctx.font = "12px sans-serif"; ctx.textAlign = "right";
+        ctx.fillText("prior ยาวถึง ±" + sig3(d / 2) + " →", W - 4, 14); }
+      // M0: เข็มที่ θ = 0
+      ctx.strokeStyle = COL.bob; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(0), H - 18); ctx.lineTo(X(0), 8); ctx.stroke();
+      // likelihood
+      curve(ctx, W, H, x0, x1, L, ymax, COL.like, true, false);
+      // จุดที่อ่าน evidence(M0): likelihood ที่ θ = 0
+      ctx.fillStyle = COL.bob; ctx.beginPath(); ctx.arc(X(0), Y(e0), 6, 0, 2 * Math.PI); ctx.fill();
+      // ตัวเลข
+      out.textContent = "";
+      const line = (t, cls) => out.append(el("p", cls || null, t));
+      const B01 = e0 / e1, lnB = Math.log(B01);
+      line("ห่างจาก 0 = " + sig3(m) + " ÷ " + sig3(s) + " = " + sig3(m / s) + " σ");
+      line("evidence(M0) = ความสูงของ likelihood ที่ θ = 0 (จุดส้ม) = " + sig3(e0));
+      line("evidence(M1) = ความสูงของ prior = 1/Δ = " + sig3(hP) + (Math.abs(e1 - hP) / hP > 0.01 ? " (ส่วนหางของ likelihood หลุดกล่อง ⇒ จริง ๆ ได้ " + sig3(e1) + ")" : ""));
+      line("B01 = " + sig3(e0) + " ÷ " + sig3(e1) + " = " + sig3(B01) + " · ln B01 = " + (Math.round(lnB * 100) / 100));
+      line((B01 >= 1 ? "ข้อมูลเข้าข้าง M0 (θ = 0)" : "ข้อมูลเข้าข้าง M1 (θ ≠ 0)") + " · " + jeffreys(lnB), "bgr-answer");
+    }
+    window.addEventListener("resize", draw);
+    draw();
+  }
+
+  /* ---------- เหรียญ: ยุติธรรม vs ลำเอียงไม่รู้เท่าไร (T9) ----------
+     <div class="bayes-coin" data-n="10" data-h="9"></div>
+     M0: p = 1/2 ⇒ P(H) = C(N,H)/2^N (แท่งแดง) · M1: p แบนบน [0,1] ⇒ P(H) = 1/(N+1) ทุก H (เส้นน้ำเงิน) */
+  function coin(root) {
+    const st = { n: num(root, "n", 10), h: num(root, "h", 9) };
+    const ctrls = el("div", "bgr-ctrls");
+    const sN = el("input"), sH = el("input"), oN = el("output"), oH = el("output");
+    sN.type = sH.type = "range"; sN.min = 1; sN.max = 40; sN.step = sH.step = 1; sH.min = 0;
+    const lab = (t, s, o) => { const w = el("label", "bgr-slider"); w.append(el("span", null, t), s, o); ctrls.append(w); };
+    lab("โยนกี่ครั้ง (N)", sN, oN); lab("ออกหัวกี่ครั้ง (H)", sH, oH);
+    sN.oninput = () => { st.n = +sN.value; st.h = Math.min(st.h, st.n); draw(); };
+    sH.oninput = () => { st.h = +sH.value; draw(); };
+    const legend = el("p", "bb-legend");
+    [["M0 เหรียญยุติธรรม", COL.like, false], ["M1 ลำเอียงเท่าไรก็ได้", COL.prior, false]].forEach(([t, c]) => {
+      const k = el("span", "bb-key"); k.style.borderTop = `3px solid ${c}`; legend.append(k, document.createTextNode(" " + t + "  "));
+    });
+    const H = 200, { cv, ctx, size } = canvasFor(root, H);
+    const out = el("div", "bgr-out");
+    root.append(ctrls, legend, cv, out);
+    const choose = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+
+    function draw() {
+      const W = size(), N = st.n, Hh = st.h;
+      sN.value = N; sH.max = N; sH.value = Hh; oN.textContent = N; oH.textContent = Hh;
+      ctx.clearRect(0, 0, W, H);
+      const p0 = []; for (let k = 0; k <= N; k++) p0.push(choose(N, k) / Math.pow(2, N));
+      const p1 = 1 / (N + 1), ymax = Math.max(p1, ...p0) * 1.1;
+      const bw = W / (N + 1), Y = y => (H - 18) - y / ymax * (H - 30);
+      const ink = getComputedStyle(document.body).color || "#555";
+      ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+      p0.forEach((v, k) => {
+        ctx.fillStyle = COL.like; ctx.globalAlpha = k === Hh ? 0.9 : 0.3;
+        ctx.fillRect(k * bw + bw * 0.15, Y(v), bw * 0.7, (H - 18) - Y(v));
+        ctx.globalAlpha = 0.7; ctx.fillStyle = ink;
+        if (N <= 20 || k % 5 === 0) ctx.fillText(String(k), k * bw + bw / 2, H - 4);
+      });
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = COL.prior; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, Y(p1)); ctx.lineTo(W, Y(p1)); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.strokeRect(Hh * bw + 1, 4, bw - 2, H - 22);
+      out.textContent = "";
+      const line = (t, cls) => out.append(el("p", cls || null, t));
+      const a = p0[Hh], B10 = p1 / a, lnB = Math.log(B10);
+      line("P(H = " + Hh + " | M0) = C(" + N + "," + Hh + ") ÷ 2^" + N + " = " + sig3(a));
+      line("P(H = " + Hh + " | M1) = 1/(N+1) = 1/" + (N + 1) + " = " + sig3(p1) + " (เท่ากันทุก H)");
+      line("B10 = " + sig3(p1) + " ÷ " + sig3(a) + " = " + sig3(B10) + " · ln B10 = " + (Math.round(lnB * 100) / 100));
+      line((B10 >= 1 ? "เข้าข้าง M1 (ลำเอียง)" : "เข้าข้าง M0 (ยุติธรรม)") + " · " + jeffreys(lnB), "bgr-answer");
+    }
+    window.addEventListener("resize", draw);
+    draw();
+  }
+
   function init() {
+    document.querySelectorAll(".bayes-occam").forEach(occam);
+    document.querySelectorAll(".bayes-coin").forEach(coin);
     document.querySelectorAll(".bayes-chains").forEach(chains);
     document.querySelectorAll(".bayes-walk").forEach(walk);
     document.querySelectorAll(".bayes-chain").forEach(chain);
