@@ -1,6 +1,7 @@
 """T8 · ส่งงานให้ Cobaya (lessons/t0009-cobaya.html)
 
-รันตัวอย่างรูป 2 ของ [C] ด้วย Cobaya จริง → วิเคราะห์ด้วย GetDist → ตรวจทุกตัวเลขในบท/ข้อฝึก → ฝัง triangle plot
+ตัวอย่างหลัก: ภูเขาของ T7 (ยอด 70 กว้าง 3) · ตัวอย่างจาก paper: รูป 2 ของ [C]
+รันทั้งสองด้วย Cobaya จริง → วิเคราะห์ด้วย GetDist → ตรวจทุกตัวเลขในบท/ข้อฝึก → ฝัง triangle plot
 
 ต้องมี:  pip install cobaya getdist   (ไม่อยู่ใน requirements.txt เพราะหนัก · ใช้แค่บทนี้)
 รัน:     python3 scripts/verify/t0009_cobaya.py          (ใช้ chain เดิมใน build/t8chains ถ้ามี)
@@ -38,10 +39,49 @@ INFO = {
     "output": str(OUT / "ring"), "force": True,
 }
 
-if "--rerun" in sys.argv or not (OUT / "ring.1.txt").exists():
-    from cobaya.run import run
-    OUT.mkdir(parents=True, exist_ok=True)
-    run(INFO)
+MOUNT = {
+    "likelihood": {"mountain": "lambda theta: -(theta - 70)**2 / 18"},
+    "params": {"theta": {"prior": {"min": 40, "max": 100}, "ref": 55, "proposal": 3, "latex": r"\theta"}},
+    "sampler": {"mcmc": {"Rminus1_stop": 0.001, "seed": 3}},
+    "output": str(OUT / "mountain"), "force": True,
+}
+
+RERUN = "--rerun" in sys.argv
+for info, name in ((MOUNT, "mountain"), (INFO, "ring")):
+    if RERUN or not (OUT / f"{name}.1.txt").exists():
+        from cobaya.run import run
+        OUT.mkdir(parents=True, exist_ok=True)
+        run(info)
+
+# ════ ภูเขา (ตัวอย่างหลัก ①–④ · ข้อ 1–4) ════
+mrows = np.loadtxt(OUT / "mountain.1.txt")
+mh = open(OUT / "mountain.1.txt").readline().split()[1:]
+mc = {n: i for i, n in enumerate(mh)}
+th = mrows[:, mc["theta"]]
+chk("ภูเขา: chi2 = ((θ−70)/3)² ทุกแถว (ไม่มีค่าคงที่)", np.allclose(mrows[:, mc["chi2"]], ((th - 70) / 3) ** 2, atol=1e-5))
+chk("ภูเขา: minuslogprior = ln 60 ทุกแถว", np.allclose(mrows[:, mc["minuslogprior"]], math.log(60), atol=1e-6))
+chk("ภูเขา: minuslogpost = minuslogprior + chi2/2", np.allclose(mrows[:, mc["minuslogpost"]], mrows[:, mc["minuslogprior"]] + mrows[:, mc["chi2"]] / 2, atol=1e-6))
+first4 = [(int(w), round(t, 2), round(c, 2), round(lp, 2)) for w, t, c, lp in zip(mrows[:4, mc["weight"]], th[:4], mrows[:4, mc["chi2"]], mrows[:4, mc["minuslogpost"]])]
+print("   สี่แถวแรก (weight, θ, chi2, minuslogpost):", first4)
+chk("ตาราง ③ ตรงไฟล์", first4 == [(2, 62.5, 6.25, 7.22), (1, 64.48, 3.39, 5.79), (2, 68.99, 0.11, 4.15), (5, 76.52, 4.72, 6.45)])
+chk("ข้อ 1.1 ความสูง prior 40–100 = 1/60", R(1, 100 - 40) == R(1, 60))
+chk("ข้อ 1.2 ln L ที่ θ = 76 = −2", R(-(76 - 70) ** 2, 18) == -2)
+chk("ข้อ 1.3 chi2 = −2 ln L = 4", -2 * R(-(76 - 70) ** 2, 18) == 4)
+chk("ข้อ 2.1 สี่แถวแรกน้ำหนักรวม 10", mrows[:4, mc["weight"]].sum() == 10)
+nm = len(mrows); km = nm - int(0.3 * nm); wm = mrows[int(0.3 * nm):, mc["weight"]].sum()
+chk("ข้อ 2.2 2040 แถว ตัด 0.3 เหลือ 1428", (nm, km) == (2040, 1428))
+chk("ข้อ 2.3 อัตรารับ 1428/3254 ≈ 0.44", wm == 3254 and abs(km / wm - 0.44) < 0.005, f"{km/wm:.4f}")
+chk("ข้อ 3 θ = 73: 1σ · chi2 1 · minuslogpost 4.094 + 0.5 = 4.594", abs(math.log(60) + 0.5 - 4.594) < 5e-4)
+import matplotlib; matplotlib.use("Agg"); matplotlib.rcParams["svg.fonttype"] = "path"
+import logging; logging.disable(logging.WARNING)
+from getdist import loadMCSamples, plots
+sm = loadMCSamples(str(OUT / "mountain"), settings={"ignore_rows": 0.3})
+dm = sm.getMargeStats().parWithName("theta")
+mt = (dm.mean, dm.err, dm.limits[0].lower, dm.limits[0].upper, dm.limits[1].lower, dm.limits[1].upper)
+print("   θ:", np.round(mt, 3))
+chk("ตาราง ④ ของ θ ตรงที่บทพิมพ์", np.allclose(mt, (69.88, 3.00, 66.86, 72.84, 63.72, 75.70), atol=6e-3))
+chk("ข้อ 4.1 ครึ่งช่วง 68% = (72.84−66.86)/2 = 2.99", abs((72.84 - 66.86) / 2 - 2.99) < 1e-9)
+chk("ข้อ 4.3 (75.70−63.72)/(72.84−66.86) ≈ 2.00", abs((75.70 - 63.72) / (72.84 - 66.86) - 2.00) < 0.005)
 
 rows = np.loadtxt(OUT / "ring.1.txt")
 head = open(OUT / "ring.1.txt").readline().split()[1:]
@@ -58,36 +98,12 @@ chi_pred = ((r - 1) / 0.02) ** 2 + 2 * math.log(0.02 * math.sqrt(2 * math.pi))
 chk("chi2 = ((r−1)/0.02)² + 2 ln(0.02√2π) ทุกแถว", np.allclose(chi2, chi_pred, atol=1e-4))
 chk("r = √(x²+y²) ทุกแถว", np.allclose(r, np.hypot(rows[:, col["x"]], rows[:, col["y"]]), atol=1e-6))
 
-# ── ข้อ 1 ⭐ บทบาท + derived ──
-chk("1.1 sampled = 2 (x, y มี prior)", sum("prior" in v for v in INFO["params"].values()) == 2)
-chk("1.2 derived = 2 (r, theta)", sum("derived" in v for v in INFO["params"].values()) == 2)
-chk("1.3 r ที่ (0.6, 0.8) = 1", sp.sqrt(R(6, 10) ** 2 + R(8, 10) ** 2) == 1)
+# ── ข้อ 5 ⭐⭐⭐ วงแหวน ──
+chk("5.1 sampled = 2 (x, y มี prior)", sum("prior" in v for v in INFO["params"].values()) == 2)
+chk("5.2 r ที่ (0.6, 0.8) = 1", sp.sqrt(R(6, 10) ** 2 + R(8, 10) ** 2) == 1)
+chk("5.3 sd x ÷ sd r = 0.158/0.020 ≈ 7.9", abs(0.158 / 0.020 - 7.9) < 1e-9)
 
-# ── ข้อ 2 ⭐ prior ──
-chk("2.1 ความสูง uniform(0,2) = 1/2", R(1, 2 - 0) == R(1, 2))
-chk("2.2 ความสูงร่วม (x,y) = 1/4", R(1, 2) * R(1, 2) == R(1, 4))
-chk("2.3 −ln(1/4) ≈ 1.386", abs(float(-sp.log(R(1, 4))) - 1.386) < 5e-4, f"{float(-sp.log(R(1,4))):.4f}")
-
-# ── ข้อ 3 ⭐⭐ ไฟล์ chain ──
-w4 = rows[:4, col["weight"]]
-chk("3.1 สี่แถวแรก น้ำหนักรวม 5", w4.sum() == 5, str(w4))
-n_all = len(rows); n_keep = n_all - int(0.3 * n_all)
-chk("3.2 ignore_rows 0.3 เหลือ 18816", (n_all, n_keep) == (26880, 18816), f"{n_all} → {n_keep}")
-wsum = rows[int(0.3 * n_all):, col["weight"]].sum()
-acc = n_keep / wsum
-chk("3.3 อัตรารับ = แถว ÷ น้ำหนักรวม ≈ 0.18", wsum == 107149 and abs(acc - 0.1756) < 1e-3, f"{n_keep}/{int(wsum)} = {acc:.4f}")
-
-# ── ข้อ 4 ⭐⭐ chi2 ──
-c0 = 2 * math.log(0.02 * math.sqrt(2 * math.pi))
-chk("4.0 chi2 ต่ำสุด (r = 1) ≈ −5.99", abs(c0 + 5.99) < 5e-3, f"{c0:.4f}")
-chk("4.1 r = 1.04 ห่าง 2σ", sp.Rational(4, 100) / sp.Rational(2, 100) == 2)
-chk("4.2 chi2 ที่ r = 1.04 = −5.99 + 4 = −1.99", abs((-5.99 + 4) - (-1.99)) < 1e-9)
-chk("4.3 minuslogpost = 1.16 + (−1.99)/2 = 0.165", abs(1.16 + (-1.99) / 2 - 0.165) < 1e-9)
-
-# ── ข้อ 5 ⭐⭐⭐ ผลจาก GetDist ──
-import matplotlib; matplotlib.use("Agg"); matplotlib.rcParams["svg.fonttype"] = "path"
-import logging; logging.disable(logging.WARNING)
-from getdist import loadMCSamples, plots
+# ── ④/⑤ ผลจาก GetDist ของวงแหวน ──
 s = loadMCSamples(str(OUT / "ring"), settings={"ignore_rows": 0.3})
 ms = s.getMargeStats()
 tab = {}
@@ -100,10 +116,6 @@ m, e, l1, u1, l2, u2 = tab["r"]
 BOOK = {"r": (1.000, 0.020, 0.980, 1.020, 0.961, 1.039), "x": (0.687, 0.158, 0.574, 0.872, 0.377, 0.964)}
 for p, vals in BOOK.items():
     chk(f"ตาราง GetDist ของ {p} ตรงกับที่บทพิมพ์", np.allclose(tab[p], vals, atol=6e-4), str(np.round(tab[p], 3)))
-chk("5.1 ครึ่งความกว้าง 68% ของ r ≈ 0.02", abs((u1 - l1) / 2 - 0.02) < 5e-4, f"{(u1-l1)/2:.4f}")
-chk("5.2 เท่ากับ scale ของ likelihood (0.02) ⇒ 1 เท่า", abs((u1 - l1) / 2 / 0.02 - 1) < 0.03)
-chk("5.3 ช่วง 95% กว้างราว 2 เท่าของช่วง 68%", abs((u2 - l2) / (u1 - l1) - 2) < 0.05, f"{(u2-l2)/(u1-l1):.3f}")
-chk("5.3 ใช้ตัวเลขในตาราง: 0.078/0.040 ≈ 2", abs((1.039 - 0.961) / (1.020 - 0.980) - 1.95) < 1e-9)
 
 # ── triangle plot ──
 g = plots.get_subplot_plotter(width_inch=3.4)   # เล็กลง ⇒ ตัวอักษรใหญ่ขึ้นเมื่อย่อลงจอมือถือ
@@ -121,7 +133,29 @@ svg = re.sub(r"#000000", "currentColor", svg)          # ตัวอักษ�
 svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', 'style="max-width:420px;width:100%;height:auto"', svg, count=1)
 svg = svg.replace("<svg ", '<svg fill="currentColor" role="img" aria-label="triangle plot จาก GetDist ของ x กับ y: วงแหวนรัศมี 1 ตัดด้วยแถบ x = y ช่องล่างซ้ายคือ contour 68% และ 95% ช่องบนสุดและขวาสุดคือ posterior ของ x และ y แยกตัว" ', 1)
 assert "$" not in svg
+def clean(path, label):
+    v = path.read_text()
+    v = v[v.index("<svg"):]
+    v = re.sub(r"<!--.*?-->", "", v, flags=re.S)
+    v = re.sub(r"<metadata>.*?</metadata>", "", v, flags=re.S)
+    v = re.sub(r"\n\s*", "\n", v)
+    v = v.replace("#000000", "currentColor")
+    v = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', 'style="max-width:420px;width:100%;height:auto"', v, count=1)
+    v = v.replace("<svg ", f'<svg fill="currentColor" role="img" aria-label="{label}" ', 1)
+    assert "$" not in v
+    return v
+
+g1 = plots.get_single_plotter(width_inch=3.4)
+g1.settings.axes_fontsize = 10
+g1.settings.axes_labelsize = 13
+g1.plot_1d(sm, "theta")
+g1.fig.savefig(OUT / "m1d.svg", transparent=True)
+m1d = clean(OUT / "m1d.svg", "posterior ของ θ จาก GetDist เป็นระฆังยอดราว 70 กว้างราว 3")
+
 html = LESSON.read_text(encoding="utf-8")
+pm = re.compile(r"(<!--FIG:m1d-->).*?(<!--/FIG:m1d-->)", re.S)
+assert pm.search(html), "ไม่เจอ marker FIG:m1d"
+html = pm.sub(lambda mm: mm.group(1) + "<figure>" + m1d + "</figure>" + mm.group(2), html)
 pat = re.compile(r"(<!--FIG:tri-->).*?(<!--/FIG:tri-->)", re.S)
 assert pat.search(html), "ไม่เจอ marker FIG:tri"
 html = pat.sub(lambda mm: mm.group(1) + "<figure>" + svg + "</figure>" + mm.group(2), html)

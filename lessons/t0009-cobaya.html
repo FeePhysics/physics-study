@@ -14,35 +14,464 @@
 <script defer src="../assets/quiz.js"></script>
 </head>
 <body>
+<body>
 
 <h1>Thesis บทที่ 8 · ส่งงานให้ Cobaya</h1>
 <p class="meta">เส้นทาง thesis · ต่อจาก <a href="t0008-convergence.html">T7 chain ลู่เข้าหรือยัง</a> · ~35 นาที ·
 [C] Torrado &amp; Lewis, <em>Cobaya</em> §IV.A–D หน้า 3–6 รูป 2 และรูป 4 ·
 แผนที่ทั้งเส้นทางอยู่ใน <a href="../reference/thesis-roadmap.html">ชีทแผนที่ paper</a></p>
 
-<h2>⓪ ของเล่นสามบทที่ผ่านมา คือโปรแกรมจริงตัวนี้</h2>
+<h2>⓪ งานเดิม แต่แบ่งให้สามคนทำ</h2>
 
-<p>T5 ถึง T7 เราทำทุกอย่างด้วยมือ: เขียนภูเขา ปล่อยคนเดิน นับน้ำหนัก ตัดช่วงไต่เขา และดูว่าค่าเฉลี่ยของหลายคนตรงกันหรือยัง
-Cobaya คือโปรแกรมที่ทำทั้งหมดนั้นให้ เราแค่เขียนบอกมันว่าภูเขาหน้าตาเป็นอย่างไร และ GetDist คือโปรแกรมที่อ่านผลแล้ววาดรูปให้ ·
-บทนี้ไม่มีอะไรใหม่ทางทฤษฎี สิ่งที่ฝึกคือ<strong>การอ่าน</strong>: อ่านไฟล์สั่งงาน อ่านไฟล์ผลลัพธ์ และอ่านรูปที่ได้ ซึ่งคือสิ่งที่ต้องทำทุกวันตอนทำ thesis</p>
+<p>ใน T6 กับ T7 เราทำเองทุกอย่าง: วาดภูเขา ปล่อยคนเดิน จดว่าคนเดินไปยืนตรงไหน แล้วเอาที่จดมาสรุป ·
+งานวิจัยจริงแบ่งงานนี้เป็นสามคน</p>
+
+<ol>
+<li><strong>เรา</strong> เขียน<strong>ใบสั่งงาน</strong> บอกว่าภูเขาหน้าตาอย่างไร ให้เริ่มเดินตรงไหน ก้าวยาวเท่าไร และหยุดเมื่อไร</li>
+<li><strong>Cobaya</strong> อ่านใบสั่งงาน แล้วเดินแบบ Metropolis ให้ จดทุกจุดที่ไปยืนลงใน<strong>สมุดบันทึก</strong> (ไฟล์ที่เรียกว่า chain)</li>
+<li><strong>GetDist</strong> อ่านสมุดบันทึก แล้วสรุปเป็นตัวเลข (ค่ากลาง ± ความกว้าง) และวาดรูป posterior</li>
+</ol>
+
+<p>บทนี้ฝึกอ่านของสามชิ้นนี้ โดยใช้<strong>ภูเขาเดิมของ T7</strong> คือยอด 70 กว้าง 3 เราจึงรู้คำตอบอยู่แล้ว
+และดูได้ว่าโปรแกรมจริงหาคำตอบนั้นกลับมาได้ไหม · ตอนท้าย (⑤) ค่อยดูตัวอย่างที่อยู่ใน paper ของ Cobaya</p>
+
+<h2>① ใบสั่งงาน</h2>
+
+<p>ใบสั่งงานของ Cobaya เขียนเป็นรายการ "ชื่อ: ค่า" ทีละบรรทัด บรรทัดที่ย่อหน้าเข้าไปคือรายละเอียดของบรรทัดข้างบน
+(เหมือนหัวข้อย่อยในสารบัญ) · ใบสั่งงานของภูเขา T7 ยาวแค่นี้:</p>
+
+<pre><code>likelihood:
+  mountain: "lambda theta: -(theta - 70)**2 / 18"
+params:
+  theta:
+    prior: {min: 40, max: 100}
+    ref: 55
+    proposal: 3
+sampler:
+  mcmc:
+    Rminus1_stop: 0.001</code></pre>
+
+<p>อ่านทีละบรรทัด:</p>
 
 <table>
-<thead><tr><th>ที่เราทำมือ</th><th>บท</th><th>ใน Cobaya / GetDist</th></tr></thead>
+<thead><tr><th>บรรทัด</th><th>แปลว่า</th><th>เคยเจอที่</th></tr></thead>
 <tbody>
-<tr><td>ภูเขา = prior × likelihood</td><td>T1–T4</td><td>บล็อก <code>prior</code> และ <code>likelihood</code> ในไฟล์สั่งงาน</td></tr>
-<tr><td>คนเดินสุ่ม · ความยาวก้าว $w$</td><td>T6</td><td>sampler <code>mcmc</code> · ค่า <code>proposal</code></td></tr>
-<tr><td>ค้างที่เดิม = นับซ้ำ</td><td>T6</td><td>คอลัมน์ <code>weight</code> ในไฟล์ chain</td></tr>
-<tr><td>จุดเริ่มของคนเดิน</td><td>T7</td><td>ค่า <code>ref</code></td></tr>
-<tr><td>$R - 1$ ต่ำกว่าเกณฑ์ = พอแล้ว</td><td>T7</td><td><code>Rminus1_stop</code></td></tr>
-<tr><td>ตัด burn-in</td><td>T7</td><td>GetDist <code>ignore_rows</code></td></tr>
-<tr><td>histogram ของจุด = posterior · ทิ้งพิกัดอื่น = marginal</td><td>T3, T5</td><td>triangle plot ของ GetDist</td></tr>
+<tr><td><code>mountain: "lambda theta: …"</code></td><td>likelihood ชื่อ mountain เป็นฟังก์ชันของ $\theta$ ที่ให้ค่า $\ln\mathcal L = -\tfrac{(\theta - 70)^2}{18}$</td><td>T1, T4</td></tr>
+<tr><td><code>prior: {min: 40, max: 100}</code></td><td>prior แบน จาก 40 ถึง 100</td><td>T2</td></tr>
+<tr><td><code>ref: 55</code></td><td>คนเดินเริ่มที่ 55</td><td>T7</td></tr>
+<tr><td><code>proposal: 3</code></td><td>ความยาวก้าว $w = 3$ (Cobaya ปรับเองระหว่างทางได้)</td><td>T6</td></tr>
+<tr><td><code>Rminus1_stop: 0.001</code></td><td>หยุดเดินเมื่อ $R - 1 &lt; 0.001$</td><td>T7</td></tr>
 </tbody>
 </table>
 
-<h2>① อ่านไฟล์สั่งงาน</h2>
+<p>บรรทัดแรกต้องอธิบายเพิ่มสองเรื่อง · เรื่องแรก <code>lambda theta: …</code> เป็นภาษา Python แปลว่า "ฟังก์ชันที่รับ $\theta$ แล้วคืนค่า …" ·
+เรื่องที่สอง Cobaya ต้องการ $\ln\mathcal L$ ไม่ใช่ $\mathcal L$ · ภูเขายอด 70 กว้าง $\sigma = 3$ คือ
+$\mathcal L \propto e^{-(\theta - 70)^2/2\sigma^2}$ ถอด $\ln$ แล้วได้ $-\tfrac{(\theta - 70)^2}{2 \cdot 9} = -\tfrac{(\theta - 70)^2}{18}$
+ตัวเลข 18 จึงมาจาก $2\sigma^2$ · และ $\chi^2 = -2\ln\mathcal L = \left(\tfrac{\theta - 70}{3}\right)^2$ ตรงกับ T4 พอดี</p>
 
-<p>ไฟล์สั่งงานของ Cobaya เขียนแบบ YAML คือรายการ "ชื่อ : ค่า" ที่ย่อหน้าซ้อนกันเป็นชั้น ๆ เหมือนสารบัญ ·
-ข้างล่างคือรูป 2 ของ [C] หน้า 4 ยกมาทั้งรูป (ตัดบรรทัดใหม่ให้พอดีจอมือถือ · บรรทัดที่ขึ้นต้นด้วย <code>#</code> คือหมายเหตุ ไม่ใช่คำสั่ง)</p>
+<h2>② Cobaya เดิน</h2>
+
+<p>ใบสั่งงานข้างบนถูกรันจริงด้วย Cobaya 3.6.2 ใช้เวลาไม่กี่วินาที · ระหว่างเดิน Cobaya พิมพ์รายงานออกมาเป็นระยะ (ตัดมาบางบรรทัด):</p>
+
+<pre><code>Convergence of means: R-1 = 0.117355 after 32 accepted steps
+Convergence of means: R-1 = 0.019637 after 192 accepted steps
+Convergence of means: R-1 = 0.000342 after 1632 accepted steps
+The run has converged!</code></pre>
+
+<p>นี่คือ $R - 1$ ของ T7 · รอบนี้มีคนเดินคนเดียว Cobaya จึงหั่นทางเดินเป็นท่อน ๆ แล้วเทียบค่าเฉลี่ยของแต่ละท่อนแทน
+([C] หน้า 5: "or over the latest chunks of a single chain") · พอต่ำกว่า 0.001 ก็หยุด</p>
+
+<h2>③ สมุดบันทึก (ไฟล์ chain)</h2>
+
+<p>Cobaya จดทางเดินลงไฟล์ <code>mountain.1.txt</code> หนึ่งแถวต่อหนึ่งจุดที่ไปยืน · สี่แถวแรก (ปัดสองตำแหน่ง):</p>
+
+<table>
+<thead><tr><th>weight</th><th>theta</th><th>chi2</th><th>minuslogprior</th><th>minuslogpost</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>62.50</td><td>6.25</td><td>4.09</td><td>7.22</td></tr>
+<tr><td>1</td><td>64.48</td><td>3.39</td><td>4.09</td><td>5.79</td></tr>
+<tr><td>2</td><td>68.99</td><td>0.11</td><td>4.09</td><td>4.15</td></tr>
+<tr><td>5</td><td>76.52</td><td>4.72</td><td>4.09</td><td>6.45</td></tr>
+</tbody>
+</table>
+
+<p>อ่านทีละคอลัมน์ โดยใช้แถวแรกเป็นตัวอย่าง:</p>
+<ul>
+<li><strong>weight = 2</strong> — คนเดินยืนที่จุดนี้สองก้าว (ก้าวถัดไปถูกปฏิเสธหนึ่งครั้ง) เหมือนการนับซ้ำใน T6 · แถวที่ 4 ยืนอยู่ถึงห้าก้าว ·
+Cobaya เขียนจุดที่ซ้ำเป็นแถวเดียวพร้อมน้ำหนัก แถวใหม่จึงเกิดเฉพาะเมื่อ<em>รับ</em>ก้าว</li>
+<li><strong>theta = 62.50</strong> — ตำแหน่งที่ยืน</li>
+<li><strong>chi2 = 6.25</strong> — $-2\ln\mathcal L$ ที่จุดนั้น · 62.50 ห่างยอด 7.5 คือ $2.5\sigma$ จึงได้ $2.5^2 = 6.25$ แบบ T4</li>
+<li><strong>minuslogprior = 4.09</strong> — $-\ln(\text{prior})$ · prior แบนจาก 40 ถึง 100 กว้าง 60 จึงสูง $\tfrac1{60}$ และ $-\ln\tfrac1{60} = \ln 60 \approx 4.09$ เท่ากันทุกแถว</li>
+<li><strong>minuslogpost = 7.22</strong> — $-\ln(\text{posterior})$ · ยิ่งต่ำยิ่งอยู่สูงบนภูเขา ได้จากสองคอลัมน์ก่อนหน้า:</li>
+</ul>
+
+<div class="key">
+  <div class="eq" data-eqno="1">$$ \texttt{minuslogpost} = \texttt{minuslogprior} + \frac{\texttt{chi2}}{2} $$</div>
+  <p style="margin-bottom:0">มาจาก posterior ∝ prior × $\mathcal L$ · ใส่ $-\ln$ ผลคูณกลายเป็นผลบวก: $-\ln(\text{prior}) + (-\ln\mathcal L)$ และ $-\ln\mathcal L = \tfrac{\chi^2}{2}$ ·
+  แถวแรก: $4.09 + \tfrac{6.25}{2} = 4.09 + 3.13 = 7.22$ ✓</p>
+</div>
+
+<h2>④ GetDist สรุปผล</h2>
+
+<p>GetDist อ่านสมุดบันทึก ตัด 30% แรกทิ้งเป็น burn-in (ตั้งด้วย <code>ignore_rows: 0.3</code> แบบ T7) แล้วสรุปให้:</p>
+
+<table>
+<thead><tr><th></th><th>mean</th><th>sd</th><th>ช่วง 68%</th><th>ช่วง 95%</th></tr></thead>
+<tbody>
+<tr><td>$\theta$</td><td>69.88</td><td>3.00</td><td>66.86 ถึง 72.84</td><td>63.72 ถึง 75.70</td></tr>
+</tbody>
+</table>
+
+<p><strong>mean</strong> คือค่าเฉลี่ยของ $\theta$ ถ่วงด้วย weight · <strong>sd</strong> คือส่วนเบี่ยงเบนมาตรฐาน ·
+<strong>ช่วง 68%</strong> คือช่วงที่มีน้ำหนักอยู่ข้างใน 68% ของทั้งหมด (ตัดหางซ้ายขวาเท่ากัน) ช่วง 95% ก็แบบเดียวกัน ·
+ภูเขาที่เราสั่งไปคือยอด 70 กว้าง 3 และ GetDist ได้กลับมา 69.88 ± 3.00 · <strong>โปรแกรมจริงหาคำตอบที่เรารู้อยู่แล้วกลับมาได้</strong></p>
+
+<p>รูป posterior ที่ GetDist วาดให้ (แกนนอนคือ $\theta$ · แกนตั้งปรับให้ยอดสูง 1 จึงไม่สนใจค่าของมัน ดูแค่รูปร่าง):</p>
+
+<!--FIG:m1d--><figure><svg fill="currentColor" role="img" aria-label="posterior ของ θ จาก GetDist เป็นระฆังยอดราว 70 กว้างราว 3" xmlns:xlink="http://www.w3.org/1999/xlink" style="max-width:420px;width:100%;height:auto" viewBox="0 0 244.8 183.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<defs>
+<style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 183.6 
+L 244.8 183.6 
+L 244.8 0 
+L 0 0 
+L 0 183.6 
+z
+" style="fill: none"/>
+</g>
+<g id="axes_1">
+<g id="patch_2">
+<path d="M 10.8 134.054883 
+L 234 134.054883 
+L 234 10.8 
+L 10.8 10.8 
+L 10.8 134.054883 
+z
+" style="fill: none"/>
+</g>
+<g id="matplotlib.axis_1">
+<g id="xtick_1">
+<g id="line2d_1">
+<defs>
+<path id="ma8c3c9115a" d="M 0 0 
+L 0 3.5 
+" style="stroke: currentColor; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#ma8c3c9115a" x="20.414332" y="134.054883" style="stroke: currentColor; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_1">
+<g transform="translate(14.240332 150.548633) scale(0.098 -0.098)">
+<defs>
+<path id="Inter-Regular-547" d="M 2019 -63 
+C 2969 -63 3588 634 3588 1503 
+C 3588 2403 2925 3044 2128 3044 
+C 1644 3044 1231 2813 981 2425 
+L 944 2425 
+C 944 3544 1375 4194 2091 4194 
+C 2575 4194 2866 3888 2969 3484 
+L 3550 3484 
+C 3438 4216 2872 4719 2091 4719 
+C 1034 4719 381 3788 381 2150 
+C 381 434 1241 -63 2019 -63 
+z
+M 2019 459 
+C 1447 459 1028 947 1028 1497 
+C 1028 2041 1469 2528 2034 2528 
+C 2597 2528 3013 2072 3013 1503 
+C 3013 922 2578 459 2019 459 
+z
+" transform="scale(0.015625)"/>
+<path id="Inter-Regular-53f" d="M 2019 -63 
+C 3059 -63 3656 809 3656 2325 
+C 3656 3834 3050 4719 2019 4719 
+C 988 4719 381 3834 381 2325 
+C 381 806 981 -63 2019 -63 
+z
+M 2019 456 
+C 1338 456 953 1144 953 2325 
+C 953 3509 1338 4203 2019 4203 
+C 2700 4203 3084 3513 3084 2325 
+C 3084 1144 2700 456 2019 456 
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Inter-Regular-547" transform="translate(0 0.265625)"/>
+<use xlink:href="#Inter-Regular-53f" transform="translate(62.011719 0.265625)"/>
+</g>
+</g>
+</g>
+<g id="xtick_2">
+<g id="line2d_2">
+<g>
+<use xlink:href="#ma8c3c9115a" x="70.117246" y="134.054883" style="stroke: currentColor; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_2">
+<g transform="translate(64.090246 150.548633) scale(0.098 -0.098)">
+<defs>
+<path id="Inter-Regular-545" d="M 1956 -63 
+C 2853 -63 3509 594 3509 1488 
+C 3509 2388 2881 3047 2028 3047 
+C 1706 3047 1397 2934 1206 2775 
+L 1181 2775 
+L 1341 4134 
+L 3291 4134 
+L 3291 4656 
+L 841 4656 
+L 566 2350 
+L 1122 2281 
+C 1306 2422 1631 2525 1919 2525 
+C 2503 2525 2928 2078 2928 1478 
+C 2928 888 2519 459 1956 459 
+C 1488 459 1106 759 1069 1175 
+L 494 1175 
+C 525 463 1138 -63 1956 -63 
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Inter-Regular-547" transform="translate(0 0.265625)"/>
+<use xlink:href="#Inter-Regular-545" transform="translate(62.011719 0.265625)"/>
+</g>
+</g>
+</g>
+<g id="xtick_3">
+<g id="line2d_3">
+<g>
+<use xlink:href="#ma8c3c9115a" x="119.82016" y="134.054883" style="stroke: currentColor; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_3">
+<g transform="translate(113.94016 150.548633) scale(0.098 -0.098)">
+<defs>
+<path id="Inter-Regular-548" d="M 625 0 
+L 1250 0 
+L 3316 4103 
+L 3316 4656 
+L 306 4656 
+L 306 4134 
+L 2694 4134 
+L 2694 4097 
+L 625 0 
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Inter-Regular-548" transform="translate(0 0.265625)"/>
+<use xlink:href="#Inter-Regular-53f" transform="translate(56.591797 0.265625)"/>
+</g>
+</g>
+</g>
+<g id="xtick_4">
+<g id="line2d_4">
+<g>
+<use xlink:href="#ma8c3c9115a" x="169.523074" y="134.054883" style="stroke: currentColor; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_4">
+<g transform="translate(163.741074 150.548633) scale(0.098 -0.098)">
+<use xlink:href="#Inter-Regular-548" transform="translate(0 0.25)"/>
+<use xlink:href="#Inter-Regular-545" transform="translate(56.591797 0.25)"/>
+</g>
+</g>
+</g>
+<g id="xtick_5">
+<g id="line2d_5">
+<g>
+<use xlink:href="#ma8c3c9115a" x="219.225989" y="134.054883" style="stroke: currentColor; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_5">
+<g transform="translate(213.100989 150.548633) scale(0.098 -0.098)">
+<defs>
+<path id="Inter-Regular-549" d="M 1978 -63 
+C 2916 -63 3578 478 3578 1238 
+C 3578 1825 3175 2325 2669 2419 
+L 2669 2444 
+C 3109 2559 3403 2988 3403 3481 
+C 3403 4191 2794 4719 1978 4719 
+C 1150 4719 550 4191 550 3481 
+C 550 2988 838 2559 1291 2444 
+L 1291 2419 
+C 769 2325 381 1825 381 1238 
+C 381 478 1031 -63 1978 -63 
+z
+M 1978 453 
+C 1350 453 966 775 966 1269 
+C 966 1784 1391 2153 1978 2153 
+C 2553 2153 2984 1784 2984 1269 
+C 2984 775 2594 453 1978 453 
+z
+M 1978 2650 
+C 1475 2650 1125 2966 1125 3438 
+C 1125 3903 1463 4206 1978 4206 
+C 2484 4206 2828 3903 2828 3438 
+C 2828 2966 2469 2650 1978 2650 
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Inter-Regular-549" transform="translate(0 0.265625)"/>
+<use xlink:href="#Inter-Regular-53f" transform="translate(61.865234 0.265625)"/>
+</g>
+</g>
+</g>
+<g id="text_6">
+<g transform="translate(118.432 169.7125) scale(0.128 -0.128)">
+<defs>
+<path id="DejaVuSans-Oblique-34c" d="M 2913 2219 
+L 925 2219 
+Q 791 1284 928 888 
+Q 1100 400 1566 400 
+Q 2034 400 2391 891 
+Q 2703 1322 2913 2219 
+z
+M 3009 2750 
+Q 3094 3638 2984 3950 
+Q 2813 4444 2353 4444 
+Q 1875 4444 1525 3956 
+Q 1250 3563 1034 2750 
+L 3009 2750 
+z
+M 2444 4913 
+Q 3194 4913 3494 4250 
+Q 3794 3591 3566 2422 
+Q 3341 1256 2781 594 
+Q 2225 -72 1475 -72 
+Q 722 -72 425 594 
+Q 128 1256 353 2422 
+Q 581 3591 1134 4250 
+Q 1691 4913 2444 4913 
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-Oblique-34c" transform="translate(0 0.234375)"/>
+</g>
+</g>
+</g>
+<g id="matplotlib.axis_2"/>
+<g id="line2d_6">
+<path d="M 10.734545 134.021133 
+L 18.589091 133.860292 
+L 25.134545 133.451397 
+L 29.061818 132.998969 
+L 31.941818 132.5057 
+L 34.56 131.930015 
+L 37.178182 131.164013 
+L 39.272727 130.452978 
+L 43.461818 128.639023 
+L 47.127273 126.667537 
+L 54.458182 121.406171 
+L 56.029091 120.093738 
+L 59.432727 116.830288 
+L 64.145455 111.604546 
+L 65.454545 110.004419 
+L 67.025455 108.051508 
+L 69.381818 104.896148 
+L 71.214545 102.218852 
+L 74.88 96.536656 
+L 76.189091 94.34056 
+L 78.545455 90.102211 
+L 85.090909 77.155253 
+L 87.447273 72.152146 
+L 91.374545 63.818747 
+L 92.945455 60.56145 
+L 93.992727 58.174951 
+L 95.301818 55.524659 
+L 96.349091 53.183778 
+L 97.92 49.941324 
+L 98.705455 48.542662 
+L 100.8 44.148286 
+L 101.847273 42.036662 
+L 104.203636 37.564079 
+L 106.56 33.426199 
+L 109.701818 28.720102 
+L 110.487273 27.80099 
+L 112.32 25.655715 
+L 113.105455 24.990444 
+L 114.414545 23.821341 
+L 114.676364 23.807892 
+L 115.723636 23.189279 
+L 116.509091 22.770521 
+L 116.770909 22.593571 
+L 117.032727 22.554174 
+L 117.556364 22.301671 
+L 119.127273 21.922584 
+L 119.912727 21.908113 
+L 120.174545 22.049695 
+L 122.007273 22.213899 
+L 124.101818 23.435696 
+L 124.363636 23.468513 
+L 126.196364 24.760625 
+L 127.243636 25.734208 
+L 129.6 28.420391 
+L 133.265455 33.866705 
+L 137.192727 41.287085 
+L 146.88 62.935637 
+L 148.712727 67.343615 
+L 152.901818 76.825588 
+L 153.425455 77.849477 
+L 157.352727 86.306446 
+L 161.541818 94.641308 
+L 163.636364 98.431233 
+L 167.563636 104.967937 
+L 169.134545 107.450047 
+L 170.181818 108.974482 
+L 173.323636 113.305298 
+L 176.727273 117.474017 
+L 179.869091 120.533867 
+L 182.225455 122.661197 
+L 185.105455 124.869119 
+L 189.556364 127.632269 
+L 192.698182 129.145188 
+L 197.149091 130.761527 
+L 200.552727 131.672375 
+L 203.170909 132.205158 
+L 208.407273 133.017078 
+L 212.858182 133.426511 
+L 220.974545 133.834211 
+L 230.661818 134.003783 
+L 234.065455 134.03065 
+L 234.065455 134.03065 
+" clip-path="url(#p2154747188)" style="fill: none; stroke: currentColor; stroke-width: 0.971429; stroke-linecap: square"/>
+</g>
+<g id="patch_3">
+<path d="M 10.8 134.054883 
+L 10.8 10.8 
+" style="fill: none; stroke: currentColor; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_4">
+<path d="M 234 134.054883 
+L 234 10.8 
+" style="fill: none; stroke: currentColor; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_5">
+<path d="M 10.8 134.054883 
+L 234 134.054883 
+" style="fill: none; stroke: currentColor; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_6">
+<path d="M 10.8 10.8 
+L 234 10.8 
+" style="fill: none; stroke: currentColor; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="p2154747188">
+<rect x="10.8" y="10.8" width="223.2" height="123.254883"/>
+</clipPath>
+</defs>
+</svg>
+</figure><!--/FIG:m1d-->
+
+<h2>⑤ ตัวอย่างใน paper: วงแหวน</h2>
+
+<p>รูป 2 ของ [C] (หน้า 4) เป็นใบสั่งงานที่มีสองพารามิเตอร์ $x$ กับ $y$ · likelihood ขึ้นกับระยะจากจุดกำเนิด $\sqrt{x^2 + y^2}$ อย่างเดียว
+ชอบระยะ 1 และกว้าง 0.02 ภูเขาจึงเป็น<strong>วงแหวน</strong>รัศมี 1 หนา 0.02 · prior แบนบนสี่เหลี่ยม $0$ ถึง $2$ ทั้งสองแกน
+และมี prior เพิ่มอีกตัว (<code>x_eq_y_band</code>) ที่ชอบจุดซึ่ง $x$ ใกล้ $y$ · ใบสั่งงานทั้งใบ (ตัดบรรทัดใหม่ให้พอดีจอ):</p>
 
 <pre><code>params:
   x:
@@ -53,136 +482,56 @@ Cobaya คือโปรแกรมที่ทำทั้งหมดนั�
     prior: [0, 2]
     ref: {dist: norm, loc: 0.75, scale: 0.1}
     proposal: 0.01
-  # Derived parameters,
-  # as function of sampled
   r:
     derived: "lambda x, y:
               np.sqrt(x**2 + y**2)"
   theta:
     derived: "lambda x, y:
               np.arctan(y / x)"
-    latex: \theta
-
 prior:
   x_eq_y_band: "lambda x, y:
       stats.norm.logpdf(
         x - y, loc=0, scale=0.3)"
-
 likelihood:
   ring: "lambda x, y:
       stats.norm.logpdf(
         np.sqrt(x**2 + y**2),
         loc=1, scale=0.02)"
-
 sampler:
   mcmc:
-    Rminus1_stop: 0.001
+    Rminus1_stop: 0.001</code></pre>
 
-output: chains/ring</code></pre>
-
-<p>อ่านทีละบล็อก:</p>
-<ul>
-<li><strong><code>likelihood</code></strong> — ภูเขาจากข้อมูล ชื่อว่า <code>ring</code> · <code>lambda x, y: ...</code> คือฟังก์ชันของ $x, y$ ในภาษา Python ·
-<code>stats.norm.logpdf(z, loc=1, scale=0.02)</code> คือ $\ln$ ของระฆัง Gaussian ที่ยอดอยู่ที่ 1 กว้าง 0.02 ประเมินที่ $z$ ·
-ในที่นี้ $z = \sqrt{x^2 + y^2}$ คือระยะจากจุดกำเนิด ภูเขาจึงเป็น<strong>วงแหวน</strong>รัศมี 1 หนา 0.02 · สังเกตว่า Cobaya รับ $\ln\mathcal L$ ไม่ใช่ $\mathcal L$</li>
-<li><strong><code>params</code></strong> — พารามิเตอร์ทุกตัว แต่ละตัวมีบทบาทอย่างใดอย่างหนึ่งในสามแบบ (ตารางข้างล่าง)</li>
-<li><strong><code>prior</code></strong> ของ $x$ คือ uniform จาก 0 ถึง 2 ส่วนของ $y$ เขียนย่อเป็น <code>[0, 2]</code> ซึ่งความหมายเดียวกัน ·
-บล็อก <code>prior</code> ข้างนอก (<code>x_eq_y_band</code>) คือ prior เพิ่มเติมที่ผูกสองตัวเข้าด้วยกัน: ชอบจุดที่ $x$ ใกล้ $y$ แบบระฆังกว้าง 0.3</li>
-<li><strong><code>ref</code></strong> — ที่ที่คนเดินเริ่ม (สุ่มจากระฆังรอบ 0.75) · <strong><code>proposal</code></strong> — ความยาวก้าวเริ่มต้น ระหว่างทาง Cobaya ปรับเองได้</li>
-<li><strong><code>sampler</code></strong> — ใช้ Metropolis แบบ T6 และหยุดเมื่อ $R - 1 &lt; 0.001$ · <strong><code>output</code></strong> — เขียนผลลงโฟลเดอร์ <code>chains</code> ชื่อขึ้นต้นว่า <code>ring</code></li>
-</ul>
-
-<p>[C] หน้า 4 แบ่งพารามิเตอร์เป็นสามบทบาท และบอกวิธีดูจากไฟล์สั่งงาน:</p>
+<p>ของใหม่ในใบนี้มีอย่างเดียวที่สำคัญ คือ $r$ กับ $\theta$ ไม่มี <code>prior</code> แต่มี <code>derived</code> แทน ·
+[C] หน้า 4 แบ่งพารามิเตอร์เป็นสามแบบตามที่เห็นในใบสั่งงาน:</p>
 
 <table>
-<thead><tr><th>บทบาท</th><th>ดูจากไฟล์อย่างไร</th><th>คนเดินขยับมันไหม</th><th>ในรูป 2</th></tr></thead>
+<thead><tr><th>แบบ</th><th>ดูจากใบสั่งงาน</th><th>ในวงแหวน</th></tr></thead>
 <tbody>
-<tr><td><strong>sampled</strong></td><td>มี <code>prior</code> ("identified in the input by having a defined prior")</td><td>ขยับ</td><td>$x, y$</td></tr>
-<tr><td><strong>fixed</strong></td><td>ให้ค่าตัวเลขตัวเดียว เช่น <code>z: 0.5</code></td><td>ไม่ขยับ</td><td>ไม่มี</td></tr>
-<tr><td><strong>derived</strong></td><td>มี <code>derived</code> = ฟังก์ชันของตัวอื่น</td><td>ไม่ขยับเอง คำนวณใหม่ทุกจุด</td><td>$r, \theta$</td></tr>
+<tr><td><strong>sampled</strong> — คนเดินขยับเอง</td><td>มี <code>prior</code></td><td>$x, y$</td></tr>
+<tr><td><strong>fixed</strong> — ค่าคงที่</td><td>ให้ตัวเลขตัวเดียว เช่น <code>z: 0.5</code></td><td>ไม่มี</td></tr>
+<tr><td><strong>derived</strong> — คำนวณจากตัวอื่นทุกจุด</td><td>มี <code>derived</code></td><td>$r, \theta$</td></tr>
 </tbody>
 </table>
 
-<p>derived parameter มีไว้ให้เราได้ posterior ของปริมาณที่อยากรู้ "ฟรี ๆ": ทุกจุดใน chain มี $x, y$ อยู่แล้ว
-แค่คำนวณ $r = \sqrt{x^2 + y^2}$ ของจุดนั้นแล้วเก็บไว้ด้วย histogram ของคอลัมน์ $r$ ก็คือ posterior ของ $r$ ทันที (แบบ T5)
-ในงานจักรวาลวิทยาจริง $H_0$ มักเป็น derived parameter ของพารามิเตอร์อื่น</p>
+<p>derived มีไว้เพื่อให้ได้ posterior ของปริมาณที่อยากรู้โดยไม่ต้องเดินเพิ่ม · ทุกแถวในสมุดมี $x, y$ อยู่แล้ว
+Cobaya คำนวณ $r = \sqrt{x^2 + y^2}$ ของแถวนั้นจดไว้ด้วย พอ GetDist สรุปคอลัมน์ $r$ ก็ได้ posterior ของ $r$ ทันที
+(ในงานจักรวาลวิทยา $H_0$ มักเป็น derived)</p>
 
-<h2>② รันจริง</h2>
-
-<p>ไฟล์ข้างบนถูกรันจริงด้วย Cobaya 3.6.2 (เพิ่มแค่ <code>seed: 1</code> เพื่อให้ได้ผลซ้ำ) ใช้เวลาไม่กี่นาที ·
-ระหว่างเดิน Cobaya พิมพ์รายงานออกมาเป็นระยะ บรรทัดสำคัญคือ $R - 1$ ที่ลดลง (ตัดมาบางบรรทัด):</p>
-
-<pre><code>[mcmc]  - Convergence of means: R-1 = 2.668508 after 64 accepted steps
-[mcmc]  - Convergence of means: R-1 = 0.165610 after 192 accepted steps
-[mcmc]  - Convergence of means: R-1 = 0.027094 after 576 accepted steps
-[mcmc]  - Convergence of means: R-1 = 0.007278 after 3648 accepted steps
-[mcmc]  - Convergence of means: R-1 = 0.000953 after 21504 accepted steps
-[mcmc] The run has converged!</code></pre>
-
-<p>รอบนี้มีคนเดินคนเดียว Cobaya จึงหั่น chain เป็นท่อน ๆ แล้วเทียบค่าเฉลี่ยของแต่ละท่อนแทนการเทียบหลายคน
-([C] หน้า 5: "either over several chains run in parallel, or over the latest chunks of a single chain") ความหมายเดียวกับ T7 ·
-สังเกตว่า $R - 1$ ไม่ได้ลดทุกครั้ง บางรอบเด้งขึ้น (0.018 → 0.084) เหมือนในของเล่นของ T7 จึงต้องรอให้มันต่ำกว่าเกณฑ์จริง ๆ</p>
-
-<h2>③ อ่านไฟล์ chain</h2>
-
-<p>ผลลัพธ์หลักคือไฟล์ <code>chains/ring.1.txt</code> ทุกแถวคือจุดหนึ่งที่คนเดินไปยืน
-สี่แถวแรกเป็นแบบนี้ (ปัดทศนิยมและตัดคอลัมน์ $\theta$ ออก):</p>
+<p>ผลของ GetDist (รันจริง ปัดสามตำแหน่ง):</p>
 
 <table>
-<thead><tr><th>weight</th><th>minuslogpost</th><th>x</th><th>y</th><th>r</th><th>minuslogprior</th><th>minuslogprior__0</th><th>chi2</th></tr></thead>
+<thead><tr><th></th><th>mean</th><th>sd</th><th>ช่วง 68%</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>0.078</td><td>0.680</td><td>0.786</td><td>1.039</td><td>1.164</td><td>1.386</td><td>−2.173</td></tr>
-<tr><td>1</td><td>−0.465</td><td>0.687</td><td>0.772</td><td>1.033</td><td>1.141</td><td>1.386</td><td>−3.213</td></tr>
-<tr><td>1</td><td>−1.046</td><td>0.679</td><td>0.769</td><td>1.025</td><td>1.146</td><td>1.386</td><td>−4.384</td></tr>
-<tr><td>2</td><td>−1.368</td><td>0.683</td><td>0.757</td><td>1.020</td><td>1.132</td><td>1.386</td><td>−5.000</td></tr>
+<tr><td>$x$</td><td>0.687</td><td>0.158</td><td>0.574 ถึง 0.872</td></tr>
+<tr><td>$r$</td><td>1.000</td><td>0.020</td><td>0.980 ถึง 1.020</td></tr>
 </tbody>
 </table>
 
-<ul>
-<li><strong>weight</strong> — จำนวนก้าวที่คนเดินยืนอยู่ที่จุดนี้ แบบ T6: แถวที่ 4 มีน้ำหนัก 2 คือก้าวถัดไปถูกปฏิเสธหนึ่งครั้ง คนเดินจึงนับที่เดิมซ้ำ ·
-Cobaya เขียนจุดที่ซ้ำเป็นแถวเดียวพร้อมน้ำหนัก แทนการเขียนแถวเดิมสองครั้ง จำนวนแถวจึงเท่ากับจำนวนก้าวที่ถูก<em>รับ</em></li>
-<li><strong>minuslogprior</strong> — $-\ln(\text{prior})$ ที่จุดนั้น · คอลัมน์ <code>__0</code> คือส่วนที่มาจาก prior uniform ของ $x$ กับ $y$ ซึ่งคงที่ทุกแถว
-(ข้อ 2 จะให้หาว่าทำไมเป็น 1.386) ส่วนที่เหลือมาจาก <code>x_eq_y_band</code></li>
-<li><strong>chi2</strong> — Cobaya นิยามเป็น $-2\ln\mathcal L$ ตรงตามสมการ $\chi^2 = -2\ln\mathcal L$ ใน T4 ·
-ต่างกันอย่างเดียวคือใน T4 เราทิ้งค่าคงที่หน้าระฆังไป แต่ <code>logpdf</code> เก็บไว้ ·
-ระฆังกว้าง 0.02 สูงมาก ($\mathcal L$ ที่ยอดเกิน 1) $\ln\mathcal L$ จึงเป็นบวกได้และ chi2 จึง<strong>ติดลบได้</strong> ·
-ค่าคงที่นี้เท่ากันทุกแถว ดังนั้น<strong>ผลต่าง</strong> $\Delta\chi^2$ ระหว่างสองแถวยังเป็นแบบ T4 ทุกอย่าง:
-ที่ $r = 1$ พอดี chi2 มีค่าต่ำสุดคือ $-5.99$ และแต่ละแถวสูงกว่านั้นอยู่ $\left(\tfrac{r - 1}{0.02}\right)^2$ (ตรวจแล้วทุกแถวในไฟล์ — <code>scripts/verify/t0009_cobaya.py</code>)</li>
-<li><strong>minuslogpost</strong> — $-\ln(\text{posterior})$ (ไม่หาร evidence) ซึ่งได้จากสองคอลัมน์ข้างบน:</li>
-</ul>
-
-<div class="key">
-  <div class="eq" data-eqno="1">$$ \texttt{minuslogpost} = -\ln(\text{prior}\times\mathcal L) = \underbrace{-\ln(\text{prior})}_{\texttt{minuslogprior}} + \underbrace{\tfrac12\left(-2\ln\mathcal L\right)}_{\texttt{chi2}/2} $$</div>
-  <p style="margin-bottom:0">$\ln$ ของผลคูณ = ผลบวกของ $\ln$ · ลองแถวแรก: $1.164 + \tfrac{-2.173}{2} = 1.164 - 1.087 = 0.078$ ตรงกับคอลัมน์ minuslogpost ·
-  ยิ่ง minuslogpost ต่ำ จุดนั้นยิ่งอยู่สูงบนภูเขา (สี่แถวนี้ลดลงเรื่อย ๆ คือคนเดินกำลังไต่ขึ้น)</p>
-</div>
-
-<h2>④ อ่านผลด้วย GetDist</h2>
-
-<p>GetDist อ่านไฟล์ chain โดยตรง สามบรรทัดนี้คือทั้งหมดที่ต้องพิมพ์ ·
-<code>ignore_rows: 0.3</code> คือตัด 30% แรกของแถวทิ้งเป็น burn-in แบบ T7:</p>
-
-<pre><code>from getdist import loadMCSamples
-s = loadMCSamples("chains/ring", settings={"ignore_rows": 0.3})
-print(s.getMargeStats())</code></pre>
-
-<p>ผลที่ได้ (ปัดสามตำแหน่ง) · <strong>mean</strong> คือค่าเฉลี่ยถ่วงน้ำหนักของคอลัมน์นั้น · <strong>sd</strong> คือส่วนเบี่ยงเบนมาตรฐาน ·
-<strong>68%</strong> และ <strong>95%</strong> คือช่วงที่มีจุดอยู่ข้างใน 68% และ 95% ของน้ำหนักทั้งหมด (ตัดหางซ้ายขวาเท่ากัน):</p>
-
-<table>
-<thead><tr><th>พารามิเตอร์</th><th>mean</th><th>sd</th><th>ช่วง 68%</th><th>ช่วง 95%</th></tr></thead>
-<tbody>
-<tr><td>$x$</td><td>0.687</td><td>0.158</td><td>0.574 ถึง 0.872</td><td>0.377 ถึง 0.964</td></tr>
-<tr><td>$r$</td><td>1.000</td><td>0.020</td><td>0.980 ถึง 1.020</td><td>0.961 ถึง 1.039</td></tr>
-</tbody>
-</table>
-
-<p>GetDist ยังวาด <strong>triangle plot</strong> ให้ ซึ่งเป็นรูปที่เจอในแทบทุก paper จักรวาลวิทยา ·
-ข้างล่างคือรูปที่ได้จาก chain ของเราจริง ([C] รูป 4 เป็นรูปจากไฟล์เดียวกันนี้):
-<strong>ช่องบนซ้าย</strong> แกนนอนคือ $x$ เส้นโค้งคือ posterior ของ $x$ ตัวเดียว (ทิ้ง $y$ = marginalise แบบ T3) ·
-<strong>ช่องล่างขวา</strong> เหมือนกันแต่เป็น $y$ ·
-<strong>ช่องล่างซ้าย</strong> แกนนอน $x$ แกนตั้ง $y$ คือภาพภูเขาจากด้านบน สีเข้มคือบริเวณที่มีจุด 68% สีอ่อนรวมกับสีเข้มคือ 95%
-([C] รูป 4: "2D posterior contours (enclosing 68% and 95% of the probability)") · ทุกช่องปรับให้ยอดสูงเท่ากัน แกนตั้งของช่องหนึ่งมิติจึงไม่มีเลข</p>
+<p>รูปข้างล่างเรียกว่า <strong>triangle plot</strong> เจอในแทบทุก paper จักรวาลวิทยา · อ่านทีละช่อง:
+<strong>บนซ้าย</strong> คือ posterior ของ $x$ ตัวเดียว (แกนนอน $x$) ·
+<strong>ล่างขวา</strong> คือ posterior ของ $y$ ตัวเดียว (แกนนอน $y$) ·
+<strong>ล่างซ้าย</strong> คือภูเขามองจากด้านบน (แกนนอน $x$ แกนตั้ง $y$) สีเข้มครอบ 68% ของจุด สีอ่อนรวมสีเข้มครอบ 95% ·
+จะเห็นวงแหวนที่ถูกแถบ $x \approx y$ ตัดเหลือส่วนโค้งตรงกลาง</p>
 
 <!--FIG:tri--><figure><svg fill="currentColor" role="img" aria-label="triangle plot จาก GetDist ของ x กับ y: วงแหวนรัศมี 1 ตัดด้วยแถบ x = y ช่องล่างซ้ายคือ contour 68% และ 95% ช่องบนสุดและขวาสุดคือ posterior ของ x และ y แยกตัว" xmlns:xlink="http://www.w3.org/1999/xlink" style="max-width:420px;width:100%;height:auto" viewBox="0 0 244.8 244.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
 <defs>
@@ -2183,7 +2532,7 @@ L 115.855634 167.504749
 L 115.646563 167.496317 
 L 115.437491 167.439257 
 z
-" clip-path="url(#p7678f0de46)" style="fill: #99c5f8"/>
+" clip-path="url(#pc71fb30f2f)" style="fill: #99c5f8"/>
 <path d="M 115.437491 167.439257 
 L 115.646563 167.496317 
 L 115.855634 167.504749 
@@ -2921,28 +3270,28 @@ L 115.019348 167.218483
 L 115.22842 167.348501 
 L 115.283188 167.370141 
 z
-" clip-path="url(#p7678f0de46)" style="fill: #006fed"/>
+" clip-path="url(#pc71fb30f2f)" style="fill: #006fed"/>
 </g>
 <g id="matplotlib.axis_1">
 <g id="xtick_1">
 <g id="line2d_1">
 <defs>
-<path id="m9a7cb0b7db" d="M 0 0 
+<path id="me5c5235331" d="M 0 0 
 L 0 -3.5 
 " style="stroke: currentColor; stroke-width: 0.8"/>
 </defs>
 <g>
-<use xlink:href="#m9a7cb0b7db" x="56.946056" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="56.946056" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_2">
 <defs>
-<path id="mac0a35552d" d="M 0 0 
+<path id="m5ab07f6efb" d="M 0 0 
 L 0 3.5 
 " style="stroke: currentColor; stroke-width: 0.8"/>
 </defs>
 <g>
-<use xlink:href="#mac0a35552d" x="56.946056" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#m5ab07f6efb" x="56.946056" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_1">
@@ -2995,12 +3344,12 @@ z
 <g id="xtick_2">
 <g id="line2d_3">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="74.138479" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="74.138479" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_4">
 <g>
-<use xlink:href="#mac0a35552d" x="74.138479" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#m5ab07f6efb" x="74.138479" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_2">
@@ -3037,12 +3386,12 @@ z
 <g id="xtick_3">
 <g id="line2d_5">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="91.330901" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="91.330901" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_6">
 <g>
-<use xlink:href="#mac0a35552d" x="91.330901" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#m5ab07f6efb" x="91.330901" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_3">
@@ -3077,12 +3426,12 @@ z
 <g id="xtick_4">
 <g id="line2d_7">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="108.523324" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="108.523324" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_8">
 <g>
-<use xlink:href="#mac0a35552d" x="108.523324" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#m5ab07f6efb" x="108.523324" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_4">
@@ -3123,12 +3472,12 @@ z
 <g id="xtick_5">
 <g id="line2d_9">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="125.715747" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="125.715747" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_10">
 <g>
-<use xlink:href="#mac0a35552d" x="125.715747" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#m5ab07f6efb" x="125.715747" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_5">
@@ -3179,22 +3528,22 @@ z
 <g id="ytick_1">
 <g id="line2d_11">
 <defs>
-<path id="m9a1942e4e6" d="M 0 0 
+<path id="mca0e763595" d="M 0 0 
 L 3.5 0 
 " style="stroke: currentColor; stroke-width: 0.8"/>
 </defs>
 <g>
-<use xlink:href="#m9a1942e4e6" x="39.753633" y="189.697806" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mca0e763595" x="39.753633" y="189.697806" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_12">
 <defs>
-<path id="ma5901b0ec2" d="M 0 0 
+<path id="mee9ceccf12" d="M 0 0 
 L -3.5 0 
 " style="stroke: currentColor; stroke-width: 0.8"/>
 </defs>
 <g>
-<use xlink:href="#ma5901b0ec2" x="136.876816" y="189.697806" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mee9ceccf12" x="136.876816" y="189.697806" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_7">
@@ -3208,12 +3557,12 @@ L -3.5 0
 <g id="ytick_2">
 <g id="line2d_13">
 <g>
-<use xlink:href="#m9a1942e4e6" x="39.753633" y="172.306744" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mca0e763595" x="39.753633" y="172.306744" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_14">
 <g>
-<use xlink:href="#ma5901b0ec2" x="136.876816" y="172.306744" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mee9ceccf12" x="136.876816" y="172.306744" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_8">
@@ -3227,12 +3576,12 @@ L -3.5 0
 <g id="ytick_3">
 <g id="line2d_15">
 <g>
-<use xlink:href="#m9a1942e4e6" x="39.753633" y="154.915683" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mca0e763595" x="39.753633" y="154.915683" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_16">
 <g>
-<use xlink:href="#ma5901b0ec2" x="136.876816" y="154.915683" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mee9ceccf12" x="136.876816" y="154.915683" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_9">
@@ -3246,12 +3595,12 @@ L -3.5 0
 <g id="ytick_4">
 <g id="line2d_17">
 <g>
-<use xlink:href="#m9a1942e4e6" x="39.753633" y="137.524621" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mca0e763595" x="39.753633" y="137.524621" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_18">
 <g>
-<use xlink:href="#ma5901b0ec2" x="136.876816" y="137.524621" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mee9ceccf12" x="136.876816" y="137.524621" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_10">
@@ -3265,12 +3614,12 @@ L -3.5 0
 <g id="ytick_5">
 <g id="line2d_19">
 <g>
-<use xlink:href="#m9a1942e4e6" x="39.753633" y="120.13356" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mca0e763595" x="39.753633" y="120.13356" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="line2d_20">
 <g>
-<use xlink:href="#ma5901b0ec2" x="136.876816" y="120.13356" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#mee9ceccf12" x="136.876816" y="120.13356" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_11">
@@ -4545,7 +4894,7 @@ L 122.127777 185.481976
 L 122.278795 185.539346 
 L 122.336849 185.559373 
 z
-" clip-path="url(#p7678f0de46)" style="fill: none; stroke: #006fed; stroke-opacity: 0.5; stroke-width: 0.6"/>
+" clip-path="url(#pc71fb30f2f)" style="fill: none; stroke: #006fed; stroke-opacity: 0.5; stroke-width: 0.6"/>
 </g>
 <g id="patch_3">
 <path d="M 39.753633 207.088867 
@@ -4582,35 +4931,35 @@ z
 <g id="xtick_6">
 <g id="line2d_21">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="56.946056" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="56.946056" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 </g>
 <g id="xtick_7">
 <g id="line2d_22">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="74.138479" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="74.138479" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 </g>
 <g id="xtick_8">
 <g id="line2d_23">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="91.330901" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="91.330901" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 </g>
 <g id="xtick_9">
 <g id="line2d_24">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="108.523324" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="108.523324" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 </g>
 <g id="xtick_10">
 <g id="line2d_25">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="125.715747" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="125.715747" y="108.944434" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 </g>
@@ -4668,7 +5017,7 @@ L 131.759573 108.805199
 L 134.057111 108.92536 
 L 136.98125 108.943926 
 L 136.98125 108.943926 
-" clip-path="url(#p46454cc5a8)" style="fill: none; stroke: #006fed; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#pb8ea949bbb)" style="fill: none; stroke: #006fed; stroke-width: 0.6; stroke-linecap: square"/>
 </g>
 <g id="patch_8">
 <path d="M 39.753633 108.944434 
@@ -4705,7 +5054,7 @@ z
 <g id="xtick_11">
 <g id="line2d_27">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="154.086914" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="154.086914" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_13">
@@ -4719,7 +5068,7 @@ z
 <g id="xtick_12">
 <g id="line2d_28">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="171.297011" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="171.297011" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_14">
@@ -4733,7 +5082,7 @@ z
 <g id="xtick_13">
 <g id="line2d_29">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="188.507108" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="188.507108" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_15">
@@ -4747,7 +5096,7 @@ z
 <g id="xtick_14">
 <g id="line2d_30">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="205.717206" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="205.717206" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_16">
@@ -4761,7 +5110,7 @@ z
 <g id="xtick_15">
 <g id="line2d_31">
 <g>
-<use xlink:href="#m9a7cb0b7db" x="222.927303" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
+<use xlink:href="#me5c5235331" x="222.927303" y="207.088867" style="stroke: currentColor; stroke-width: 0.8"/>
 </g>
 </g>
 <g id="text_17">
@@ -4835,7 +5184,7 @@ L 230.135959 207.022083
 L 233.582266 207.086828 
 L 234.104434 207.087805 
 L 234.104434 207.087805 
-" clip-path="url(#pf2d498fbcd)" style="fill: none; stroke: #006fed; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#p33123d2bbc)" style="fill: none; stroke: #006fed; stroke-width: 0.6; stroke-linecap: square"/>
 </g>
 <g id="patch_13">
 <path d="M 136.876816 207.088867 
@@ -4860,160 +5209,182 @@ L 234 108.944434
 </g>
 </g>
 <defs>
-<clipPath id="p7678f0de46">
+<clipPath id="pc71fb30f2f">
 <rect x="39.753633" y="108.944434" width="97.123184" height="98.144434"/>
 </clipPath>
-<clipPath id="p46454cc5a8">
+<clipPath id="pb8ea949bbb">
 <rect x="39.753633" y="10.8" width="97.123184" height="98.144434"/>
 </clipPath>
-<clipPath id="pf2d498fbcd">
+<clipPath id="p33123d2bbc">
 <rect x="136.876816" y="108.944434" width="97.123184" height="98.144434"/>
 </clipPath>
 </defs>
 </svg>
 </figure><!--/FIG:tri-->
 
-<p>อ่านรูปนี้ออกมาเป็นคำพูด: ข้อมูลบอกว่า "ระยะจากจุดกำเนิดคือ 1 แม่นถึง 0.02" แต่ไม่ได้บอกทิศเลย จึงได้วงแหวน ·
-prior แถบ $x \approx y$ ตัดวงแหวนให้เหลือแค่ส่วนโค้งตรงกลาง · พอมองทีละแกน $x$ ตัวเดียวจึงกว้าง (sd 0.158)
-ทั้งที่ $r$ แคบมาก (sd 0.020) · บทเรียนคือ <strong>posterior หนึ่งมิติที่กว้างไม่ได้แปลว่าข้อมูลไม่มีประโยชน์</strong>
-ข้อมูลอาจบอกผลรวมของหลายพารามิเตอร์ได้แม่น (ในจักรวาลวิทยาเรียกว่า degeneracy ซึ่งจะเจอใน T16–T17)</p>
+<p>ข้อคิดจากรูปนี้: $x$ ตัวเดียวกว้าง (sd 0.158) แต่ $r$ แคบมาก (sd 0.020) ·
+ข้อมูลรู้ระยะจากจุดกำเนิดแม่นมาก แต่ไม่รู้ทิศ · <strong>posterior หนึ่งมิติที่กว้าง ไม่ได้แปลว่าข้อมูลไม่มีประโยชน์</strong>
+ข้อมูลอาจบอกค่าที่ผสมกันของหลายพารามิเตอร์ได้แม่น ซึ่งจะเจออีกในจักรวาลวิทยา (T16–T17)</p>
 
-<p class="src">รันด้วย Cobaya 3.6.2 และ GetDist 1.7.7 · ตรวจทุกตัวเลข สมการ (1) ทุกแถวของไฟล์ และ chi2 ทุกแถว — <code>scripts/verify/t0009_cobaya.py</code> (รันซ้ำได้: <code>pip install cobaya getdist</code>) ·
+<p class="src">รันด้วย Cobaya 3.6.2 และ GetDist 1.7.7 · ตรวจทุกตัวเลข สมการ (1) ทุกแถวของทั้งสองไฟล์ — <code>scripts/verify/t0009_cobaya.py</code> ·
 J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 §IV.A–D หน้า 3–6 รูป 2 และรูป 4</p>
 
 <div class="warn">
-  <strong>ยังไม่แตะโดยตั้งใจ</strong> — credible interval กับ confidence interval ต่างกันอย่างไร ·
-  GetDist ทำให้เส้นเรียบ (kernel density estimate) อย่างไร · Cobaya เรียนรู้ทิศของก้าวเอง ("learning the covariance of the proposal") ซึ่งคือภาคผนวก A ของ [C] ·
-  การรันบนเครื่องตัวเอง (ทำได้ด้วยสองบรรทัด <code>pip install cobaya getdist</code> แล้วรันไฟล์สั่งงานข้างบน แต่ไม่มีข้อฝึก) ·
-  likelihood จริงของจักรวาลวิทยา (CAMB · Planck) ซึ่งรอช่วง 3
+  <strong>ยังไม่แตะโดยตั้งใจ</strong> — คอลัมน์ chi2 ของวงแหวนติดลบได้ เพราะ <code>logpdf</code> เก็บค่าคงที่หน้าระฆังไว้ (ภูเขาของเราไม่มีค่าคงที่จึงไม่เจอ) ·
+  credible interval กับ confidence interval · GetDist ทำเส้นให้เรียบอย่างไร · Cobaya ปรับความยาวก้าวเองอย่างไร (ภาคผนวก A ของ [C]) ·
+  การรันบนเครื่องตัวเอง (<code>pip install cobaya getdist</code> แล้วรันใบสั่งงานข้างบน ทำได้แต่ไม่มีข้อฝึก)
 </div>
 
 <h2>ลองเอง</h2>
 <div id="score"></div>
 
-<p class="meta">ทุกข้อใช้ไฟล์สั่งงานใน ① ตาราง chain ใน ③ หรือผลของ GetDist ใน ④ · ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
+<p class="meta">ทุกข้อมีข้อมูลที่ต้องใช้อยู่ในข้อแล้ว ไม่ต้องเลื่อนกลับ · ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
 
 <div class="quiz" data-steps>
-  <h3>ข้อ 1 ⭐ · บทบาทของพารามิเตอร์ (ไฟล์สั่งงานใน ①)</h3>
+  <h3>ข้อ 1 ⭐ · อ่านใบสั่งงาน</h3>
+  <pre><code>likelihood:
+  mountain: "lambda theta: -(theta - 70)**2 / 18"
+params:
+  theta:
+    prior: {min: 40, max: 100}</code></pre>
   <ol class="steps">
-    <li data-answer="2">
-      <p><strong>ขั้น 1</strong> — มีพารามิเตอร์ sampled กี่ตัว</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนตัว)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">2 ตัว คือ $x$ กับ $y$ ซึ่งมี <code>prior</code> · ถ้าตอบ 4 คือนับ $r$ กับ $\theta$ ด้วย แต่สองตัวนั้นไม่มี prior เพราะคนเดินไม่ได้ขยับมันเอง</p>
+    <li data-answer="1/60" data-alt="0.0167|0.017|0.01667">
+      <p><strong>ขั้น 1</strong> — prior ของ $\theta$ สูงเท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">กว้าง $100 - 40 = 60$ พื้นที่ต้องเป็น 1 จึงสูง $\tfrac1{60}$ · ถ้าตอบ $\tfrac1{100}$ คือลืมว่าเริ่มที่ 40 ไม่ใช่ 0</p>
     </li>
-    <li data-answer="2">
-      <p><strong>ขั้น 2</strong> — มีพารามิเตอร์ derived กี่ตัว</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนตัว)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">2 ตัว คือ $r$ กับ $\theta$ · บล็อก <code>prior</code> ข้างนอก (<code>x_eq_y_band</code>) ไม่ใช่พารามิเตอร์ มันคือ prior เพิ่มเติมของ $x, y$</p>
+    <li data-answer="-2">
+      <p><strong>ขั้น 2</strong> — ฟังก์ชัน mountain ให้ค่าเท่าไรที่ $\theta = 76$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$-\tfrac{(76 - 70)^2}{18} = -\tfrac{36}{18} = -2$ · ค่านี้คือ $\ln\mathcal L$ ไม่ใช่ $\mathcal L$ จึงติดลบได้</p>
+    </li>
+    <li data-answer="4">
+      <p><strong>ขั้น 3</strong> — $\chi^2$ ที่ $\theta = 76$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\chi^2 = -2\ln\mathcal L = -2 \times (-2) = 4$ · ตรวจอีกทาง: 76 ห่างยอด 6 คือ $2\sigma$ และ $2^2 = 4$</p>
+    </li>
+  </ol>
+  <p class="fb">ใบสั่งงานให้ $\ln\mathcal L$ · $\chi^2 = -2\ln\mathcal L$ · prior แบนสูง = 1 ÷ ความกว้าง</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 2 ⭐ · อ่านสมุดบันทึก</h3>
+  <p>สี่แถวแรกของไฟล์ chain ของภูเขา:</p>
+  <table>
+  <thead><tr><th>weight</th><th>theta</th></tr></thead>
+  <tbody><tr><td>2</td><td>62.50</td></tr><tr><td>1</td><td>64.48</td></tr><tr><td>2</td><td>68.99</td></tr><tr><td>5</td><td>76.52</td></tr></tbody>
+  </table>
+  <ol class="steps">
+    <li data-answer="10">
+      <p><strong>ขั้น 1</strong> — สี่แถวนี้แทนการเดินทั้งหมดกี่ก้าว</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนก้าว)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">บวก weight: $2 + 1 + 2 + 5 = 10$ · ถ้าตอบ 4 คือนับแถว แต่แต่ละแถวยืนอยู่หลายก้าวได้</p>
+    </li>
+    <li data-answer="1428">
+      <p><strong>ขั้น 2</strong> — ทั้งไฟล์มี 2,040 แถว · GetDist ตัด 30% แรกทิ้ง (<code>ignore_rows: 0.3</code>) · เหลือกี่แถว</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนแถว)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">เหลือ 70%: $2040 \times 0.7 = 1428$ · ถ้าได้ 612 คือจำนวนแถวที่ตัดทิ้ง</p>
+    </li>
+    <li data-answer="0.44" data-alt="0.439|0.4388|0.43">
+      <p><strong>ขั้น 3</strong> — 1,428 แถวที่เหลือมี weight รวม 3,254 · คนเดินรับก้าวที่เสนอกี่ส่วน (ทศนิยมสองตำแหน่ง)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">weight รวม = ก้าวทั้งหมด · จำนวนแถว = ก้าวที่ถูกรับ (รับเมื่อไรก็ขึ้นแถวใหม่) · $\tfrac{1428}{3254} \approx 0.44$
+      ตรงกับที่ Cobaya รายงานเองว่า "Acceptance rate: 0.438" · ถ้าได้ 2.28 คือหารกลับด้าน</p>
+    </li>
+  </ol>
+  <p class="fb">แถว = ก้าวที่รับ · weight = ยืนอยู่กี่ก้าว · weight รวม = ก้าวทั้งหมด</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 3 ⭐⭐ · คอลัมน์ chi2 และ minuslogpost</h3>
+  <p>ภูเขายอด 70 กว้าง 3 · prior แบนจาก 40 ถึง 100 จึงมี minuslogprior $= \ln 60 \approx 4.094$ ทุกแถว ·
+  สมการ (1): minuslogpost = minuslogprior + chi2/2 · มีแถวหนึ่งที่ theta = 73</p>
+  <ol class="steps">
+    <li data-answer="1">
+      <p><strong>ขั้น 1</strong> — theta = 73 ห่างยอดกี่ σ</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{73 - 70}{3} = 1$</p>
     </li>
     <li data-answer="1">
-      <p><strong>ขั้น 3</strong> — ถ้าคนเดินยืนที่ $x = 0.6,\ y = 0.8$ Cobaya จะเขียนค่า $r$ ของแถวนั้นว่าเท่าไร</p>
+      <p><strong>ขั้น 2</strong> — ค่าในคอลัมน์ chi2 ของแถวนี้</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1^2 = 1$ · ถ้าตอบ 3 คือใช้ระยะ 73 − 70 โดยไม่หาร σ</p>
+    </li>
+    <li data-answer="4.594" data-alt="4.59|4.6">
+      <p><strong>ขั้น 3</strong> — ค่าในคอลัมน์ minuslogpost ของแถวนี้</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$4.094 + \tfrac12 = 4.594$ · ถ้าได้ 5.094 คือบวก chi2 ทั้งก้อนโดยไม่หาร 2 · chi2 คือ $-2\ln\mathcal L$ หาร 2 ก่อนจึงเป็น $-\ln\mathcal L$</p>
+    </li>
+  </ol>
+  <p class="fb">minuslogpost ยิ่งต่ำ จุดยิ่งอยู่สูงบนภูเขา · ที่ยอด (theta = 70) จะต่ำสุดคือ 4.094</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 4 ⭐⭐ · อ่านผลของ GetDist</h3>
+  <p>ใบสั่งงานบอกภูเขายอด 70 กว้าง 3 · GetDist สรุปไฟล์ chain ได้:</p>
+  <table>
+  <thead><tr><th></th><th>mean</th><th>sd</th><th>ช่วง 68%</th><th>ช่วง 95%</th></tr></thead>
+  <tbody><tr><td>$\theta$</td><td>69.88</td><td>3.00</td><td>66.86 ถึง 72.84</td><td>63.72 ถึง 75.70</td></tr></tbody>
+  </table>
+  <ol class="steps">
+    <li data-answer="2.99" data-alt="3|2.990">
+      <p><strong>ขั้น 1</strong> — ช่วง 68% ยื่นออกไปข้างละเท่าไร (ทศนิยมสองตำแหน่ง)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{72.84 - 66.86}{2} = 2.99$ · ถ้าตอบ 5.98 คือความกว้างทั้งช่วง ไม่ใช่ข้างละ</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 2</strong> — ค่านั้นใกล้กับความกว้างของภูเขาในใบสั่งงานกี่เท่า (ปัดเป็นจำนวนเต็ม)</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{2.99}{3} \approx 1$ · ช่วง 68% ข้างละ = $1\sigma$ ของระฆัง · prior กว้าง 60 ไม่ได้บีบเพิ่ม ความไม่แน่นอนจึงมาจาก likelihood ทั้งหมด</p>
+    </li>
+    <li data-answer="2" data-alt="2.00|2.0">
+      <p><strong>ขั้น 3</strong> — ความกว้างทั้งช่วง 95% เป็นกี่เท่าของความกว้างทั้งช่วง 68%</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{75.70 - 63.72}{72.84 - 66.86} = \tfrac{11.98}{5.98} \approx 2$ · ช่วง 95% ของระฆังคือ $\pm 2\sigma$ ช่วง 68% คือ $\pm 1\sigma$</p>
+    </li>
+  </ol>
+  <p class="fb">posterior เป็นระฆัง: ช่วง 68% ≈ mean ± sd · ช่วง 95% ≈ mean ± 2 sd</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 5 ⭐⭐⭐ · วงแหวนจาก paper</h3>
+  <p>ส่วนหนึ่งของใบสั่งงานในรูป 2 ของ [C]:</p>
+  <pre><code>params:
+  x:
+    prior: {dist: uniform, min: 0, max: 2}
+  y:
+    prior: [0, 2]
+  r:
+    derived: "lambda x, y:
+              np.sqrt(x**2 + y**2)"
+  theta:
+    derived: "lambda x, y:
+              np.arctan(y / x)"</code></pre>
+  <p>ผลจาก GetDist: $x$ มี sd 0.158 · $r$ มี sd 0.020</p>
+  <ol class="steps">
+    <li data-answer="2">
+      <p><strong>ขั้น 1</strong> — คนเดินขยับพารามิเตอร์เองกี่ตัว</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนตัว)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">2 ตัว คือ $x$ กับ $y$ ซึ่งมี <code>prior</code> (sampled) · ถ้าตอบ 4 คือนับ $r$ กับ $\theta$ ด้วย แต่สองตัวนั้นเป็น derived คำนวณจาก $x, y$ ทุกจุด</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 2</strong> — แถวที่ $x = 0.6,\ y = 0.8$ Cobaya จดค่า $r$ ไว้เท่าไร</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
       <p class="fb">$\sqrt{0.36 + 0.64} = 1$ · จุดนี้อยู่บนวงแหวนพอดี</p>
     </li>
-  </ol>
-  <p class="fb">sampled = มี prior และคนเดินขยับ · derived = คำนวณจาก sampled ทุกจุด</p>
-</div>
-
-<div class="quiz" data-steps>
-  <h3>ข้อ 2 ⭐ · prior ในไฟล์สั่งงาน</h3>
-  <ol class="steps">
-    <li data-answer="1/2" data-alt="0.5|.5">
-      <p><strong>ขั้น 1</strong> — prior ของ $x$ คือ uniform จาก 0 ถึง 2 · ความสูงของมันเท่าไร</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">พื้นที่ใต้ prior ต้องเป็น 1 · กว้าง 2 จึงสูง $\tfrac12$ (T2) · ถ้าตอบ 2 คือเอาความกว้างมาแทนความสูง</p>
-    </li>
-    <li data-answer="1/4" data-alt="0.25|.25">
-      <p><strong>ขั้น 2</strong> — $y$ ก็ uniform จาก 0 ถึง 2 เหมือนกัน · ความสูงของ prior สองมิติของ $(x, y)$ (ยังไม่รวม <code>x_eq_y_band</code>)</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">สองตัวเป็นอิสระกัน prior คูณกัน $\tfrac12 \times \tfrac12 = \tfrac14$ · หรือมองเป็นสี่เหลี่ยม $2 \times 2$ พื้นที่ 4 จึงสูง $\tfrac14$</p>
-    </li>
-    <li data-answer="1.386" data-alt="1.39|1.4|ln4|ln(4)">
-      <p><strong>ขั้น 3</strong> — คอลัมน์ minuslogprior__0 ในไฟล์ chain ควรมีค่าเท่าไร (ทศนิยมสามตำแหน่ง)</p>
+    <li data-answer="7.9" data-alt="8|7.90">
+      <p><strong>ขั้น 3</strong> — posterior ของ $x$ กว้างกว่าของ $r$ กี่เท่า (เทียบ sd · ทศนิยมหนึ่งตำแหน่ง)</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$-\ln\tfrac14 = \ln 4 \approx 1.386$ ตรงกับตารางใน ③ ทุกแถว · เท่ากันทุกแถวเพราะ prior uniform สูงเท่ากันทุกที่ ·
-      ถ้าได้ −1.386 คือลืมเครื่องหมายลบหน้า $\ln$ (คอลัมน์นี้คือ <em>ลบ</em> log)</p>
+      <p class="fb">$\tfrac{0.158}{0.020} = 7.9$ · ข้อมูลรู้ระยะ $r$ แม่นมาก แต่ไม่รู้ทิศ $x$ ตัวเดียวจึงกว้างเกือบแปดเท่า ·
+      ถ้าได้ 0.13 คือหารกลับด้าน</p>
     </li>
   </ol>
-  <p class="fb">prior uniform ความสูง = 1 ÷ ความกว้าง · หลายตัวอิสระกันก็คูณกัน</p>
-</div>
-
-<div class="quiz" data-steps>
-  <h3>ข้อ 3 ⭐⭐ · อ่านไฟล์ chain</h3>
-  <ol class="steps">
-    <li data-answer="5">
-      <p><strong>ขั้น 1</strong> — สี่แถวในตาราง ③ แทนการเดินทั้งหมดกี่ก้าว</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนก้าว)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">บวกน้ำหนัก $1 + 1 + 1 + 2 = 5$ · ถ้าตอบ 4 คือนับแถว แต่แถวสุดท้ายยืนอยู่สองก้าว</p>
-    </li>
-    <li data-answer="18816">
-      <p><strong>ขั้น 2</strong> — ไฟล์ทั้งหมดมี 26,880 แถว · GetDist ตั้ง <code>ignore_rows: 0.3</code> · เหลือกี่แถว</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (จำนวนแถว)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">ตัด 30% คือเหลือ 70%: $26880 \times 0.7 = 18816$ · ถ้าได้ 8064 คือจำนวนแถวที่<em>ตัดทิ้ง</em></p>
-    </li>
-    <li data-answer="0.18" data-alt="0.176|0.1756|0.175|0.17">
-      <p><strong>ขั้น 3</strong> — 18,816 แถวที่เหลือมีน้ำหนักรวม 107,149 · คนเดินรับก้าวที่เสนอกี่ส่วน (ทศนิยมสองตำแหน่ง)</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">น้ำหนักรวม = จำนวนก้าวทั้งหมด · จำนวนแถว = จำนวนก้าวที่ถูกรับ (ทุกครั้งที่รับก็ขึ้นแถวใหม่) ·
-      $\tfrac{18816}{107149} \approx 0.18$ ตรงกับที่ Cobaya รายงานเองว่า "Acceptance rate: 0.175" ·
-      ถ้าได้ 5.7 คือหารกลับด้าน (นั่นคือจำนวนก้าวเฉลี่ยต่อแถว)</p>
-    </li>
-  </ol>
-  <p class="fb">แถว = ก้าวที่รับ · weight = ยืนอยู่กี่ก้าว · ผลรวม weight = ก้าวทั้งหมด</p>
-</div>
-
-<div class="quiz" data-steps>
-  <h3>ข้อ 4 ⭐⭐ · chi2 และ minuslogpost (สมการ 1)</h3>
-  <p>ที่ $r = 1$ พอดี คอลัมน์ chi2 มีค่าต่ำสุดคือ $-5.99$ (ดู ③) · มีแถวหนึ่งที่ $r = 1.04$ และ minuslogprior $= 1.16$</p>
-  <ol class="steps">
-    <li data-answer="2">
-      <p><strong>ขั้น 1</strong> — $r = 1.04$ ห่างจากยอดวงแหวนกี่ σ ของ likelihood</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{1.04 - 1}{0.02} = 2$ · σ คือ <code>scale: 0.02</code> ในบล็อก likelihood</p>
-    </li>
-    <li data-answer="-1.99" data-alt="-1.986|-2">
-      <p><strong>ขั้น 2</strong> — chi2 ของแถวนี้</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">สูงกว่าค่าต่ำสุดอยู่ $2^2 = 4$ (Δχ² = 4 คือ 2σ แบบ T4): $-5.99 + 4 = -1.99$ ·
-      ถ้าได้ 4 คือลืมค่าต่ำสุด −5.99 ที่มาจากค่าคงที่หน้าระฆัง · ถ้าได้ −3.99 คือบวก 2 แทน $2^2$</p>
-    </li>
-    <li data-answer="0.165" data-alt="0.17|0.16">
-      <p><strong>ขั้น 3</strong> — minuslogpost ของแถวนี้</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$1.16 + \tfrac{-1.99}{2} = 1.16 - 0.995 = 0.165$ · ถ้าได้ −0.83 คือบวก chi2 ทั้งก้อนโดยไม่หาร 2 ·
-      chi2 คือ $-2\ln\mathcal L$ ต้องหาร 2 ก่อนจึงเป็น $-\ln\mathcal L$</p>
-    </li>
-  </ol>
-  <p class="fb">chi2 ของ Cobaya = $-2\ln\mathcal L$ เต็ม ๆ (ติดลบได้) · minuslogpost = minuslogprior + chi2/2</p>
-</div>
-
-<div class="quiz" data-steps>
-  <h3>ข้อ 5 ⭐⭐⭐ · อ่านผลของ GetDist (ตารางใน ④)</h3>
-  <ol class="steps">
-    <li data-answer="0.02" data-alt=".02|0.020">
-      <p><strong>ขั้น 1</strong> — ช่วง 68% ของ $r$ ยื่นออกจากค่ากลางข้างละเท่าไร</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{1.020 - 0.980}{2} = 0.02$ · ถ้าตอบ 0.04 คือความกว้างทั้งช่วง ไม่ใช่ข้างละ</p>
-    </li>
-    <li data-answer="1">
-      <p><strong>ขั้น 2</strong> — ค่านั้นเป็นกี่เท่าของ <code>scale</code> ในบล็อก likelihood</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{0.02}{0.02} = 1$ · ความไม่แน่นอนของ $r$ ทั้งหมดมาจากข้อมูล prior แทบไม่ได้บีบเพิ่ม
-      เพราะแถบ $x \approx y$ ตัดวงแหวนตามทิศ ไม่ได้ตัดตามรัศมี</p>
-    </li>
-    <li data-answer="1.95" data-alt="1.9|2|1.950">
-      <p><strong>ขั้น 3</strong> — ความกว้างทั้งช่วง 95% ของ $r$ เป็นกี่เท่าของความกว้างทั้งช่วง 68% (ใช้ตัวเลขในตาราง · ทศนิยมสองตำแหน่ง)</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{1.039 - 0.961}{1.020 - 0.980} = \tfrac{0.078}{0.040} = 1.95$ ใกล้ 2 ซึ่งคือ $2\sigma$ เทียบ $1\sigma$ ของระฆัง ·
-      posterior ของ $r$ จึงเกือบเป็นระฆังพอดี · ทำแบบเดียวกันกับ $x$ ได้ $\tfrac{0.587}{0.298} \approx 1.97$ ก็ใกล้ 2 แต่ช่วงไม่สมมาตรรอบ mean เพราะ posterior ของ $x$ เบี้ยว</p>
-    </li>
-  </ol>
-  <p class="fb">ช่วง 68% ข้างละ ≈ sd · ช่วง 95% ≈ สองเท่า ถ้า posterior เป็นระฆัง</p>
+  <p class="fb">sampled = มี prior · derived = คำนวณจากตัวอื่น · หนึ่งมิติกว้างไม่ได้แปลว่าข้อมูลไร้ประโยชน์</p>
 </div>
 
 <h2>อ่านต่อ</h2>
-<p>ตอนนี้อ่าน [C] §IV.A–D หน้า 3–6 กับรูป 2 และรูป 4 ได้ทั้งหมดแล้ว ·
-นี่คือบทสุดท้ายของช่วง 1 (หาค่าพารามิเตอร์) · ช่วงถัดไปคือการ<strong>เทียบโมเดล</strong>: ถ้ามีสองทฤษฎี จะบอกได้อย่างไรว่าข้อมูลชอบอันไหน ซึ่งต้องใช้ evidence ตัวหารที่เราทิ้งมาตลอดตั้งแต่ T1
+<p>ตอนนี้อ่าน [C] §IV.A–D หน้า 3–6 กับรูป 2 และรูป 4 ได้แล้ว ·
+นี่คือบทสุดท้ายของช่วง 1 (หาค่าพารามิเตอร์) · ช่วงถัดไปคือการ<strong>เทียบโมเดล</strong>: ถ้ามีสองทฤษฎี จะบอกได้อย่างไรว่าข้อมูลชอบอันไหน ซึ่งต้องใช้ evidence ตัวหารที่เราทิ้งมาตั้งแต่ T1
 <span class="src">J. Torrado &amp; A. Lewis, <em>Cobaya</em>, arXiv:2005.05290 · A. Lewis, GetDist, arXiv:1910.13970</span></p>
 
 <div class="ask">
