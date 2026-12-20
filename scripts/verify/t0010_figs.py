@@ -11,7 +11,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-LESSON = ROOT / "lessons" / "t0010-evidence.html"
+LESSON = ROOT / "lessons" / "t0010-evidence-1.html"   # รูปทั้งสองอยู่ในภาค 1
 FONT = 'font-family="Sarabun, sans-serif" fill="currentColor"'
 RED, BLUE, ORANGE, GREEN = "#d62728", "#3b6fb6", "#c8692a", "#2ca02c"
 

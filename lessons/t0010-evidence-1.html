@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thesis บทที่ 9 · โมเดลไหนดีกว่า</title>
+<title>Thesis บทที่ 9.1 · โมเดลไหนดีกว่า</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400&display=swap">
 <link rel="stylesheet" href="../assets/lesson.css">
@@ -16,10 +16,10 @@
 </head>
 <body>
 
-<h1>Thesis บทที่ 9 · โมเดลไหนดีกว่า</h1>
-<p class="meta">เส้นทาง thesis · ช่วง 2 บทแรก · ต่อจาก <a href="t0009-cobaya.html">T8 ส่งงานให้ Cobaya</a> · ~40 นาที ·
-[T] Trotta, <em>Bayes in the sky</em> §4.1–4.2 สมการ (17)–(21) และตาราง 1 ·
-[B] Trotta, <em>Bayesian Methods in Cosmology</em> §4.1–4.2 หน้า 55–59 สมการ (164)–(169) ตาราง 2 · แบบฝึก 4.6 (i)(ii) และเฉลยหน้า 70–71 ·
+<h1>Thesis บทที่ 9.1 · โมเดลไหนดีกว่า</h1>
+<p class="meta">เส้นทาง thesis · ช่วง 2 บทแรก (ภาค 1 จาก 2) · ต่อจาก <a href="t0009-cobaya.html">T8 ส่งงานให้ Cobaya</a> · ~30 นาที ·
+[T] Trotta, <em>Bayes in the sky</em> §4.1–4.2 สมการ (19)–(20) และตาราง 1 ·
+[B] Trotta, <em>Bayesian Methods in Cosmology</em> §4.1–4.2.1 หน้า 55–57 สมการ (166)–(167) ตาราง 2 · แบบฝึก 4.6 (ii) และเฉลยหน้า 71 ·
 แผนที่ทั้งเส้นทางอยู่ใน <a href="../reference/thesis-roadmap.html">ชีทแผนที่ paper</a></p>
 
 <h2>⓪ คำถามเปลี่ยนไป</h2>
@@ -82,7 +82,7 @@
 </div>
 
 <p>ตรวจด้วยสูตรล่าง: $\chi^2_N = 1.85^2 = 3.42$ · $\chi^2_E = 0.325^2 = 0.11$ · $\ln B_{EN} = \tfrac12(3.42 - 0.11) = 1.66$ · $e^{1.66} \approx 5.25$ ตรงกับข้างบน ·
-เฉลยของ [B] หน้า 71 ได้ "B ∼ 5" เหมือนกัน · ส่วนอีกคณะหนึ่ง (Crommelin) วัดได้แม่นกว่ามาก ซึ่งเป็นข้อ 1 ของ "ลองเอง"</p>
+เฉลยของ [B] หน้า 71 ได้ "B ∼ 5" เหมือนกัน · ส่วนอีกคณะหนึ่ง (Crommelin) วัดได้แม่นกว่ามาก ซึ่งอยู่ใน "ลองเอง" ข้อ 2</p>
 
 <h2>② Bayes factor เปลี่ยนความเชื่ออย่างไร</h2>
 
@@ -120,6 +120,14 @@ Eddington ได้ $\ln B = 1.66$ อยู่ระหว่าง 1.0 กั�
 [T] §4.2 เทียบกับการพนันว่า odds 150 : 1 คือระดับที่ "many of us would feel … a fairly strong disincentive towards betting a large sum of money" และชี้ว่าการขยับขึ้นหนึ่งขั้นในตาราง
 "requires about an order of magnitude more support" คือต้องได้หลักฐานเพิ่มราวสิบเท่า</p>
 
+<h3>ข้อมูลหลายชุด · Bayes factor คูณกัน</h3>
+
+<p>ถ้าวัดสองครั้งแบบอิสระกัน โอกาสที่จะได้ทั้งสองผลคือโอกาสของผลแรกคูณโอกาสของผลที่สอง ·
+สำหรับทฤษฎีที่ไม่มีพารามิเตอร์ evidence จึงคูณกัน และ Bayes factor ก็คูณกัน: $B = B_1 \times B_2$ (ตัวห้อย 1, 2 = ข้อมูลชุดที่ 1, 2) ·
+พอใส่ ln ผลคูณกลายเป็นผลบวก $\ln B = \ln B_1 + \ln B_2$ ซึ่งคือเรื่องเดียวกับ "$\chi^2$ ของข้อมูลอิสระบวกกัน" ใน T4 ·
+ตัวอย่าง: รวม Eddington ($\ln B = 1.66$) กับ Crommelin ($\ln B = 22.94$) ได้ $\ln B = 24.60$ ·
+ทำแบบเดียวกันได้ทีละชุดตามลำดับเวลา: odds หลังชุดแรกกลายเป็น odds ก่อนของชุดที่สอง เหมือนลูกบอลลูกถัดไปใน T0</p>
+
 <h2>③ ทำไมโมเดลที่กว้างกว่าถึงเสียเปรียบ · หมอดูสองคน</h2>
 
 <p>ก่อนไปถึงโมเดลที่มีพารามิเตอร์ ลองดูเรื่องที่ไม่มีฟิสิกส์เลยก่อน ·
@@ -138,121 +146,50 @@ B ไม่ได้ผิดอะไร แต่เขาเผื่อไ�
 โมเดลที่ทำนายกว้าง ไม่เคยแพ้ขาดแต่ก็ไม่เคยชนะมาก · ไม่ต้องมีกฎพิเศษ "ให้เลือกตัวที่ง่าย" มาบังคับ
 มันออกมาเองจากการที่ความน่าจะเป็นรวมกันได้ 1 · [T] §4.1 สรุปว่า "it is the number of free parameters and their prior range that control the strength of the Occam's razor effect"</p>
 
-<h2>④ โมเดลที่มีพารามิเตอร์ · evidence คือค่าเฉลี่ยของ likelihood</h2>
-
-<p>โมเดลที่มีพารามิเตอร์ก็คือหมอดู B · prior ของพารามิเตอร์คือการแบ่งเดิมพันไปตามค่าต่าง ๆ ·
-ค่า $\theta$ แต่ละค่าให้ likelihood ต่างกัน evidence จึงเป็นผลรวมของ (เดิมพันที่วางไว้ที่ $\theta$) × (likelihood ที่ $\theta$) ทุกค่า ·
-พอ $\theta$ เป็นจำนวนจริง ผลรวมกลายเป็นอินทิเกรต</p>
-
 <div class="key">
-  <div class="eq" data-eqno="3">$$ p(d\,|\,\mathcal M) \;=\; \int p(d\,|\,\theta, \mathcal M)\; p(\theta\,|\,\mathcal M)\; d\theta $$</div>
-  <p>$p(d\,|\,\theta, \mathcal M)$ คือ likelihood ที่ใช้มาตลอด · $p(\theta\,|\,\mathcal M)$ คือ prior · อินทิเกรตทั่วช่วงของ prior ·
-  [B] (164) หน้า 56 · [T] (17) · [B] อ่านมันว่า "the average of the likelihood under the prior" คือ<strong>ค่าเฉลี่ยของ likelihood โดยถ่วงด้วย prior</strong> ·
-  นี่คือตัวหารของ Bayes theorem ใน T1 เป๊ะ แค่ตอนนี้เขียน $\mathcal M$ ไว้ให้เห็นว่ามันเป็นของโมเดลไหน</p>
-</div>
-
-<h3>ตัวอย่าง: ต้องเพิ่มพารามิเตอร์ใหม่ไหม</h3>
-
-<p>สมมติมีพารามิเตอร์ใหม่ $\theta$ (เช่นความโค้งของเอกภพ) และมีสองโมเดล (ตัวเลขสมมติทั้งหมด):</p>
-<ul>
-<li><strong>$\mathcal M_0$</strong>: $\theta = 0$ พอดี ไม่มีพารามิเตอร์ให้ปรับ (เหมือนหมอดู A)</li>
-<li><strong>$\mathcal M_1$</strong>: $\theta$ เป็นค่าใดก็ได้ในช่วงกว้าง $\Delta = 1$ (จาก $-0.5$ ถึง $0.5$) prior แบน (เหมือนหมอดู B)</li>
-</ul>
-<p>วัดได้ $\hat\theta = 0.01 \pm 0.01$ ($\hat\theta$ อ่านว่า theta-hat คือค่าที่วัดได้ · $\sigma = 0.01$) ซึ่งห่างจาก 0 ไป $\lambda = \hat\theta/\sigma = 1$ σ</p>
-
-<p><strong>evidence ของ $\mathcal M_0$</strong> ทำแบบ ① คือความสูงของ likelihood ที่ $\theta = 0$ ·
-แต่คราวนี้<strong>ต้องเก็บค่าคงที่หน้าระฆังไว้</strong> เพราะอีกฝั่งไม่ได้เป็นความสูงของระฆังใบเดียวกัน (เดี๋ยวจะเห็น):
-$p(d\,|\,\mathcal M_0) = \tfrac{1}{\sqrt{2\pi}\,\sigma}\,e^{-\lambda^2/2} = \tfrac{1}{2.507 \times 0.01} \times e^{-1/2} = 39.89 \times 0.607 = 24.2$</p>
-
-<p><strong>evidence ของ $\mathcal M_1$</strong> ใช้สมการ (3) · prior แบนกว้าง $\Delta$ จึงสูง $\tfrac{1}{\Delta}$ ตลอดช่วง (แบบ prior ใน T8 ข้อ 1) ·
-ดึง $\tfrac1\Delta$ ออกนอกอินทิเกรตได้ เหลือ $\tfrac1\Delta \int (\text{likelihood})\,d\theta$ ·
-likelihood ที่มีค่าคงที่ครบเป็นระฆังที่<strong>พื้นที่ใต้กราฟเท่ากับ 1</strong> (T1) และระฆังกว้าง 0.01 อยู่ในช่วง $-0.5$ ถึง $0.5$ ทั้งใบ อินทิเกรตจึงได้ 1 ·
-เหลือ $p(d\,|\,\mathcal M_1) = \tfrac{1}{\Delta} = 1$ · ฝั่งนี้เป็น<em>พื้นที่</em> ฝั่ง $\mathcal M_0$ เป็น<em>ความสูง</em> ค่าคงที่หน้าระฆังจึงตัดกันไม่ได้</p>
-
-<p>ได้ $B_{01} = 24.2 \div 1 = 24.2$ · $\ln B_{01} = 3.19$ · <strong>moderate evidence ข้าง $\mathcal M_0$</strong> · ไม่ต้องเพิ่มพารามิเตอร์ ·
-สังเกตว่า evidence ของ $\mathcal M_1$ ออกมาเท่ากับความสูงของ prior พอดี: ถ้า likelihood แคบกว่า prior มาก ๆ
-<strong>evidence ของโมเดลที่มีพารามิเตอร์ ≈ ความสูงของ prior ตรงที่ข้อมูลชี้</strong> · prior ยิ่งกว้าง ยิ่งเตี้ย ยิ่งเสียเปรียบ ตรงกับหมอดู B ที่กระจายเดิมพัน</p>
-
-<div class="key">
-  <div class="eq" data-eqno="4">$$ B_{01} \;=\; \underbrace{\frac{\Delta}{\sqrt{2\pi}\,\sigma}}_{\text{Occam}} \; \times \; e^{-\lambda^2/2} $$</div>
-  <p>ใช้ได้เมื่อ $\mathcal M_0$: $\theta = 0$ · $\mathcal M_1$: prior แบนกว้าง $\Delta$ ครอบ 0 · วัดได้ $\hat\theta \pm \sigma$ โดยระฆังอยู่ในช่วง prior ทั้งใบ · $\lambda = |\hat\theta|/\sigma$ ·
-  มาจาก evidence ของ $\mathcal M_0$ (ความสูงของ likelihood ที่ 0) หารด้วย evidence ของ $\mathcal M_1$ ($\tfrac1\Delta$)</p>
-  <p>ตัวแรก ≈ prior กว้างกว่า likelihood กี่เท่า คือส่วนที่ $\mathcal M_1$ "เผื่อไว้เสียเปล่า" ([B] หน้า 58: "the volume of 'wasted' parameter space") เป็นรางวัลของ $\mathcal M_0$ ·
-  ตัวที่สองลดลงเร็วมากเมื่อค่าที่วัดได้ห่างจาก 0 เป็นรางวัลของ $\mathcal M_1$</p>
-</div>
-
-<p>ใช้สมการ (4) กับ $\Delta = 1$ และ $\sigma = 0.01$ (ตัวแรก $= 39.89$) แล้วเลื่อนค่าที่วัดได้ออกห่างจาก 0 ทีละ σ:</p>
-
-<table>
-<thead><tr><th>ห่างจาก 0 ($\lambda$)</th><th>$e^{-\lambda^2/2}$</th><th>$B_{01}$</th><th>$\ln B_{01}$</th><th>อ่านตาราง Jeffreys</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>0.607</td><td>24.2</td><td>3.19</td><td>moderate ข้าง $\mathcal M_0$</td></tr>
-<tr><td>2</td><td>0.135</td><td>5.40</td><td>1.69</td><td>weak ข้าง $\mathcal M_0$</td></tr>
-<tr><td>3</td><td>0.0111</td><td>0.443</td><td>−0.81</td><td>inconclusive</td></tr>
-<tr><td>5</td><td>3.7 × 10<sup>−6</sup></td><td>1.5 × 10<sup>−4</sup></td><td>−8.81</td><td>strong ข้าง $\mathcal M_1$</td></tr>
-</tbody>
-</table>
-
-<p>แถวที่สองน่าตกใจที่สุด: วัดได้ห่างจาก 0 ถึง $2\sigma$ ซึ่งหลายคนจะเรียกว่า "เห็นสัญญาณ" แต่ข้อมูลกลับ<em>เข้าข้างโมเดลที่ไม่มีพารามิเตอร์ใหม่</em> ห้าเท่า ·
-[B] หน้า 59 สรุปว่า "results in the 2–3 sigma range, which are fairly typical in cosmology, can only support the more complex model in a very mild way at best …
-while actually being most of the time either inconclusive or in favour of the simpler hypothesis"</p>
-
-<p><strong>prior ของพารามิเตอร์มีผลต่อคำตอบ</strong> ซึ่งต่างจาก Level 1 ที่ข้อมูลกลบ prior ได้ (T1) · $\Delta$ อยู่ในสมการ (4) ตรง ๆ ·
-[T] §4.1 จึงย้ำว่า prior ต้องมาจากทฤษฎี "independently of experimental constraints we might already be aware of" ห้ามเลือกให้แคบเพราะเห็นข้อมูลแล้ว</p>
-
-<p>ของเล่นข้างล่างวาด prior ของ $\mathcal M_1$ เป็นกล่องสีน้ำเงิน · เข็มสีส้มคือ $\mathcal M_0$ · จุดสีส้มคือความสูงของ likelihood ที่ 0 (evidence ของ $\mathcal M_0$) ·
-<strong>ลองสามอย่าง</strong>: ① เลื่อน "วัดได้" จาก 0 ไป 0.05 ดูว่า $B_{01}$ เปลี่ยนข้างตรงไหน · ② ตั้งวัดได้ 0.02 แล้วลด $\Delta$ จาก 1 ลงไปเรื่อย ๆ ดูว่าเมื่อไร $\mathcal M_1$ กลับมาชนะ ·
-③ ตั้ง $\Delta$ เล็กมาก (0.02) แล้วดูว่าเมื่อหางของระฆังหลุดกล่อง ตัวเลขบอกอะไร</p>
-
-<div class="bayes-occam" data-m="0.01" data-s="0.01" data-d="1"></div>
-
-<p>สมการ (4) ใช้ prior แบนเพราะคิดง่ายที่สุด · [B] (168) หน้า 58 (= [T] (21)) ทำตัวอย่างเดียวกันแต่ให้ prior ของ $\mathcal M_1$ เป็นระฆังกว้าง $\Sigma$ แทนกล่อง:
-$$ B_{01} = \sqrt{1 + (\sigma/\Sigma)^{-2}}\;\exp\!\left(-\frac{\lambda^2}{2\left(1 + (\sigma/\Sigma)^2\right)}\right) $$
-เมื่อ $\sigma \ll \Sigma$ ตัวนี้เหลือ $\tfrac{\Sigma}{\sigma}\,e^{-\lambda^2/2}$ ([B] (169) เขียนเป็น $\ln B_{01} \approx \ln(\Sigma/\sigma) - \lambda^2/2$) ·
-เทียบกับสมการ (4): กล่องกว้าง $\Delta$ สูง $\tfrac1\Delta$ · ระฆังกว้าง $\Sigma$ สูง $\tfrac{1}{\sqrt{2\pi}\Sigma}$ ที่ 0 · แทนความสูงอันหนึ่งด้วยอีกอันก็ได้สูตรเดียวกัน
-คือหลักเดิม "evidence ≈ ความสูงของ prior ตรงที่ข้อมูลชี้" · สมการนี้ยังไม่ต้องใช้ทำข้อไหน ยกมาให้จำหน้าตาได้เวลาเปิด paper</p>
-
-<h2>⑤ เหรียญ · ยุติธรรม หรือ ลำเอียงไม่รู้เท่าไร</h2>
-
-<p>[B] แบบฝึก 4.6 (i) หน้า 68: โยนเหรียญ $N$ ครั้ง ออกหัว $H$ ครั้ง · สองโมเดล</p>
-<ul>
-<li><strong>$\mathcal M_0$ เหรียญยุติธรรม</strong>: โอกาสออกหัว $p = \tfrac12$ พอดี · evidence คือ binomial ที่คุ้นกัน $p(H\,|\,\mathcal M_0) = \binom{N}{H}\big/2^N$</li>
-<li><strong>$\mathcal M_1$ เหรียญลำเอียง แต่ไม่รู้เท่าไร</strong>: $p$ เป็นค่าใดก็ได้ใน 0 ถึง 1 prior แบน (สูง 1 ตลอดช่วง)</li>
-</ul>
-
-<p>evidence ของ $\mathcal M_1$ ใช้สมการ (3): likelihood คือ $\binom{N}{H}p^H(1-p)^{N-H}$ · prior คือ 1 ·
-$$ p(H\,|\,\mathcal M_1) = \int_0^1 \binom{N}{H}\,p^H(1-p)^{N-H}\cdot 1\;dp = \frac{1}{N + 1} $$
-อินทิเกรตนี้ใช้เป็น<strong>สูตรสำเร็จ</strong>ได้เลย (เป็นอินทิเกรตชื่อ Beta ซึ่งไม่ต้องรู้จักในบทนี้) · ตรวจกรณีเล็กด้วยกฎยกกำลังได้:
-$N = 1, H = 1$: $\int_0^1 p\,dp = \tfrac12$ ✓ · $N = 2, H = 1$: $2\int_0^1 (p - p^2)\,dp = 2\left(\tfrac12 - \tfrac13\right) = \tfrac13$ ✓</p>
-
-<p>ความหมาย: $\tfrac{1}{N+1}$ <strong>ไม่ขึ้นกับ $H$</strong> · โมเดลลำเอียงแบ่งเดิมพันเท่ากันทุกผลลัพธ์ $H = 0, 1, \dots, N$ ซึ่งมี $N + 1$ แบบ คือหมอดู B ที่ทำนายว่า "ออกอะไรก็ได้" ·
-ส่วนเหรียญยุติธรรมวางเดิมพันกองไว้ตรงกลาง (ราว $H = N/2$) คือหมอดูที่ทำนายแคบกว่า</p>
-
-<p>ตัวอย่าง: โยน 4 ครั้ง ออกหัวทั้ง 4 · $p(4\,|\,\mathcal M_0) = \tfrac{1}{16}$ · $p(4\,|\,\mathcal M_1) = \tfrac15$ ·
-$B_{10} = \tfrac15 \div \tfrac1{16} = 3.2$ · $\ln B_{10} = 1.16$ เป็นแค่ weak evidence ว่าเหรียญลำเอียง ทั้งที่ออกหัวทุกครั้ง เพราะข้อมูลแค่ 4 ครั้ง</p>
-
-<p>ของเล่น: แท่งสีแดงคือเดิมพันของเหรียญยุติธรรมในแต่ละ $H$ · เส้นสีน้ำเงินคือเดิมพันของเหรียญลำเอียง (เท่ากันหมด) · กรอบคือ $H$ ที่ออกจริง ·
-evidence คือความสูงตรงกรอบ · ลองหาว่าที่ $N = 10$ ต้องออกหัวกี่ครั้งเส้นน้ำเงินจึงเริ่มสูงกว่าแท่งแดง</p>
-
-<div class="bayes-coin" data-n="10" data-h="7"></div>
-
-<p>โจทย์จริงของ [B] คือ $N = 250$, $H = 140$ (ออกหัว 56%) · เฉลย [B] (189) หน้า 70 ได้ $B_{10} \approx 0.48$ ·
-น้อยกว่า 1 แปลว่าข้อมูล<em>เข้าข้างเหรียญยุติธรรม</em>ราว 2 : 1 ·
-[B] ชี้ต่อว่าการทดสอบแบบ p-value ที่คุ้นกันในสถิติ ม.ปลาย ให้ผลตรงข้าม คือ "ปฏิเสธ" เหรียญยุติธรรม (p-value ≈ 0.033) · ความขัดกันนี้เป็นหัวข้อของ T12</p>
-
-<div class="key">
-  <strong>ยังไม่แตะโดยตั้งใจ</strong> — evidence ของโมเดลจริงที่มีหลายพารามิเตอร์คำนวณยาก เพราะสมการ (3) เป็นอินทิเกรตหลายมิติ และ MCMC ของ T6–T8 ไม่ได้ให้ตัวหารนี้ (มันทิ้งไปในกฎรับ) ·
-  วิธีประมาณ (Laplace · Savage–Dickey) คือ T10 · วิธีคำนวณด้วยตัวเลข (nested sampling ซึ่งเป็นหลักของ PolyChord ที่ Cobaya เรียกใช้ได้) คือ T11 ·
-  p-value กับ Bayes factor คือ T12 · พารามิเตอร์ที่ข้อมูลบีบไม่ได้เลย ($\sigma \approx \Delta$) ไม่ถูกลงโทษ ([B] หน้า 59) ซึ่งต้องใช้เรื่อง complexity ใน T13
+  <strong>ยังไม่แตะโดยตั้งใจ</strong> — ทุกโมเดลในภาคนี้ไม่มีพารามิเตอร์ให้ปรับ (หรือมีเดิมพันเป็นช่อง ๆ แบบหมอดู) ·
+  evidence ของโมเดลที่มีพารามิเตอร์ต่อเนื่อง (ต้องอินทิเกรต) และเหตุผลที่ "วัดได้ห่าง 2σ" ยังไม่พอให้เพิ่มพารามิเตอร์ใหม่ อยู่ใน <a href="t0010-evidence-2.html">T9.2</a>
 </div>
 
 <h2>ลองเอง</h2>
 <div id="score"></div>
 
-<p class="meta">ข้อ 1 ใช้สมการ (1) แบบ ① · ข้อ 2 ใช้สมการ (2) · ข้อ 3 ใช้ ③ · ข้อ 4 ใช้สมการ (3) แบบ ⑤ · ข้อ 5 ใช้สมการ (3)(4) · ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
+<p class="meta">ข้อ 1–2 ใช้สมการ (1) แบบ ① · ข้อ 3–4 ใช้สมการ (2) และตาราง Jeffreys · ข้อ 5 ใช้ "ข้อมูลหลายชุด" · ข้อ 6–7 ใช้ ③ · ตอบเศษส่วนหรือทศนิยมก็ได้ · ใบงาน PDF ส่งแยกให้</p>
 
 <div class="quiz" data-steps>
-  <h3>ข้อ 1 ⭐ · Einstein กับ Newton อีกคณะหนึ่ง</h3>
+  <h3>ข้อ 1 ⭐ · สองทฤษฎี หนึ่งการวัด</h3>
+  <p>ทฤษฎี A ทำนายว่าค่าที่วัดต้องเป็น 10 · ทฤษฎี B ทำนาย 14 · ทั้งสองไม่มีพารามิเตอร์ · วัดได้ <strong>11 ± 2</strong> ·
+  evidence ของแต่ละทฤษฎีคือความสูงของ likelihood ที่คำทำนายของมัน ซึ่งเป็น $e^{-\chi^2/2}$ โดย $\chi^2 = \lambda^2$ ($\lambda$ = ห่างกี่ σ) ·
+  ดังนั้น $\ln B_{AB} = \tfrac12\left(\chi^2_B - \chi^2_A\right)$</p>
+  <ol class="steps">
+    <li data-answer="0.5" data-alt="1/2|.5">
+      <p><strong>ขั้น 1</strong> — ค่าที่วัดได้ห่างจากคำทำนายของ A กี่ σ</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{|11 - 10|}{2} = 0.5$ · ถ้าได้ 1 คือยังไม่ได้หารด้วย σ = 2</p>
+    </li>
+    <li data-answer="1.5" data-alt="3/2">
+      <p><strong>ขั้น 2</strong> — ห่างจากคำทำนายของ B กี่ σ</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{|11 - 14|}{2} = 1.5$ (ระยะเป็นค่าบวกเสมอ)</p>
+    </li>
+    <li data-answer="1">
+      <p><strong>ขั้น 3</strong> — $\ln B_{AB}$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\chi^2_B = 2.25$ · $\chi^2_A = 0.25$ · $\tfrac12(2.25 - 0.25) = 1$ ·
+      ถ้าได้ 0.5 คือเอาระยะมาลบกันก่อนยกกำลัง ($\tfrac12(1.5 - 0.5)$) · ถ้าได้ −1 คือลบกลับข้าง (A อยู่บน A ใกล้กว่า จึงต้องเป็นบวก)</p>
+    </li>
+    <li data-answer="2.718" data-alt="2.72|2.7|e">
+      <p><strong>ขั้น 4</strong> — $B_{AB}$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$e^{1} \approx 2.72$ · ข้อมูลนี้เกิดง่ายกว่าราว 2.7 เท่าถ้า A ถูก · $\ln B = 1$ พอดีคือเส้นแรกของตาราง Jeffreys (weak evidence) ·
+      ถ้าได้ 1 คือหยุดที่ $\ln B$ ยังไม่ได้ยก $e$</p>
+    </li>
+  </ol>
+  <p class="fb">ทฤษฎีที่ไม่มีพารามิเตอร์: $\ln B$ = ครึ่งหนึ่งของผลต่าง $\chi^2$</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 2 ⭐ · Einstein กับ Newton อีกคณะหนึ่ง</h3>
   <p>Einstein ทำนายมุมเบน 1.74 arcsec · Newton ทำนาย 0.87 arcsec · ทั้งสองไม่มีพารามิเตอร์ ·
   คณะของ Crommelin (สุริยุปราคาเดียวกัน ปี 1919) วัดได้ <strong>1.98 ± 0.16 arcsec</strong> ·
   evidence ของแต่ละทฤษฎีคือความสูงของ likelihood ที่คำทำนายของมัน ซึ่งเป็น $e^{-\chi^2/2}$ โดย $\chi^2 = \lambda^2$ ($\lambda$ = ห่างกี่ σ) ·
@@ -286,7 +223,36 @@ evidence คือความสูงตรงกรอบ · ลองหา�
 </div>
 
 <div class="quiz" data-steps>
-  <h3>ข้อ 2 ⭐ · odds ก่อน × Bayes factor = odds หลัง (สมการ 2)</h3>
+  <h3>ข้อ 3 ⭐ · แปลง B · ln B · ความน่าจะเป็น</h3>
+  <p>ln ในข้อนี้คือ log ฐาน $e$ (ตาราง Jeffreys ใช้ฐานนี้) · ถ้าเชื่อสองโมเดลเท่ากันก่อนเห็นข้อมูล และมีแค่สองโมเดล:
+  odds หลัง $= B$ ⇒ ความน่าจะเป็นของโมเดลบนเศษ $= \tfrac{B}{B + 1}$ · $B_{10} = 1/B_{01}$</p>
+  <ol class="steps">
+    <li data-answer="3.00" data-alt="2.996|3|3.0|2.99">
+      <p><strong>ขั้น 1</strong> — $B_{01} = 20$ · $\ln B_{01}$ เท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\ln 20 \approx 3.00$ · อยู่ระหว่าง 2.5 กับ 5.0 จึงเป็น moderate evidence ข้าง $\mathcal M_0$ · ถ้าได้ 1.30 คือใช้ log ฐาน 10</p>
+    </li>
+    <li data-answer="20/21" data-alt="0.952|0.95">
+      <p><strong>ขั้น 2</strong> — $B_{01} = 20$ เดิม · ความน่าจะเป็นที่ $\mathcal M_0$ ถูก หลังเห็นข้อมูล</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\tfrac{20}{21} \approx 0.952$ · ถ้าได้ $\tfrac{1}{20}$ หรือ 0.05 คือคิดเป็น "โอกาสที่ผิด" แบบสลับข้าง · โอกาสที่ $\mathcal M_1$ ถูกคือ $\tfrac1{21}$</p>
+    </li>
+    <li data-answer="4">
+      <p><strong>ขั้น 3</strong> — อีกข้อมูลหนึ่งได้ $B_{01} = \tfrac14$ · $B_{10}$ เท่าไร</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$1 \div \tfrac14 = 4$ · $B_{01}$ น้อยกว่า 1 คือข้อมูลเข้าข้าง $\mathcal M_1$ · กลับเศษส่วนก็อ่านเป็น "เข้าข้าง $\mathcal M_1$ สี่เท่า"</p>
+    </li>
+    <li data-answer="1.386" data-alt="1.39|1.4|1.3863">
+      <p><strong>ขั้น 4</strong> — $\ln B_{10}$ ของขั้น 3</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\ln 4 \approx 1.39$ · weak evidence ข้าง $\mathcal M_1$ · และ $\ln B_{01} = -1.39$ เลขเดียวกันแค่เปลี่ยนเครื่องหมาย ตาราง Jeffreys จึงดูที่ $|\ln B|$</p>
+    </li>
+  </ol>
+  <p class="fb">กลับข้างโมเดล = กลับเศษส่วน = เปลี่ยนเครื่องหมายของ ln</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 4 ⭐ · odds ก่อน × Bayes factor = odds หลัง (สมการ 2)</h3>
   <p>ข้อมูลของ Eddington ให้ $B_{EN} = 5$ (ข้าง Einstein) · มีแค่สองทฤษฎีให้เลือก ·
   สมการ (2): odds หลัง = $B$ × odds ก่อน · odds $= r$ ⇒ ความน่าจะเป็นของโมเดลบนเศษ $= \tfrac{r}{r + 1}$</p>
   <ol class="steps">
@@ -315,7 +281,31 @@ evidence คือความสูงตรงกรอบ · ลองหา�
 </div>
 
 <div class="quiz" data-steps>
-  <h3>ข้อ 3 ⭐⭐ · หมอดูสองคน</h3>
+  <h3>ข้อ 5 ⭐⭐ · วัดหลายครั้ง</h3>
+  <p>ทฤษฎีสองตัวไม่มีพารามิเตอร์ · ทำการทดลองอิสระกันสามครั้ง แต่ละครั้งได้ Bayes factor <strong>3</strong> ข้างทฤษฎีแรก ·
+  ข้อมูลอิสระ ⇒ Bayes factor ของแต่ละชุดคูณกัน · ก่อนทดลองเชื่อสองทฤษฎีเท่ากัน</p>
+  <ol class="steps">
+    <li data-answer="27">
+      <p><strong>ขั้น 1</strong> — Bayes factor รวมทั้งสามครั้ง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$3 \times 3 \times 3 = 27$ · ถ้าได้ 9 คือบวกกัน ($3 + 3 + 3$) · ผลบวกใช้กับ $\ln B$ ไม่ใช่กับ $B$</p>
+    </li>
+    <li data-answer="3.296" data-alt="3.3|3.30|3.29">
+      <p><strong>ขั้น 2</strong> — $\ln B$ รวม</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">$\ln 27 \approx 3.30$ หรือ $3 \times \ln 3 = 3 \times 1.099$ ได้เท่ากัน · แต่ละครั้งได้แค่ weak ($\ln 3 = 1.10$) แต่รวมกันเป็น moderate</p>
+    </li>
+    <li data-answer="27/28" data-alt="0.964|0.96">
+      <p><strong>ขั้น 3</strong> — ความน่าจะเป็นที่ทฤษฎีแรกถูก หลังทดลองครบสามครั้ง</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">odds ก่อน 1 · odds หลัง 27 · $\tfrac{27}{28} \approx 0.964$ · ทำทีละครั้งก็ได้ผลเดียวกัน: $\tfrac34 \to \tfrac{9}{10} \to \tfrac{27}{28}$ (odds 3 → 9 → 27)</p>
+    </li>
+  </ol>
+  <p class="fb">ข้อมูลอิสระ: B คูณกัน · ln B บวกกัน · หลักฐานอ่อน ๆ หลายชุดรวมกันเป็นหลักฐานแรงได้</p>
+</div>
+
+<div class="quiz" data-steps>
+  <h3>ข้อ 6 ⭐⭐ · หมอดูสองคน</h3>
   <p>ในถุงมีลูกบอลเลข 1 ถึง 20 หยิบออกมาหนึ่งลูก ·
   <strong>หมอดู A</strong> ทำนายว่า "ออกเลขคู่ตัวใดตัวหนึ่งใน 2, 4, 6, 8" (แบ่งเดิมพันเท่ากัน) ·
   <strong>หมอดู B</strong> ทำนายว่า "ออกเลขใดก็ได้ 1 ถึง 20" (แบ่งเดิมพันเท่ากัน) ·
@@ -347,86 +337,39 @@ evidence คือความสูงตรงกรอบ · ลองหา�
 </div>
 
 <div class="quiz" data-steps>
-  <h3>ข้อ 4 ⭐⭐ · เหรียญสิบครั้ง</h3>
-  <p>โยนเหรียญ 10 ครั้ง ออกหัว 9 ครั้ง · $\mathcal M_0$: เหรียญยุติธรรม $p = \tfrac12$ · $\mathcal M_1$: $p$ เป็นค่าใดก็ได้ใน 0 ถึง 1 prior แบน (สูง 1) ·
-  likelihood ของการออกหัว $H$ ครั้งใน $N$ ครั้งเมื่อโอกาสออกหัวคือ $p$: $\binom{N}{H}p^H(1-p)^{N-H}$ ·
-  สูตรสำเร็จ: $\int_0^1 \binom{N}{H}p^H(1-p)^{N-H}\,dp = \tfrac{1}{N + 1}$</p>
+  <h3>ข้อ 7 ⭐⭐⭐ · หมอดูที่แบ่งเดิมพันไม่เท่ากัน</h3>
+  <p>ในถุงมีลูกบอลเลข 1 ถึง 10 หยิบออกมาหนึ่งลูก · เดิมพันของแต่ละคนรวมกันได้ 1 ·
+  <strong>หมอดู C</strong>: เลข 7 ได้ $\tfrac12$ · เลข 6 และ 8 ได้เลขละ $\tfrac14$ ·
+  <strong>หมอดู B</strong>: เลข 5, 6, 7, 8, 9 ได้เลขละ $\tfrac15$ ·
+  evidence = เดิมพันที่วางไว้ตรงเลขที่ออกจริง</p>
   <ol class="steps">
-    <li data-answer="10/1024" data-alt="5/512|0.00977|0.0098|0.009766">
-      <p><strong>ขั้น 1</strong> — evidence ของ $\mathcal M_0$ คือ $p(H = 9\,|\,\mathcal M_0)$</p>
+    <li data-answer="1/4" data-alt="0.25|.25">
+      <p><strong>ขั้น 1</strong> — ลูกที่ออกคือ 8 · evidence ของหมอดู C</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">แทน $p = \tfrac12$: $\binom{10}{9}\left(\tfrac12\right)^{9}\left(\tfrac12\right)^{1} = \tfrac{10}{1024} \approx 0.0098$ ·
-      ถ้าได้ $\tfrac{1}{1024}$ คือลืม $\binom{10}{9} = 10$ (หางที่ออกครั้งเดียวอยู่ครั้งไหนก็ได้ สิบแบบ)</p>
+      <p class="fb">C วาง $\tfrac14$ ไว้ที่ 8 · ถ้าตอบ $\tfrac13$ คือแบ่งเท่ากันสามเลข แต่ C ไม่ได้แบ่งเท่ากัน</p>
     </li>
-    <li data-answer="1/11" data-alt="0.0909|0.091|0.09091">
-      <p><strong>ขั้น 2</strong> — evidence ของ $\mathcal M_1$ คือ $p(H = 9\,|\,\mathcal M_1)$</p>
+    <li data-answer="5/4" data-alt="1.25">
+      <p><strong>ขั้น 2</strong> — $B_{CB}$ เมื่อออก 8</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">สมการ (3): อินทิเกรต likelihood × prior · prior เป็น 1 จึงเหลือสูตรสำเร็จพอดี $= \tfrac{1}{10 + 1} = \tfrac1{11}$ ·
-      ไม่ขึ้นกับว่าออกหัวกี่ครั้ง · ถ้าตอบ $\tfrac1{10}$ คือลืมว่า $H$ เป็นได้ 11 ค่า (0 ถึง 10)</p>
+      <p class="fb">$\tfrac14 \div \tfrac15 = 1.25$ · C ชนะนิดเดียว ($\ln 1.25 = 0.22$ inconclusive) · ถ้าได้ 0.8 คือหารกลับข้าง</p>
     </li>
-    <li data-answer="1024/110" data-alt="512/55|9.31|9.3|9.309">
-      <p><strong>ขั้น 3</strong> — $B_{10}$ (ลำเอียงอยู่บน)</p>
+    <li data-answer="5/2" data-alt="2.5">
+      <p><strong>ขั้น 3</strong> — ถ้าออก 7 แทน · $B_{CB}$</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{1/11}{10/1024} = \tfrac{1024}{110} \approx 9.31$ · ถ้าได้ 0.107 คือหารกลับข้าง (นั่นคือ $B_{01}$)</p>
+      <p class="fb">$\tfrac12 \div \tfrac15 = 2.5$ · ออกตรงที่ C วางหนักที่สุด C จึงได้รางวัลมากที่สุด</p>
     </li>
-    <li data-answer="2.23" data-alt="2.231|2.2">
-      <p><strong>ขั้น 4</strong> — $\ln B_{10}$ (ใช้ $\ln 9.31 \approx$ ค่าจากเครื่องคิดเลข)</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\ln 9.31 = 2.23$ · อยู่ระหว่าง 1.0 กับ 2.5 · ตาราง Jeffreys เรียกว่า <strong>weak evidence</strong> ว่าเหรียญลำเอียง ·
-      ออกหัว 9 ใน 10 ยังไม่ถึง moderate เพราะโมเดลลำเอียงต้องแบ่งเดิมพันให้ทุกผลลัพธ์ ($H = 0$ ถึง $10$) · ถ้าได้ 0.97 คือใช้ log ฐาน 10 (ตารางใช้ฐาน $e$)</p>
+    <li data-answer="0">
+      <p><strong>ขั้น 4</strong> — ถ้าออก 9 · $B_{CB}$</p>
+      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
+      <p class="fb">C ไม่ได้วางอะไรไว้ที่ 9 · evidence 0 · $B_{CB} = 0$</p>
     </li>
   </ol>
-  <p class="fb">โมเดลที่มีพารามิเตอร์แบ่งเดิมพันตาม prior · evidence ของมันจึงเตี้ยกว่าโมเดลแคบที่ทำนายถูก</p>
-</div>
-
-<div class="quiz" data-steps>
-  <h3>ข้อ 5 ⭐⭐⭐ · ต้องเพิ่มพารามิเตอร์ใหม่ไหม (สมการ 3, 4)</h3>
-  <p>$\mathcal M_0$: $\theta = 0$ พอดี · $\mathcal M_1$: $\theta$ เป็นค่าใดก็ได้ใน $-0.5$ ถึง $0.5$ prior แบน (กว้าง $\Delta = 1$) ·
-  วัดได้ $\hat\theta = 0.02 \pm 0.01$ · likelihood เป็นระฆังที่มีค่าคงที่ครบ $\tfrac{1}{\sqrt{2\pi}\,\sigma}e^{-(\theta - \hat\theta)^2/2\sigma^2}$ ซึ่งมีพื้นที่ใต้กราฟ 1 และอยู่ในช่วง prior ทั้งใบ ·
-  ใช้ $\sqrt{2\pi} \approx 2.507$ · $e^{-2} \approx 0.1353$</p>
-  <ol class="steps">
-    <li data-answer="2">
-      <p><strong>ขั้น 1</strong> — ค่าที่วัดได้ห่างจาก 0 กี่ σ ($\lambda$)</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{0.02}{0.01} = 2$</p>
-    </li>
-    <li data-answer="1">
-      <p><strong>ขั้น 2</strong> — evidence ของ $\mathcal M_1$</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">สมการ (3): prior สูง $\tfrac1\Delta = 1$ ตลอดช่วง ดึงออกนอกอินทิเกรต · เหลืออินทิเกรตของ likelihood = พื้นที่ใต้ระฆัง = 1 · ได้ $1 \times 1 = 1$ ·
-      ถ้าตอบ 39.9 คือเอาความสูงของ likelihood ที่ยอดมา · โมเดลที่มีพารามิเตอร์ไม่ได้ "ยืนที่ยอด" แต่เฉลี่ย likelihood ทั่วทั้ง prior</p>
-    </li>
-    <li data-answer="5.40" data-alt="5.4|5.399|5.397">
-      <p><strong>ขั้น 3</strong> — evidence ของ $\mathcal M_0$ (ความสูงของ likelihood ที่ $\theta = 0$)</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{1}{2.507 \times 0.01} \times e^{-2^2/2} = 39.89 \times 0.1353 = 5.40$ · ถ้าได้ 0.135 คือลืมค่าคงที่หน้าระฆัง ·
-      ค่าคงที่นี้ตัดกันไม่ได้เพราะ evidence ของ $\mathcal M_1$ (ขั้น 2) เป็นพื้นที่ ไม่ใช่ความสูงของระฆังใบเดียวกัน</p>
-    </li>
-    <li data-answer="5.40" data-alt="5.4|5.399|5.397">
-      <p><strong>ขั้น 4</strong> — $B_{01}$</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$5.40 \div 1 = 5.40$ · ตรงกับสมการ (4): $\tfrac{1}{2.507 \times 0.01} \times e^{-2}$ · วัดได้ห่าง 0 ถึง $2\sigma$ แต่ข้อมูล<em>เข้าข้าง $\mathcal M_0$</em> ห้าเท่า ($\ln B_{01} = 1.69$ weak) ·
-      ถ้าได้ 0.185 คือหารกลับข้าง</p>
-    </li>
-    <li data-answer="10">
-      <p><strong>ขั้น 5</strong> — นักทฤษฎีอีกคนมีเหตุผลทางทฤษฎีว่า $\theta$ ต้องอยู่ใน $-0.05$ ถึง $0.05$ (prior แบนกว้าง 0.1) · evidence ของ $\mathcal M_1$ แบบนี้</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">prior สูง $\tfrac{1}{0.1} = 10$ · ระฆัง (0.02 ± 0.01) ยังอยู่ในช่วง $-0.05$ ถึง $0.05$ ทั้งใบ อินทิเกรตยังได้ 1 · evidence $= 10$ ·
-      ทำนายแคบลงสิบเท่า evidence สูงขึ้นสิบเท่า เหมือนหมอดูที่แบ่งเดิมพันน้อยช่องลง</p>
-    </li>
-    <li data-answer="0.54" data-alt="0.540|0.5399|27/50">
-      <p><strong>ขั้น 6</strong> — $B_{01}$ เมื่อใช้ prior ของขั้น 5</p>
-      <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$5.40 \div 10 = 0.54$ · น้อยกว่า 1 แล้ว ข้อมูลชุดเดิมกลับมาเข้าข้าง $\mathcal M_1$ ($B_{10} = 1.85$ · $\ln = 0.62$ ยัง inconclusive) ·
-      prior ของพารามิเตอร์เปลี่ยนคำตอบของ Level 2 ได้ ต่างจาก Level 1 · prior จึงต้องมาจากทฤษฎี ไม่ใช่จากการดูข้อมูลแล้วค่อยเลือก</p>
-    </li>
-  </ol>
-  <p class="fb">evidence ของโมเดลที่มีพารามิเตอร์ ≈ ความสูงของ prior ตรงที่ข้อมูลชี้ · evidence ของโมเดลไม่มีพารามิเตอร์ = ความสูงของ likelihood ที่คำทำนาย</p>
+  <p class="fb">evidence ขึ้นกับว่าวางเดิมพันไว้<em>เท่าไร</em>ตรงที่เกิดจริง ไม่ใช่แค่ว่า "ทายถูกหรือไม่" — ภาค 2 ต่อจากตรงนี้: prior ของพารามิเตอร์คือการแบ่งเดิมพันแบบนี้</p>
 </div>
 
 <h2>อ่านต่อ</h2>
-<p>ตอนนี้อ่าน [B] §4.1–4.2.2 หน้า 55–59 และ [T] §4.1–4.2 ได้ทุกสมการ (ยกเว้นรูป 9 ของ [B] / รูป 3 ของ [T] ซึ่งเป็นภาพของสมการ (4) บนระนาบ $\log_{10}(\Sigma/\sigma)$ กับ $\lambda$ จะวาดเองใน T10) ·
-เส้นทางต่อไปคือการหา evidence เมื่ออินทิเกรตทำด้วยมือไม่ได้
+<p>ตอนนี้อ่าน [B] §4.1–4.2.1 หน้า 55–57 และครึ่งแรกของ [T] §4.2 (ถึงตาราง 1) ได้ทุกสมการ ·
+ภาค 2 ต่อด้วยโมเดลที่มีพารามิเตอร์ให้ปรับ ซึ่งเป็นกรณีที่ใช้จริงใน thesis
 <span class="src">R. Trotta, <em>Bayes in the sky</em>, Contemp. Phys. 49 (2008) 71 · R. Trotta, <em>Bayesian Methods in Cosmology</em>, Saas-Fee lecture notes</span></p>
 
 <div class="ask">
@@ -434,6 +377,7 @@ evidence คือความสูงตรงกรอบ · ลองหา�
   <div class="nav">
     <a href="t0009-cobaya.html">← T8 ส่งงานให้ Cobaya</a>
     <a href="../reference/thesis-roadmap.html">🗺️ แผนที่ paper</a>
+    <a href="t0010-evidence-2.html">T9.2 evidence ของโมเดลที่มีพารามิเตอร์ →</a>
   </div>
 </div>
 

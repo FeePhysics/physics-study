@@ -1,4 +1,4 @@
-"""ตรวจทุกตัวเลขของ T9 (lessons/t0010-evidence.html) — evidence และ Bayes factor
+"""ตรวจทุกตัวเลขของ T9 ภาค 1 (lessons/t0010-evidence-1.html) และภาค 2 (lessons/t0010-evidence-2.html)
 
 รัน:  python3 scripts/verify/t0010_evidence.py
 แหล่ง: [T] Trotta 2008 §4.2 (17)-(21) ตาราง 1 · [B] Trotta Saas-Fee §4.2 (164)-(169) ตาราง 2 ·
@@ -119,5 +119,46 @@ check("ตาราง ④ λ = 3: B10", 1 / nested(0.03, 0.01, 1)[3], 2.256, to
 check("ตาราง ④ λ = 5: B10", 1 / nested(0.05, 0.01, 1)[3], 6726, tol=1e-3)
 # เทียบ [B] (169): ln B01 ≈ ln(Σ/σ) − λ²/2 · ของเรา Σ ↔ Δ/√(2π) (ความสูงของ prior ตรงกลางเท่ากัน)
 check("ความสูง prior Gaussian กว้าง Σ = 1/(√(2π)Σ)", gauss(0, 0, S).subs(S, 2).evalf(), 1 / (math.sqrt(2 * math.pi) * 2))
+
+# ── ข้อฝึกใหม่หลังแบ่งสองภาค (2026-12-20) ──
+print("⑧ ภาค 1 ข้อใหม่")
+lA, lB = abs(11 - 10) / 2, abs(11 - 14) / 2
+check("ภาค 1 ข้อ 1 λA", lA, 0.5); check("ภาค 1 ข้อ 1 λB", lB, 1.5)
+check("ภาค 1 ข้อ 1 ln B_AB", (lB**2 - lA**2) / 2, 1)
+check("ภาค 1 ข้อ 1 B_AB = e", math.exp(1), 2.718, tol=1e-3)
+check("ภาค 1 ข้อ 3 ln 20", math.log(20), 2.996, tol=1e-3)
+check("ภาค 1 ข้อ 3 P = 20/21", 20 / 21, 0.952, tol=1e-3)
+check("ภาค 1 ข้อ 3 B10 = 1/(1/4)", 1 / 0.25, 4)
+check("ภาค 1 ข้อ 3 ln 4", math.log(4), 1.386, tol=1e-3)
+check("ภาค 1 ข้อ 5 B รวม 3×3×3", 3**3, 27)
+check("ภาค 1 ข้อ 5 ln 27", math.log(27), 3.296, tol=1e-3)
+check("ภาค 1 ข้อ 5 ln 3 × 3", 3 * math.log(3), math.log(27))
+check("ภาค 1 ข้อ 5 P = 27/28", 27 / 28, 0.964, tol=1e-3)
+# ข้อมูลอิสระ ⇒ evidence ของโมเดลไม่มีพารามิเตอร์คูณกัน ⇒ ln B บวกกัน (Eddington + Crommelin)
+check("Eddington + Crommelin: ln B รวม", BEN(1.61, 0.40)[2] + BEN(1.98, 0.16)[2], 24.60, tol=1e-3)
+check("ภาค 1 ข้อ 7 ลูก 8: (1/4)/(1/5)", sp.Rational(1, 4) / sp.Rational(1, 5), 1.25)
+check("ภาค 1 ข้อ 7 ลูก 7: (1/2)/(1/5)", sp.Rational(1, 2) / sp.Rational(1, 5), 2.5)
+
+print("⑨ ภาค 2 ข้อใหม่")
+Ls, pri1, pri2 = [sp.Rational(1, 10), sp.Rational(4, 10), sp.Rational(1, 10)], [sp.Rational(1, 3)] * 3, [sp.Rational(1, 4), sp.Rational(1, 2), sp.Rational(1, 4)]
+e1 = sum(a * b for a, b in zip(Ls, pri1)); e2 = sum(a * b for a, b in zip(Ls, pri2))
+check("ภาค 2 ข้อ 1 evidence prior เท่ากัน", e1, 0.2)
+check("ภาค 2 ข้อ 1 B01 (θ = 2 พอดี)", Ls[1] / e1, 2)
+check("ภาค 2 ข้อ 1 evidence prior 1/4 1/2 1/4", e2, 0.25)
+check("ภาค 2 ข้อ 2 Δ = 2", 1 / sp.Integer(2), 0.5)
+check("ภาค 2 ข้อ 2 Δ = 0.2", 1 / sp.Rational(2, 10), 5)
+check("ภาค 2 ข้อ 2 แคบ ÷ กว้าง", 5 / sp.Rational(1, 2), 10)
+c = 1 / (math.sqrt(2 * math.pi) * 0.1)
+check("ภาค 2 ข้อ 3 ความสูงยอด σ = 0.1", c, 3.989, tol=1e-3)
+check("ภาค 2 ข้อ 3 λ = 1", c * math.exp(-0.5), 2.420, tol=1e-3)
+check("ภาค 2 ข้อ 4 P(2|ยุติธรรม) = 6/16", sp.binomial(4, 2) / sp.Integer(16), 0.375)
+check("ภาค 2 ข้อ 4 B01 = (3/8)/(1/5)", sp.Rational(3, 8) / sp.Rational(1, 5), 1.875)
+check("ภาค 2 ข้อ 4 ln B01", math.log(1.875), 0.6286, tol=1e-3)
+occ = 1 / (math.sqrt(2 * math.pi) * 0.01)
+check("ภาค 2 ข้อ 7 ln 39.89", math.log(occ), 3.686, tol=1e-3)
+lam1 = math.sqrt(2 * math.log(occ)); lam5 = math.sqrt(2 * (math.log(occ) + 5))
+check("ภาค 2 ข้อ 7 λ ที่ B01 = 1", lam1, 2.715, tol=1e-3)
+check("ภาค 2 ข้อ 7 λ ที่ ln B01 = −5", lam5, 4.168, tol=1e-3)
+check("ภาค 2 ข้อ 7 ย้อนตรวจ ln B01 ที่ λ = 4.168", math.log(occ) - lam5**2 / 2, -5)
 
 print(f"\n✅ ผ่าน {ok} ข้อ")
