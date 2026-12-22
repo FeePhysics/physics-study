@@ -102,6 +102,23 @@
 [T] §4.2 ชี้ว่าเพราะสมการนี้ "the Bayes factor gives the factor by which the relative odds between the two models have changed" ·
 คนสองคนที่เชื่อต่างกันตั้งแต่ต้นจะได้ odds หลังไม่เท่ากัน แต่<strong>คูณด้วยตัวเลขเดียวกัน</strong> นักวิทยาศาสตร์จึงรายงาน $B$ ไม่ใช่ odds หลัง</p>
 
+<p>ลองคนที่สองที่ก่อนสุริยุปราคา<strong>เชื่อ Newton มากกว่า Einstein 4 เท่า</strong> · odds ในสมการ (2) เขียนโมเดลบนเศษเป็นตัวแรกเสมอ
+ถ้าให้ Einstein อยู่บน odds ก่อน (Einstein : Newton) คือ $\tfrac14$ ไม่ใช่ 4 · แล้ว $B$ คูณกับ <em>odds</em> เท่านั้น ไม่ใช่กับความน่าจะเป็น ·
+ความน่าจะเป็นค่อยแปลงจาก odds หลังเป็นขั้นสุดท้าย:</p>
+
+<table>
+<thead><tr><th></th><th>คนแรก (เชื่อเท่ากัน)</th><th>คนที่สอง (เชื่อ Newton 4 เท่า)</th></tr></thead>
+<tbody>
+<tr><th>odds ก่อน (E : N)</th><td>1</td><td>$\tfrac14$</td></tr>
+<tr><th>× $B_{EN}$</th><td>× 5.25</td><td>× 5.25</td></tr>
+<tr><th>odds หลัง (E : N)</th><td>5.25</td><td>1.31</td></tr>
+<tr><th>$p(\text{Einstein}\,|\,d) = \tfrac{r}{r+1}$</th><td>$\tfrac{5.25}{6.25} = 0.84$</td><td>$\tfrac{1.31}{2.31} = 0.57$</td></tr>
+</tbody>
+</table>
+
+<p>คนที่สองเริ่มที่ $\tfrac{1/4}{1/4 + 1} = 0.2$ แล้วขยับขึ้นเป็น 0.57 · odds กับความน่าจะเป็นเป็นตัวเลขคนละชนิด:
+odds คือ "ข้างหนึ่งเป็นกี่เท่าของอีกข้าง" ส่วนความน่าจะเป็นคือ "ข้างหนึ่งเป็นสัดส่วนเท่าไรของทั้งหมด"</p>
+
 <p>แล้ว 5 เท่ามากหรือน้อย · ตารางที่ใช้กันทั่วไปเรียกว่า <strong>Jeffreys' scale</strong> ยกมาจาก [B] ตาราง 2 หน้า 57 (ตัวเดียวกับ [T] ตาราง 1):</p>
 
 <table>
@@ -225,7 +242,8 @@ B ไม่ได้ผิดอะไร แต่เขาเผื่อไ�
 <div class="quiz" data-steps>
   <h3>ข้อ 3 ⭐ · แปลง B · ln B · ความน่าจะเป็น</h3>
   <p>ln ในข้อนี้คือ log ฐาน $e$ (ตาราง Jeffreys ใช้ฐานนี้) · ถ้าเชื่อสองโมเดลเท่ากันก่อนเห็นข้อมูล และมีแค่สองโมเดล:
-  odds หลัง $= B$ ⇒ ความน่าจะเป็นของโมเดลบนเศษ $= \tfrac{B}{B + 1}$ · $B_{10} = 1/B_{01}$</p>
+  odds หลัง $= B$ ⇒ ความน่าจะเป็นของโมเดลบนเศษ $= \tfrac{B}{B + 1}$ · $B_{10} = 1/B_{01}$ · ค่า ln ที่อาจต้องใช้ (เลือกเอง):</p>
+  <table class="ln-table"><thead><tr><th>$x$</th><th>2</th><th>3</th><th>4</th><th>5</th><th>10</th><th>20</th></tr></thead><tbody><tr><th>$\ln x$</th><td>0.693</td><td>1.099</td><td>1.386</td><td>1.609</td><td>2.303</td><td>2.996</td></tr></tbody></table>
   <ol class="steps">
     <li data-answer="3.00" data-alt="2.996|3|3.0|2.99">
       <p><strong>ขั้น 1</strong> — $B_{01} = 20$ · $\ln B_{01}$ เท่าไร</p>
@@ -245,7 +263,7 @@ B ไม่ได้ผิดอะไร แต่เขาเผื่อไ�
     <li data-answer="1.386" data-alt="1.39|1.4|1.3863">
       <p><strong>ขั้น 4</strong> — $\ln B_{10}$ ของขั้น 3</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\ln 4 \approx 1.39$ · weak evidence ข้าง $\mathcal M_1$ · และ $\ln B_{01} = -1.39$ เลขเดียวกันแค่เปลี่ยนเครื่องหมาย ตาราง Jeffreys จึงดูที่ $|\ln B|$</p>
+      <p class="fb">$\ln 4 \approx 1.39$ · weak evidence ข้าง $\mathcal M_1$ · ถ้าได้ 0.60 คือ $\log_{10} 4$ (ปุ่ม log ของเครื่องคิดเลขเป็นฐาน 10 · ln คือฐาน $e$) · และ $\ln B_{01} = -1.39$ เลขเดียวกันแค่เปลี่ยนเครื่องหมาย ตาราง Jeffreys จึงดูที่ $|\ln B|$</p>
     </li>
   </ol>
   <p class="fb">กลับข้างโมเดล = กลับเศษส่วน = เปลี่ยนเครื่องหมายของ ln</p>
@@ -264,12 +282,13 @@ B ไม่ได้ผิดอะไร แต่เขาเผื่อไ�
     <li data-answer="1/2" data-alt="0.5|.5">
       <p><strong>ขั้น 2</strong> — นักฟิสิกส์คนที่สองเชื่อ Newton มากกว่า Einstein 10 เท่าก่อนเห็นข้อมูล · odds หลัง (Einstein : Newton) เท่าไร</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">odds ก่อน (Einstein : Newton) $= \tfrac{1}{10}$ · $5 \times \tfrac1{10} = \tfrac12$ · ถ้าตอบ 50 คือใช้ odds ก่อนกลับข้าง (Newton : Einstein = 10)</p>
+      <p class="fb">odds ก่อน (Einstein : Newton) $= \tfrac{1}{10}$ · $5 \times \tfrac1{10} = \tfrac12$ · ถ้าตอบ 50 คือใช้ odds ก่อนกลับข้าง (Newton : Einstein = 10) ·
+      ถ้าตอบ $\tfrac{25}{3}$ คือเอา 10 คูณความน่าจะเป็น $\tfrac56$ ของขั้น 1 · $B$ คูณกับ <em>odds ก่อน</em> ของคนนี้ ($\tfrac1{10}$) ไม่ใช่กับความน่าจะเป็นของอีกคน</p>
     </li>
     <li data-answer="1/3" data-alt="0.333|0.33">
       <p><strong>ขั้น 3</strong> — คนที่สองให้ความน่าจะเป็นที่ Einstein ถูกเท่าไร หลังเห็นข้อมูล</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (เศษส่วนหรือทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\tfrac{1/2}{1/2 + 1} = \tfrac13$ · ข้อมูลชุดเดียวกัน คนแรกได้ 0.83 คนที่สองได้ 0.33 แต่ทั้งคู่<em>คูณด้วย 5 เท่ากัน</em> · ความเชื่อของคนที่สองเพิ่มจาก $\tfrac1{11}$ เป็น $\tfrac13$</p>
+      <p class="fb">$\tfrac{1/2}{1/2 + 1} = \tfrac13$ · ถ้าตอบ $\tfrac12$ คือยังเป็น odds (ขั้น 2) ยังไม่ได้แปลงด้วย $\tfrac{r}{r+1}$ · ข้อมูลชุดเดียวกัน คนแรกได้ 0.83 คนที่สองได้ 0.33 แต่ทั้งคู่<em>คูณด้วย 5 เท่ากัน</em> · ความเชื่อของคนที่สองเพิ่มจาก $\tfrac1{11}$ เป็น $\tfrac13$</p>
     </li>
     <li data-answer="12/13" data-alt="0.923|0.92">
       <p><strong>ขั้น 4</strong> — ถ้าเชื่อสองโมเดลเท่ากันก่อนเห็นข้อมูล แล้วได้ Bayes factor 12 : 1 ข้างโมเดลหนึ่ง โมเดลนั้นมีความน่าจะเป็นเท่าไร</p>
@@ -283,7 +302,8 @@ B ไม่ได้ผิดอะไร แต่เขาเผื่อไ�
 <div class="quiz" data-steps>
   <h3>ข้อ 5 ⭐⭐ · วัดหลายครั้ง</h3>
   <p>ทฤษฎีสองตัวไม่มีพารามิเตอร์ · ทำการทดลองอิสระกันสามครั้ง แต่ละครั้งได้ Bayes factor <strong>3</strong> ข้างทฤษฎีแรก ·
-  ข้อมูลอิสระ ⇒ Bayes factor ของแต่ละชุดคูณกัน · ก่อนทดลองเชื่อสองทฤษฎีเท่ากัน</p>
+  ข้อมูลอิสระ ⇒ Bayes factor ของแต่ละชุดคูณกัน · ก่อนทดลองเชื่อสองทฤษฎีเท่ากัน · ค่า ln ที่อาจต้องใช้ (เลือกเอง):</p>
+  <table class="ln-table"><thead><tr><th>$x$</th><th>2</th><th>3</th><th>9</th><th>10</th></tr></thead><tbody><tr><th>$\ln x$</th><td>0.693</td><td>1.099</td><td>2.197</td><td>2.303</td></tr></tbody></table>
   <ol class="steps">
     <li data-answer="27">
       <p><strong>ขั้น 1</strong> — Bayes factor รวมทั้งสามครั้ง</p>
@@ -293,7 +313,7 @@ B ไม่ได้ผิดอะไร แต่เขาเผื่อไ�
     <li data-answer="3.296" data-alt="3.3|3.30|3.29">
       <p><strong>ขั้น 2</strong> — $\ln B$ รวม</p>
       <div class="ans"><input type="text" placeholder="พิมพ์ตัวเลข (ทศนิยม)" autocomplete="off"><button type="button">ตรวจ</button></div>
-      <p class="fb">$\ln 27 \approx 3.30$ หรือ $3 \times \ln 3 = 3 \times 1.099$ ได้เท่ากัน · แต่ละครั้งได้แค่ weak ($\ln 3 = 1.10$) แต่รวมกันเป็น moderate</p>
+      <p class="fb">$\ln 27 \approx 3.30$ หรือ $3 \times \ln 3 = 3 \times 1.099$ ได้เท่ากัน · แต่ละครั้งได้แค่ weak ($\ln 3 = 1.10$) แต่รวมกันเป็น moderate · ถ้าได้ 2.08 หรือ 2.1 คือใช้ $\ln 2 = 0.693$ แทน $\ln 3$</p>
     </li>
     <li data-answer="27/28" data-alt="0.964|0.96">
       <p><strong>ขั้น 3</strong> — ความน่าจะเป็นที่ทฤษฎีแรกถูก หลังทดลองครบสามครั้ง</p>
